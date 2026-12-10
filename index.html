@@ -525,6 +525,186 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .chestlist div.land{animation:landpop .32s ease}
 @keyframes landpop{0%{transform:scale(1.3);filter:brightness(1.8)}100%{transform:scale(1);filter:none}}
 #chestbox.rolling{animation:chestshake .11s ease infinite alternate}
+/* ---------- header ruby, 9 tabs ---------- */
+.rubyicon{width:24px;height:24px;object-fit:contain;filter:hue-rotate(160deg) saturate(1.6) drop-shadow(0 2px 3px rgba(0,0,0,.5));vertical-align:-6px}
+.rubypill{border-color:#8a1d3a;color:#ff8fa5}
+@media (max-width:1180px) and (min-width:900px){ .tabs button{padding:6px 7px;font-size:14.5px;gap:4px} .tabs button img{width:24px;height:24px} }
+.clearreward{margin-top:3px;font-size:12.5px;color:#ffd7de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clearreward .miniicon,.clearreward .rubyicon{width:18px;height:18px;vertical-align:-4px}
+/* ---------- 내 정보 subtabs ---------- */
+#tab-info.on{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.subtabs{display:flex;gap:8px;flex:none}
+.subtabs button{background:var(--panel);border:2px solid var(--line);color:var(--dim);border-radius:999px;padding:8px 18px;font-family:"Jua",sans-serif;font-size:16px}
+.subtabs button.sel{background:var(--gold);border-color:var(--gold);color:#4a3200}
+.subpage{display:none;flex:1;min-height:0;overflow-y:auto}
+.subpage.on{display:block}
+#tab-save.subpage.on{display:grid}
+/* ---------- result: unlocked weapons ---------- */
+.unlockbox{text-align:left;border-color:var(--cyan)!important;box-shadow:0 0 20px rgba(46,230,214,.25)}
+.unlocklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.unlocklist div{display:flex;align-items:center;gap:10px;background:#0b1533;border-radius:12px;padding:8px 10px}
+.unlocklist img{width:44px;height:44px}
+.unlocklist b{display:block;color:#fff;font-family:"Jua",sans-serif;font-size:18px;font-weight:400}
+.unlocklist small{display:block;color:var(--dim);font-size:12px;line-height:1.4}
+/* ---------- 도감 ---------- */
+#tab-codex.on{overflow:hidden}
+.cdx{height:100%;display:grid;grid-template-columns:1fr minmax(280px,340px);gap:12px}
+.cdx-left{display:flex;flex-direction:column;gap:10px;min-height:0}
+.cdx-cats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cdx-cats button{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);color:var(--dim);border-radius:14px;
+ padding:5px 12px;font-family:"Jua",sans-serif;font-size:16px}
+.cdx-cats button img{width:28px;height:28px;object-fit:contain}
+.cdx-cats button small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:12px;opacity:.85}
+.cdx-cats button.sel{background:var(--cyan);border-color:var(--cyan);color:#052e2a}
+.cdx-total{margin-left:auto;color:var(--dim);font-size:13.5px}.cdx-total b{color:var(--gold);font-size:16px}
+.cdx-grid{flex:1;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(0,1fr);overflow-y:auto}
+.cdx-grid.cdx-psv{grid-template-columns:repeat(5,1fr)}
+.cdx-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:86px;padding:6px;
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2.5px solid var(--line);border-radius:14px;color:var(--ink)}
+.cdx-cell img{flex:1;min-height:0;width:100%;max-height:96px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+.cdx-cell span{font-family:"Jua",sans-serif;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cdx-cell.unknown img{filter:brightness(0) opacity(.45)}
+.cdx-cell.unknown span{color:var(--dim)}
+.cdx-cell.half img{filter:grayscale(.7) opacity(.75)}
+.cdx-cell.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(46,230,214,.4)}
+.cdx-cell.evo::after{content:"★";position:absolute;top:4px;right:8px;color:var(--gold);font-size:16px}
+.cdx-detail{min-height:0;overflow-y:auto;background:linear-gradient(180deg,#1b2858,#0f1838);border:2.5px solid var(--line);border-radius:18px;padding:14px 16px;
+ line-height:1.6;font-size:14px;color:#c8d7fa}
+.cdx-art{height:min(34vh,220px);display:grid;place-items:center;border-radius:14px;margin-bottom:6px;
+ background:radial-gradient(circle at 50% 55%,rgba(46,230,214,.18),rgba(7,13,31,0) 65%)}
+.cdx-art img{max-height:100%;max-width:90%;object-fit:contain;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.cdx-detail.unknown .cdx-art img{filter:brightness(0) opacity(.45)}
+.cdx-detail.half .cdx-art img{filter:grayscale(.7) opacity(.75)}
+.cdx-detail h3{font-family:"Jua",sans-serif;font-weight:400;font-size:24px;margin:0;color:#fff}
+.cdx-stat{color:var(--gold);font-weight:800;font-size:13px;margin-bottom:4px}
+.cdx-detail p{margin:6px 0}
+.cdx-detail .miniicon{width:20px;height:20px;vertical-align:-5px}
+.cdx-pats span{display:inline-block;background:#2a1430;border:1.5px solid #ff5470;color:#ffd7de;border-radius:999px;padding:1px 9px;margin:2px 3px;font-size:12.5px}
+.cdx-sci{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(46,230,214,.08);border:1.5px dashed rgba(46,230,214,.45);color:#a5fff4;font-size:13px}
+.cdx-hint{color:#ffd34d}
+/* ---------- 장비 강화 ---------- */
+#tab-forge.on{overflow:hidden}
+.forge{height:100%;display:grid;grid-template-columns:minmax(280px,1fr) 1.35fr;gap:12px}
+.forge-list{display:flex;flex-direction:column;gap:8px;min-height:0}
+.forge-list .equipfilters{margin:0}
+.forge-list .equipfilters button{padding:6px 12px;font-size:14px}
+.forge-items{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.forge-item{display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:left;color:var(--ink);
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:12px}
+.forge-item img{width:40px;height:40px;object-fit:contain}
+.forge-item .fi-name{flex:1;min-width:0;font-weight:800;font-size:14.5px}
+.forge-item .fi-name small{display:block;font-weight:600;color:var(--dim);font-size:12px}
+.forge-item.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(46,230,214,.4)}
+.forge-stage{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0;background:linear-gradient(180deg,#1b2858,#0f1838);
+ border:2.5px solid var(--line);border-radius:18px;padding:14px}
+.anvilwrap{position:relative;display:grid;place-items:center;min-height:240px;border-radius:16px;overflow:hidden;
+ background:radial-gradient(circle at 50% 60%,#2b1d10,#0b1020 70%)}
+.anvilglow{position:absolute;inset:18%;border-radius:50%;filter:blur(30px);opacity:.55;background:#7d90c2}
+.anvilglow.r-rare{background:#3ea6ff}.anvilglow.r-epic{background:#a06bff}.anvilglow.r-legendary{background:#ffd34d}
+.anvilitem{position:relative;z-index:2;margin-bottom:46px}
+.anvilitem img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.7))}
+.plusbadge.big{position:absolute;right:-14px;top:-6px;font-size:18px;padding:2px 10px}
+.anvilbase{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:62%;height:44px;border-radius:12px 12px 6px 6px;
+ background:linear-gradient(180deg,#5b6478,#2c3242);box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 10px 18px rgba(0,0,0,.5)}
+.hammer{position:absolute;z-index:3;right:16%;top:12%;font-size:54px;opacity:0;transform-origin:80% 80%}
+#sparks{position:absolute;left:50%;top:48%;z-index:4;pointer-events:none}
+#sparks i{position:absolute;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px currentColor;animation:spark .65s ease-out forwards}
+@keyframes spark{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.anvilwrap.hammering .hammer{opacity:1;animation:hammer .3s ease-in infinite}
+.anvilwrap.hammering .anvilitem{animation:itemshake .15s ease-in-out infinite alternate}
+.anvilwrap.hammering .anvilglow{animation:glowpulse .3s ease-in-out infinite alternate}
+@keyframes hammer{0%{transform:rotate(-55deg)}70%{transform:rotate(18deg)}100%{transform:rotate(-55deg)}}
+@keyframes itemshake{from{transform:translate(-3px,1px) rotate(-3deg)}to{transform:translate(3px,-1px) rotate(3deg)}}
+@keyframes glowpulse{from{opacity:.35;transform:scale(.9)}to{opacity:.9;transform:scale(1.15)}}
+.anvilwrap.res-ok .anvilglow{background:#ffd34d;opacity:1;animation:glowpulse .4s ease-out 2 alternate}
+.anvilwrap.res-ok .anvilitem{animation:okpop .5s ease}
+@keyframes okpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.anvilwrap.res-break .anvilitem{animation:breakit .7s ease forwards}
+@keyframes breakit{0%{transform:scale(1)}30%{transform:scale(1.2) rotate(8deg);filter:brightness(2)}100%{transform:scale(.2) rotate(-40deg);opacity:0;filter:grayscale(1)}}
+.anvilwrap.res-fail .anvilitem{animation:failit .5s ease}
+@keyframes failit{0%,100%{transform:translateX(0);filter:none}25%{transform:translateX(-8px);filter:grayscale(1)}75%{transform:translateX(8px);filter:grayscale(1)}}
+.forge-res{position:absolute;z-index:5;left:8px;right:8px;top:10px;text-align:center;font-family:"Jua",sans-serif;font-size:24px;border-radius:12px;padding:6px 8px}
+.forge-res small{display:block;font-size:14px;opacity:.9}
+.forge-res.fresh{animation:landpop .4s ease}
+.forge-res.res-ok{background:rgba(255,211,77,.18);color:#ffe066;border:2px solid #ffd34d}
+.forge-res.res-fail{background:rgba(120,130,160,.2);color:#d0d8ee;border:2px solid #7d90c2}
+.forge-res.res-break{background:rgba(255,84,112,.2);color:#ffb3c1;border:2px solid #ff5470}
+.forge-info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.forge-info h3{font-family:"Jua",sans-serif;font-weight:400;font-size:21px;margin:0;color:#fff}
+.forge-sub{color:var(--dim);font-size:13px}
+.forge-info ul{margin:2px 0;padding-left:18px;font-size:14px;line-height:1.7;color:#c8d7fa}
+.forge-info ul .nx{color:var(--green);font-weight:800}
+.forge-rate{display:flex;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px}
+.forge-rate span{background:#0b1533;border-radius:999px;padding:3px 12px;color:var(--dim)}
+.forge-rate .ok{color:var(--green)}.forge-rate .bad{color:#ff8098}
+.forge-bar{height:10px;border-radius:99px;background:#0b1533;overflow:hidden;margin-top:auto}
+.forge-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb03a,#ffe066)}
+.forge-bar.run i{animation:fbar 1.5s linear forwards}
+@keyframes fbar{to{width:100%}}
+.forge-info .btn.big{font-size:20px;padding:12px 18px}
+.forge-empty{display:grid;place-items:center;text-align:center;color:var(--dim);background:var(--panel);border:2px dashed var(--line);border-radius:18px}
+.forge-empty img{width:90px;height:90px}
+/* ---------- 뽑기 ---------- */
+#tab-gacha.on{overflow:hidden}
+.gacha{height:100%;display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+.gacha-machine{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
+ background:radial-gradient(circle at 50% 45%,#4a1530,#140a22 70%);border:2.5px solid #8a1d3a;border-radius:20px;text-align:center;color:#ffd7de}
+.gacha-machine>img{position:relative;z-index:1;width:min(60%,230px);animation:herobob 2.4s ease-in-out infinite;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.gm-glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,95,162,.45),transparent 65%);animation:glowpulse 1.6s ease-in-out infinite alternate}
+.gm-ruby{position:relative;z-index:1;font-family:"Jua",sans-serif;font-size:22px}
+.gm-ruby b{font-size:34px;color:#ff8fa5;margin:0 4px}.gm-ruby .rubyicon{width:34px;height:34px;vertical-align:-8px}
+.gacha-machine p{position:relative;z-index:1;margin:0;font-size:14px}
+.gacha-side{display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#1b2858,#0f1838);border:2.5px solid var(--line);border-radius:20px;padding:16px}
+.gacha-side h3{font-family:"Jua",sans-serif;font-weight:400;font-size:21px;margin:0}
+.gacha-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gacha-slots button{display:flex;align-items:center;gap:8px;justify-content:center;background:var(--panel);border:2.5px solid var(--line);color:var(--ink);
+ border-radius:14px;padding:8px;font-family:"Jua",sans-serif;font-size:16px}
+.gacha-slots button img{width:34px;height:34px;object-fit:contain}
+.gacha-slots button.sel{border-color:#ff5fa2;background:#2a1430;box-shadow:0 0 0 2px rgba(255,95,162,.35)}
+.gacha-rates{display:flex;gap:12px;flex-wrap:wrap;font-weight:800;font-size:14px;background:#0b1533;border-radius:12px;padding:8px 12px}
+.gacha-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.gacha-btns .btn{font-size:20px;padding:14px 10px;line-height:1.2}
+.gacha-btns .btn small{display:block;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:12px;font-weight:800;margin-top:3px}
+.gacha-btns .rubyicon{width:22px;height:22px}
+.btn.gold10{background:linear-gradient(180deg,#ff9ac0,#ff5fa2);box-shadow:0 5px 0 #a3245c,0 12px 24px rgba(0,0,0,.45)}
+.gacha-note{margin:0;color:var(--dim);font-size:12.5px}
+#gachaov{z-index:45;background:rgba(4,6,18,.88)}
+#gachaov.flash{animation:gflash .6s ease}
+@keyframes gflash{0%{background:rgba(255,230,140,.85)}100%{background:rgba(4,6,18,.88)}}
+.gacha-show{width:min(1000px,96vw);text-align:center}
+.gacha-show h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,5vw,44px);margin:0 0 14px;color:#fff;text-shadow:0 4px 0 #7a1230}
+.gcards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-content:center}
+.gacha-show.single .gcards{grid-template-columns:minmax(200px,260px)}
+.gcard{perspective:900px;aspect-ratio:3/4;animation:deal .45s ease both;animation-delay:var(--d)}
+@keyframes deal{from{transform:translateY(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.gc-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1.2);transform-style:preserve-3d}
+.gcard.flip .gc-in{transform:rotateY(180deg)}
+.gc-back,.gc-front{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gc-back{background:repeating-linear-gradient(45deg,#3a1030 0 10px,#2a0c24 10px 20px);border:3px solid #ff5fa2}
+.gc-back img{width:48%;filter:hue-rotate(160deg) saturate(1.6) drop-shadow(0 0 10px rgba(255,95,162,.8))}
+.gcard.shake .gc-in{animation:cshake .12s ease-in-out infinite alternate}
+@keyframes cshake{from{transform:rotate(-4deg) scale(1.03)}to{transform:rotate(4deg) scale(1.06)}}
+.gcard.shake.hint-rare .gc-back{box-shadow:0 0 24px #3ea6ff}
+.gcard.shake.hint-epic .gc-back{box-shadow:0 0 30px #a06bff,0 0 60px #a06bff}
+.gcard.shake.hint-legendary .gc-back{box-shadow:0 0 36px #ffd34d,0 0 80px #ffd34d;border-color:#ffd34d}
+.gc-front{transform:rotateY(180deg);background:linear-gradient(180deg,#1d2c5e,#0e1738);border:3px solid #7d90c2;padding:8px;gap:2px}
+.gc-front.r-rare{border-color:#3ea6ff}.gc-front.r-epic{border-color:#a06bff;box-shadow:0 0 22px rgba(160,107,255,.6)}
+.gc-front.r-legendary{border-color:#ffd34d;box-shadow:0 0 30px rgba(255,211,77,.8);background:linear-gradient(180deg,#4a3a10,#1d1a30)}
+.gc-ic img{width:64px;height:64px;object-fit:contain}
+.gacha-show.single .gc-ic img{width:110px;height:110px}
+.gc-rar{font-family:"Jua",sans-serif;font-size:16px}
+.gc-name{font-weight:800;font-size:13px;color:#fff;line-height:1.25}
+.gc-sub{font-size:11.5px;color:var(--dim)}
+.gc-sold{font-size:11px;color:var(--gold)}
+.gc-bonus{position:absolute;top:6px;left:6px;background:#ff5fa2;color:#fff;font-weight:900;font-size:11px;padding:1px 7px;border-radius:99px}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+ .cdx,.forge,.gacha{grid-template-columns:1fr;height:auto}
+ #tab-codex.on,#tab-forge.on,#tab-gacha.on{overflow-y:auto}
+ .cdx-grid{grid-auto-rows:96px;overflow:visible}
+ .gcards{grid-template-columns:repeat(4,1fr)}
+}
+[data-tab="gacha"] img{filter:hue-rotate(160deg) saturate(1.6) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.gm-ruby .rubyicon{animation:none}
 </style>
 </head>
 <body>
@@ -563,18 +743,20 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
     <div class="mlogo">SD <span class="accent">서바이버</span></div>
     <div class="mtop-right">
       <div class="profilechip" id="profilechip">로그인 필요</div>
+      <div class="goldpill rubypill"><img class="rubyicon" src="assets/icon-gem.webp" alt="루비"><span id="menuruby">0</span></div>
       <div class="goldpill"><img src="assets/icon-goldpouch.webp" alt="골드"><span id="menugold">0</span></div>
     </div>
   </header>
   <nav class="tabs" id="tabs">
     <button data-tab="play" class="sel"><img src="assets/icon-story.webp" alt=""><span>게임 시작</span></button>
-    <button data-tab="shop"><img src="assets/icon-power.webp" alt=""><span>강화 상점</span></button>
+    <button data-tab="shop"><img src="assets/icon-power.webp" alt=""><span>상점</span></button>
     <button data-tab="equip"><img src="assets/icon-equip-armor.webp" alt=""><span>장비</span></button>
+    <button data-tab="forge"><img src="assets/icon-equip-weapon.webp" alt=""><span>장비 강화</span></button>
+    <button data-tab="gacha"><img src="assets/icon-gem.webp" alt=""><span>뽑기</span></button>
+    <button data-tab="codex"><img src="assets/icon-xp.webp" alt=""><span>도감</span></button>
     <button data-tab="mission"><img src="assets/icon-evo.webp" alt=""><span>도전 과제</span></button>
     <button data-tab="leaderboard"><img src="assets/icon-crit.webp" alt=""><span>리더보드</span></button>
-    <button data-tab="record"><img src="assets/icon-xp.webp" alt=""><span>기록</span></button>
-    <button data-tab="save"><img src="assets/icon-chest.webp" alt=""><span>저장 · 계정</span></button>
-    <button data-tab="howto"><img src="assets/icon-dash.webp" alt=""><span>조작법</span></button>
+    <button data-tab="info"><img src="assets/icon-luck.webp" alt=""><span>내 정보</span></button>
   </nav>
   <main class="mbody">
     <section class="tabpage on" id="tab-play">
@@ -593,19 +775,32 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
     <section class="tabpage" id="tab-equip"></section>
     <section class="tabpage" id="tab-mission"></section>
     <section class="tabpage" id="tab-leaderboard"></section>
-    <section class="tabpage" id="tab-record"></section>
-    <section class="tabpage" id="tab-save"></section>
-    <section class="tabpage" id="tab-howto">
+    <section class="tabpage" id="tab-forge"></section>
+    <section class="tabpage" id="tab-gacha"></section>
+    <section class="tabpage" id="tab-codex"></section>
+    <section class="tabpage" id="tab-info">
+      <div class="subtabs">
+        <button data-infosub="record" class="sel">기록</button>
+        <button data-infosub="save">저장 · 계정</button>
+        <button data-infosub="howto">조작법 · 규칙</button>
+      </div>
+      <div class="subpage on" id="tab-record"></div>
+      <div class="subpage" id="tab-save"></div>
+      <div class="subpage" id="tab-howto">
       <div class="howto">
         <b>이동</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키 · 태블릿은 왼쪽 아래 <b>조이스틱</b>을 끌어서 움직여요 (화면 왼쪽 어디를 눌러도 조이스틱이 따라와요)<br>
         <b>구르기</b> <kbd>Space</kbd> 또는 <kbd>Shift</kbd>, 태블릿은 오른쪽 아래 <b>구르기 버튼</b> — 데굴데굴 굴러 무적 상태로 빠져나가요. 몬스터 무리에 갇혔을 때 쓰세요!<br>
         <b>공격</b> 자동이에요. 여러분은 <b>피하고, 보석을 줍고, 레벨업 선택</b>만 하면 됩니다.<br>
         <b>레벨업</b> 무기 12종·능력 14종 중 3개 중 1개 선택 (<kbd>←</kbd><kbd>→</kbd>로 고르고 <kbd>Space</kbd>로 확인, <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 키도 가능). 무기 최대 5개, 능력 최대 5개까지 가질 수 있어요. 무기 Lv.8 + 짝꿍 능력 Lv.2 이상이면 <b>진화 무기</b>가 등장해요! 선택지가 마음에 안 들면 골드를 내고 <b>새로고침</b>(<kbd>R</kbd>)하거나 <b>건너뛰기</b>(<kbd>F</kbd>, 체력 +30)를 살 수 있어요. 쓸수록 비싸져요.<br>
-        <b>시간표</b> 1분 <b>중간보스</b> → 2분 <b>포위 공격</b> → 3분 <b>중간보스</b> → 4분 <b>포위 공격</b> → 5분 <b>스테이지 보스</b>. 포위 공격 때는 몬스터가 둥글게 감싸며 좁혀 와요. 한쪽을 집중해서 뚫거나 구르기로 빠져나가세요!<br>
+        <b>시간표</b> 1분 <b>중간보스</b> → 2분 <b>포위 공격</b> → 3분 <b>중간보스</b> → 4분 <b>포위 공격</b> → 5분 <b>스테이지 보스</b>. 포위 공격 때는 단단한 몬스터 벽이 둥글게 감싸며 좁혀 와요. 구르기로는 못 빠져나가요 — 한쪽을 집중 공격해 구멍을 뚫으세요!<br>
+        <b>무기 해금</b> 처음에는 영웅 시작 무기(열 파동·전기 아크·빛 프리즘)만 쓸 수 있어요. 1~6장을 클리어하거나 도전 과제(콤보 마스터·진화의 순간·무한 생존자)를 달성하면 새 무기가 열려요.<br>
+        <b>루비 · 뽑기</b> 스테이지를 클리어하면 루비를 1~5개 받아요. <b>뽑기</b> 탭에서 루비 2개로 장비 1개, 20개로 10개 + 보너스 1개(희귀 이상)를 뽑을 수 있고, 원하는 부위만 골라 뽑을 수도 있어요.<br>
+        <b>장비 강화</b> <b>장비 강화</b> 탭에서 장비를 골라 골드로 +9강까지 강화해요. +6강부터는 실패하면 장비가 깨질 수 있어요!<br>
+        <b>도감</b> 만난 몬스터·보스, 써 본 무기·능력이 도감에 기록돼요. 과학 지식도 함께 볼 수 있어요.<br>
         <b>무기 진화</b> 무기 <b>Lv.8</b> + 그 무기의 <b>짝꿍 능력 Lv.2</b>를 모으면 레벨업이나 보물상자에서 진화해요. 짝꿍은 레벨업 카드 아래쪽에 표시돼요.<br>
         <b>보물상자</b> 가지고 있는 무기·능력을 1개(50%), 3개(30%), 5개(20%) 한꺼번에 업그레이드해 줘요. <kbd>Space</kbd> 또는 <kbd>Enter</kbd> 키로 바로 받을 수 있어요.<br>
         <b>보스 처치</b> 스테이지 보스를 쓰러뜨리면 남은 몬스터가 사라지고, 필드의 보석·아이템이 모두 자동으로 모여요. 5초 뒤 스테이지 클리어!<br>
-        <b>장비 파밍</b> 중간보스·보스는 장비를 떨어뜨려요. 일반→희귀→영웅→전설 등급이 있고, 메뉴의 <b>장비</b> 탭에서 영웅 몸에 부위별로 장착하면 영구히 강해져요. 골드로 <b>+9강까지 강화</b>할 수 있지만 <b>+5강에서 다음 강화를 시도하면 실패 시 장비가 터질 수</b> 있으니 조심하세요!<br>
+        <b>장비 파밍</b> 중간보스·보스는 장비를 떨어뜨려요. 일반→희귀→영웅→전설 등급이 있고, 메뉴의 <b>장비</b> 탭에서 영웅 몸에 부위별로 장착하면 영구히 강해져요.<br>
         <b>매우 어려움</b> 최종장을 클리어하면 열려요. 특히 매우 어려움 12장은 <b>9강 장비 3개 이상</b>을 갖추고 도전하는 걸 추천해요.<br>
         <b>도전 과제</b> 달성하면 골드와 함께 장비 보상까지 바로 받아요. 과제마다 보상이 다르니 도전 과제 탭에서 확인하세요!<br>
         <b>모드</b> 스토리 모드는 스테이지당 약 5분, 총 12스테이지예요. 무한 모드는 5분마다 보스가 나오고, 몇 분까지 버티는지 겨루는 모드예요.<br>
@@ -614,6 +809,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
         <b>일시정지</b> <kbd>Esc</kbd> 또는 <kbd>P</kbd> · <b>소리</b> <kbd>M</kbd><br>
         중간보스를 잡으면 <b>보물상자</b>와 <b>장비</b>가 떨어져요. 죽어도 모은 골드와 장비는 사라지지 않으니 강해져서 다시 도전하세요.
       </div>
+    </div>
     </section>
   </main>
  </div>
@@ -645,6 +841,9 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
     </details>
   </div>
 </div>
+
+<!-- GACHA -->
+<div class="overlay" id="gachaov"></div>
 
 <!-- LEVEL UP -->
 <div class="overlay" id="levelup">
@@ -824,7 +1023,7 @@ const ETYPES={
  bee:{hp:11,speed:152,r:12,dmg:8,xp:2,color:"#fde047",color2:"#854d0e"},
 };
 /* ================= META / SESSION ================= */
-function makeMeta(){return {gold:100,up:{hp:0,dmg:0,spd:0,mag:0,arm:0,luck:0},unlocked:0,
+function makeMeta(){return {gold:100,ruby:0,codex:{mon:{},monSeen:{},boss:{},bossSeen:{},wpn:{},evo:{},psv:{}},up:{hp:0,dmg:0,spd:0,mag:0,arm:0,luck:0},unlocked:0,
  cleared:Array(12).fill(false),missionsDone:{},inventory:[],equipped:{},nextItemId:1,
  missionItemV2:true,records:{runs:0,kills:0,bestTime:0,bestLevel:0,bossKills:0,evolutions:0,goldEarned:0,
   endlessBest:0,endlessKills:0,itemsFound:0,bestRarity:-1,
@@ -868,8 +1067,8 @@ function rollRarity(minR){
  if(r>.985)idx=3; else if(r>.90)idx=2; else if(r>.62)idx=1;
  return Math.max(idx,minR||0);
 }
-function genItem(stage,minRarity){
- const slot=pick(Object.keys(SLOTS)), ri=rollRarity(minRarity), rar=RARITIES[ri];
+function genItem(stage,minRarity,forceSlot,forceRarity){
+ const slot=forceSlot||pick(Object.keys(SLOTS)), ri=forceRarity!=null?forceRarity:rollRarity(minRarity), rar=RARITIES[ri];
  const keys=Object.keys(ITEM_STATS).sort(()=>Math.random()-.5).slice(0,rar.stats);
  const stats={}; let power=0;
  for(const k of keys){ const base=ITEM_STATS[k].base;
@@ -984,7 +1183,7 @@ function newRun(stageIdx,mode){
      face:1,moveAng:0,moving:false,iframe:0,dashCd:0,dashT:0,dashAng:0,runDist:0,lastStep:-1,hurtFlash:0,rollDir:1},
    weapons:{},passives:{},enemies:[],projs:[],eprojs:[],gems:[],pickups:[],zones:[],particles:[],
    floaters:[],beams:[],novas:[],shockwaves:[],slashes:[],props:[],seenPats:{},cam:{x:0,y:0},keys:{},joy:{active:false,dx:0,dy:0},stats:{}};
- G.weapons[ch.weapon]={lv:1,evo:false,cd:.4};
+ G.weapons[ch.weapon]={lv:1,evo:false,cd:.4}; meta.codex.wpn[ch.weapon]=1;
  G.minuteEvt=0; G.rings=[];
  for(let i=0;i<34;i++){ const a=rand(0,Math.PI*2),d=rand(180,ARENA_R-90);
    G.props.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:rand(10,24),kind:(Math.random()<.68?0:1),seed:Math.random()*10}); }
@@ -1049,7 +1248,7 @@ function spawnEnemy(type,x,y,opts){
  const e={type,x,y,vx:0,vy:0,r:base.r*(elite?1.9:1),hp,maxhp:hp,speed:base.speed*sc.speed*rand(.9,1.1)*(elite?.82:1),
    dmg:base.dmg*sc.dmg*(elite?1.7:1),xp:base.xp*(elite?24:1),elite,boss:false,flash:0,slowT:0,freezeT:0,burnT:0,burnDps:0,
    seed:Math.random()*20,shootCd:rand(1.2,2.4),stateT:rand(0,2),state:0,orbitCd:0,frostId:-1,kbX:0,kbY:0,dead:false,wob:rand(0,9),hitT:0,animDist:rand(0,80),face:1};
- G.enemies.push(e); return e;
+ G.enemies.push(e); meta.codex.monSeen[type]=1; return e;
 }
 function spawnPos(minD,maxD){
  const p=G.player; for(let i=0;i<12;i++){ const a=rand(0,Math.PI*2),d=rand(minD,maxD);
@@ -1181,7 +1380,7 @@ function spawnBoss(){
    xp:120,elite:false,boss:true,flash:0,slowT:0,freezeT:0,burnT:0,burnDps:0,seed:0,shootCd:2,
    stateT:3.2,state:0,pattern:"chase",patT:2.6,tx:0,ty:0,orbitCd:0,frostId:-1,kbX:0,kbY:0,
    dead:false,wob:0,enraged:false,hitT:0,animDist:0,face:1};
- G.enemies.push(b); G.boss=b;
+ G.enemies.push(b); G.boss=b; meta.codex.bossSeen[G.stage]=1;
  banner(G.st.bossName+" 등장!",G.mode==="endless"?"보스를 잡으면 장비와 골드를 얻어요!":"보스를 쓰러뜨리면 스테이지 클리어!");
  AudioSys.play("boss"); shake(14);
  $("bosswrap").style.display="block"; $("bossname").textContent=G.st.bossName;
@@ -1218,6 +1417,8 @@ function damageEnemy(e,dmg,opts){
 }
 function killEnemy(e){
  if(e.dead)return; e.dead=true; G.kills++;
+ if(e.boss)meta.codex.boss[e.bossIdx]=(meta.codex.boss[e.bossIdx]||0)+1;
+ else meta.codex.mon[e.type]=(meta.codex.mon[e.type]||0)+1;
  G.combo++; G.comboTimer=2.6; G.maxCombo=Math.max(G.maxCombo,G.combo);
  if(G.combo>0&&G.combo%100===0){ const bonus=addGold(12+Math.min(28,G.combo/25)); toast(G.combo+" 연속 처치! 골드 +"+bonus); AudioSys.play("coin"); }
  burst(e.x,e.y,e.boss?110:e.elite?52:20,e.boss?"#ff5fa2":(ETYPES[e.type]?ETYPES[e.type].color:"#fff"),e.boss?500:310,e.boss?6.5:4.6);
@@ -3132,10 +3333,13 @@ function renderMenu(){
  $("startinfo").innerHTML='<h3>'+(sel.mode==="endless"?"무한 모드 · "+sst.short:sst.name)
    +' <small>'+sch.name+" · "+DIFFS[sel.diff].name+(sel.mode==="story"?" · 보스 "+esc(sst.bossName):"")+"</small></h3>"
    +"<p>"+(sel.mode==="endless"?"끝없이 몰려오는 몬스터 속에서 몇 분까지 버틸 수 있을까요?":sst.desc)
-   +' <span class="sci">🔬 '+sst.sci+"</span></p>";
+   +' <span class="sci">🔬 '+sst.sci+"</span></p>"
+   +(sel.mode==="story"?'<div class="clearreward">클리어 보상: '+rubyIcon()+"루비 1~5"
+     +Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===sel.stage).map(k=>" · 🔓 "+iconImg(k)+WEAPONS[k].name+" 해금"+(meta.cleared[sel.stage]?" (완료)":"")).join("")+"</div>":"");
  const mtab=document.querySelector('[data-tab="mission"] span');
  if(mtab)mtab.textContent="도전 과제"+(meta._retroNotice?" ●":"");
- renderShop();renderEquip();renderMissions();renderLeaderboard();renderRecords();renderSave();
+ $("menuruby").textContent=meta.ruby;
+ renderShop();renderEquip();renderForge();renderGacha();renderCodex();renderMissions();renderLeaderboard();renderRecords();renderSave();
  scheduleSave();
 }
 function renderShop(){
@@ -3173,8 +3377,7 @@ function renderEquip(){
  let html='<p style="color:var(--dim);margin:0 0 12px">중간보스와 보스를 잡으면 장비가 떨어져요. '
   +'등급은 <span class="rarity-common"><b>일반</b></span> → <span class="rarity-rare"><b>희귀</b></span> → '
   +'<span class="rarity-epic"><b>영웅</b></span> → <span class="rarity-legendary"><b>전설</b></span> 순으로 강해요. '
-  +'몸의 부위를 눌러 그 부위 장비만 골라 볼 수 있어요. 장비는 골드로 <b style="color:var(--gold)">+9강</b>까지 강화할 수 있는데, '
-  +'<b style="color:#ff8098">+5강에서 다음 강화를 시도하면 실패 시 장비가 터질 수 있어요!</b> 보유 골드: <b style="color:var(--gold)">'
+  +'몸의 부위를 눌러 그 부위 장비만 골라 볼 수 있어요. 강화는 <b style="color:var(--gold)">장비 강화</b> 탭에서 해요. 보유 골드: <b style="color:var(--gold)">'
   +meta.gold.toLocaleString()+'</b></p>';
  html+='<div class="equipwrap"><div class="doll" style="background-image:url('+assetUrl("assets/map-s"+sel.stage+".webp")+')">'
   +'<div class="dollname">'+ch.name+'<small>'+ch.role+" · "+STAGES[sel.stage].short+"</small></div>"
@@ -3211,18 +3414,8 @@ function renderEquip(){
        ?' <span class="cmp up">▲ 장착 중보다 +'+(pw-itemPower(cur))+"</span>"
        :pw<itemPower(cur)?' <span class="cmp down">▼ '+(itemPower(cur)-pw)+" 약함</span>":"")
        :(!equipped&&!cur?' <span class="cmp up">빈 부위!</span>':"");
-     const maxed=plus>=9,cost=maxed?0:enhanceCost(it);
-     const rates=maxed?null:ENHANCE[plus+1];
-     const armed=enhanceArmId===it.id;
-     const enhBtn=maxed
-       ?'<button class="btn sub" disabled>+9 MAX</button>'
-       :'<button class="btn'+(armed?" danger":" sub")+'" data-enhance="'+it.id+'" '
-         +(meta.gold<cost?"disabled":"")+">"
-         +(armed?"정말 강화?":"강화 +"+plus+" → +"+(plus+1))+" "+iconImg("goldpouch")+cost+"</button>";
-     const enhInfo=maxed?'<div class="enhinfo">최대 강화 완료! 능력치가 약 3배예요.</div>'
-       :'<div class="enhinfo">성공 '+rates[0]+"%"
-         +(rates[1]>0?' · <b style="color:#ff8098">터질 확률 '+rates[1]+"%</b>":" · 실패해도 터지지 않아요")
-         +(armed?' · <b style="color:#ff8098">한 번 더 누르면 강화해요!</b>':"")+"</div>";
+     const enhBtn='<button class="btn sub" data-goforge="'+it.id+'">'+(plus>=9?"+9 MAX":"강화하러 가기")+"</button>";
+     const enhInfo="";
      return '<div class="itemcard r-'+rar.id+'"><div class="ic">'+iconImg(SLOTS[it.slot].icon,"")+"</div>"
       +"<h4>"+(plus>0?'<span class="plusbadge">+'+plus+"</span> ":"")+esc(it.name)
       +(equipped?'<span class="equippedmark">장착 중</span>':"")+"</h4>"
@@ -3250,6 +3443,8 @@ function renderEquip(){
  document.querySelectorAll("[data-unequip]").forEach(el=>el.onclick=()=>{
    delete meta.equipped[el.dataset.unequip]; _pStatCache=null;
    AudioSys.play("click"); renderMenu(); });
+ document.querySelectorAll("[data-goforge]").forEach(el=>el.onclick=()=>{
+   forgeSel=+el.dataset.goforge; forgeArm=false; forgeResult=null; forgeFilter="all"; goTab("forge"); });
  document.querySelectorAll("[data-sell]").forEach(el=>el.onclick=()=>{
    const idx=meta.inventory.findIndex(x=>x.id===+el.dataset.sell); if(idx<0)return;
    const it=meta.inventory[idx];
@@ -3333,7 +3528,8 @@ function renderMissions(){
     +'<div class="grow"><h4>'+m.name+(done?" ✓":"")+"</h4><p>"+m.desc+"</p></div>"
     +'<div class="reward">'+(done?"완료!":iconImg("goldpouch")+"골드 "+m.reward
       +(m.item!=null?'<span class="itemrew rarity-'+RARITIES[m.item].id+'">+ '
-        +RARITIES[m.item].name+" 등급 장비</span>":""))+"</div></div>";}).join("");
+        +RARITIES[m.item].name+" 등급 장비</span>":"")
+      +(Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].mission===m.id).map(k=>'<span class="itemrew" style="color:var(--cyan)">+ 무기 해금: '+WEAPONS[k].name+"</span>").join("")))+"</div></div>";}).join("");
 }
 /* ---- leaderboard: online board (Google Sheets via Apps Script, see config.js)
    merged with every profile saved on this device; ranked four ways ---- */
@@ -3499,7 +3695,7 @@ function rollChoices(){
  for(const id in WEAPONS){ const w=G.weapons[id];
    if(evolutionReady(id))pool.push({kind:"evo",id,weight:100});
    else if(w&&w.lv<8)pool.push({kind:"weapon",id,weight:10});
-   else if(!w&&Object.keys(G.weapons).length<5)pool.push({kind:"weapon",id,weight:9}); }
+   else if(!w&&Object.keys(G.weapons).length<5&&weaponUnlocked(id))pool.push({kind:"weapon",id,weight:9}); }
  for(const id in PASSIVES){ const lv=G.passives[id]||0,max=PASSIVES[id].max||5;
    if(lv>0&&lv<max)pool.push({kind:"passive",id,weight:8});
    else if(lv===0&&Object.keys(G.passives).length<5)pool.push({kind:"passive",id,weight:7}); }
@@ -3564,13 +3760,13 @@ function moveChoice(d){ if(!currentChoices.length)return;
 function applyChoice(i){
  if(screen!=="levelup")return;
  const ch=currentChoices[i]; if(!ch)return;
- if(ch.kind==="evo"){G.weapons[ch.id].evo=true;G.evolutions++;meta.records.evolutions++;
+ if(ch.kind==="evo"){G.weapons[ch.id].evo=true;G.evolutions++;meta.records.evolutions++;meta.codex.evo[ch.id]=1;
    AudioSys.play("evolve");toast(WEAPONS[ch.id].evoName+" 진화 완료!");G.flash=.6;
    burst(G.player.x,G.player.y,70,"#ffd34d",440,6);}
- else if(ch.kind==="weapon"){ if(G.weapons[ch.id])G.weapons[ch.id].lv++;
+ else if(ch.kind==="weapon"){ meta.codex.wpn[ch.id]=1; if(G.weapons[ch.id])G.weapons[ch.id].lv++;
    else G.weapons[ch.id]={lv:1,evo:false,cd:.3};
    toast(WEAPONS[ch.id].name+" Lv."+G.weapons[ch.id].lv);AudioSys.play("click");}
- else if(ch.kind==="passive"){ G.passives[ch.id]=(G.passives[ch.id]||0)+1;
+ else if(ch.kind==="passive"){ meta.codex.psv[ch.id]=1; G.passives[ch.id]=(G.passives[ch.id]||0)+1;
    if(ch.id==="maxhp"){G.player.maxhp+=25;G.player.hp=Math.min(G.player.maxhp,G.player.hp+25);}
    toast(PASSIVES[ch.id].name+" Lv."+G.passives[ch.id]);AudioSys.play("click");}
  else if(ch.kind==="heal"){G.player.hp=Math.min(G.player.maxhp,G.player.hp+45);AudioSys.play("heal");}
@@ -3680,7 +3876,7 @@ function claimChest(){
  if(chestReward&&chestReward.kind==="upgrades"){
    let sound="levelup";
    for(const u of chestReward.list){
-     if(u.kind==="evo"){G.weapons[u.id].evo=true;G.evolutions++;meta.records.evolutions++;sound="evolve";
+     if(u.kind==="evo"){G.weapons[u.id].evo=true;G.evolutions++;meta.records.evolutions++;meta.codex.evo[u.id]=1;sound="evolve";
        G.flash=.6;burst(G.player.x,G.player.y,70,"#ffd34d",440,6);}
      else if(u.kind==="weapon"){G.weapons[u.id].lv++;}
      else if(u.kind==="passive"){G.passives[u.id]=(G.passives[u.id]||0)+1;
@@ -3713,6 +3909,8 @@ function checkMissions(){
      const r=grantMissionReward(m);
      if(G.newMissions)G.newMissions.push({name:m.name,gold:r.gold,item:r.item,rarity:r.rarity});
      toast("도전 과제 달성! "+m.name+" · 골드 +"+r.gold+(r.item?" · "+r.item+" 획득":""));
+     const wu=Object.keys(WEAPON_UNLOCK).find(k=>WEAPON_UNLOCK[k].mission===m.id);
+     if(wu)toast("🔓 새 무기 해금! "+WEAPONS[wu].name+" (다음 판부터)");
      AudioSys.play("chest"); } }
 }
 /* ---- pause / result / flow ---- */
@@ -3792,14 +3990,18 @@ function showResult(cleared){
  $("resultstats").innerHTML=
    [["생존 시간",fmtTime(G.time)],["레벨","Lv."+G.level],["처치",G.kills.toLocaleString()],
     ["최대 연속 처치",G.maxCombo],["획득 골드",iconImg("goldpouch")+G.gold.toLocaleString()],
-    ["준 피해",Math.round(G.damageDealt).toLocaleString()]]
+    ["준 피해",Math.round(G.damageDealt).toLocaleString()]].concat(G.rubyGain?[["루비",rubyIcon()+"+"+G.rubyGain]]:[])
    .map(x=>'<div class="rec"><b>'+x[1]+"</b><span>"+x[0]+"</span></div>").join("");
- $("resultmissions").innerHTML=(G.newMissions&&G.newMissions.length)
+ const newW=unlockedWeaponIds().filter(id=>!(G.unlockSnap||[]).includes(id));
+ $("resultmissions").innerHTML=(newW.length?'<div class="savebox unlockbox"><h3>🔓 새 무기 해금!</h3><div class="unlocklist">'
+     +newW.map(id=>'<div>'+iconImg(id,"")+"<b>"+WEAPONS[id].name+"</b><small>"+WEAPONS[id].desc(1)+"</small></div>").join("")
+     +"</div><p style=\"margin:6px 0 0\">다음 판부터 레벨업에서 고를 수 있어요!</p></div>":"")
+   +((G.newMissions&&G.newMissions.length)
    ?'<div class="savebox" style="text-align:left;border-color:var(--gold)"><h3>'+iconImg("chest")
      +'도전 과제 보상</h3><p style="margin:0">'
      +G.newMissions.map(m=>"✓ <b style='color:#fff'>"+m.name+"</b> · 골드 +"+m.gold
        +(m.item?' · <span class="rarity-'+RARITIES[m.rarity].id+'">'+esc(m.item)+"</span>":"")).join("<br>")
-     +"</p></div>":"";
+     +"</p></div>":"");
  let btns="";
  if(cleared&&!endless&&!last)btns+='<button class="btn" id="nextbtn">다음 스테이지 ▶</button>';
  if(cleared&&last)btns+='<button class="btn" id="nextbtn">무한 모드 도전</button>';
@@ -3819,6 +4021,7 @@ function stageClear(){
  const bonus=addGold((60+G.stage*32+Math.max(0,G.player.hp)*.5)*pStat().luck);
  toast("클리어 보너스 골드 +"+bonus);
  meta.cleared[G.stage]=true;
+ G.rubyGain=randi(1,5); meta.ruby+=G.rubyGain;
  meta.unlocked=Math.max(meta.unlocked,Math.min(11,G.stage+1));
  AudioSys.play("clear"); showResult(true);
 }
@@ -3832,6 +4035,7 @@ function startRun(stageIdx,mode){
  if(!currentProfile){showLogin();return;}
  AudioSys.init(); AudioSys.startMusic(); AudioSys.play("click");
  banked=false; recordsDone=false; _pStatCache=null; newRun(stageIdx,mode||sel.mode);
+ G.unlockSnap=unlockedWeaponIds(); G.rubyGain=0;
  G.cam.x=G.player.x;G.cam.y=G.player.y;
  $("menu").style.display="none"; $("hud").classList.add("on");
  $("bosswrap").style.display="none"; $("weaponbar")._html="";
@@ -3846,6 +4050,264 @@ function toMenu(){
 }
 $("startbtn").onclick=()=>startRun(sel.stage,sel.mode);
 
+
+/* ================= WEAPON UNLOCKS ================= */
+const STARTER_WEAPONS=["heat","arc","prism"];
+const WEAPON_UNLOCK={
+ orbit:{stage:0}, missile:{stage:1}, acid:{stage:2}, frost:{stage:3}, whip:{stage:4}, sonic:{stage:5},
+ blade:{mission:"combo100"}, meteor:{mission:"evo1"}, gravity:{mission:"endless8"}};
+function weaponUnlocked(id){
+ if(STARTER_WEAPONS.includes(id))return true;
+ const u=WEAPON_UNLOCK[id]; if(!u)return true;
+ if(u.stage!=null)return !!meta.cleared[u.stage];
+ return !!meta.missionsDone[u.mission];
+}
+function unlockText(id){
+ const u=WEAPON_UNLOCK[id]; if(!u)return "처음부터 사용 가능 (영웅 시작 무기)";
+ if(u.stage!=null)return STAGES[u.stage].name+" 클리어";
+ const m=MISSIONS.find(x=>x.id===u.mission); return "도전 과제 '"+m.name+"' — "+m.desc;
+}
+function unlockedWeaponIds(){ return Object.keys(WEAPONS).filter(weaponUnlocked); }
+
+/* ================= CODEX (도감) ================= */
+const MON_INFO={
+ slime:["슬라임","실험실 크리스탈 에너지가 젤리에 스며들어 태어났어요. 느리지만 떼로 몰려와요.","젤리처럼 고체와 액체 사이의 성질을 가진 물질을 '콜로이드'라고 해요."],
+ bat:["박쥐","지그재그로 날아다녀서 맞히기 어려워요. 빠르지만 체력은 약해요.","박쥐는 초음파를 내고 되돌아오는 소리로 주변을 알아차려요(반향정위)."],
+ drone:["감시 드론","전기 도시를 점령한 기계 몬스터. 단단한 철판 몸을 가졌어요.","프로펠러가 공기를 아래로 밀어내면 그 반작용으로 위로 떠올라요."],
+ spitter:["독방울이","머리 위 독방울을 부풀렸다가 멀리서 쏘아요. 가까이 가면 뒤로 물러나요.","산성 물질은 금속이나 대리석 같은 물질을 녹일 수 있어요."],
+ brute:["바위 브루트","느리지만 체력이 아주 많고 세게 때려요. 밀어내기도 잘 안 통해요.","암석은 만들어진 방법에 따라 화성암·퇴적암·변성암으로 나눠요."],
+ splitter:["분열 슬라임","쓰러뜨리면 꼬마 슬라임 3마리로 나뉘어요. 한꺼번에 처리하세요!","세포는 하나가 둘로 나뉘는 '세포 분열'로 수를 늘려요."],
+ mini:["꼬마 슬라임","분열 슬라임에서 떨어져 나온 작고 재빠른 슬라임이에요.","크기가 작을수록 부피에 비해 겉넓이가 넓어서 빨리 식고 빨리 데워져요."],
+ runner:["불꽃 돌격대","잠깐 멈춰 노려본 뒤 일직선으로 돌진해요. 빨간 선이 보이면 옆으로 피하세요!","물체는 힘을 받지 않으면 하던 운동을 계속하려고 해요(관성)."],
+ ghost:["그림자 유령","어둠 속에서 흔들흔들 다가와요. 생각보다 빨라요.","우리는 물체에서 반사되어 눈에 들어온 빛으로 물체를 봐요."],
+ shroom:["포자 버섯","쓰러지면 잠깐 독 포자 구름을 남겨요. 쓰러뜨린 자리를 피하세요.","버섯은 식물이 아니라 균류이고, 씨앗 대신 포자로 번식해요."],
+ spider:["톱니 거미","멈췄다가 갑자기 튀어 올라 덮쳐요. 멈춘 거미를 조심하세요.","거미는 다리가 8개라서 다리가 6개인 곤충과 다른 무리예요."],
+ bee:["번개 벌","아주 빠르게 윙윙 날아와요. 체력은 약하지만 무리 지어 다녀요.","꿀벌은 춤으로 꽃이 있는 방향과 거리를 동료에게 알려줘요."]};
+const PAT_NAMES={charge:"돌진",multicharge:"연속 돌진",slam:"내려찍기",fan:"부채꼴 탄막",radial:"원형 탄막",summon:"부하 소환",
+ spiral:"나선 탄막",homing:"유도탄",puddles:"독 웅덩이",eruption:"지면 폭발",shockwave:"충격파",cross:"회전 십자 탄막",
+ beam:"회전 레이저",meteors:"하늘 운석",blink:"순간이동 찍기",vortex:"소용돌이"};
+let codexCat="mon",codexSel=null;
+function codexEntries(cat){
+ const c=meta.codex;
+ if(cat==="mon")return Object.keys(ETYPES).map(t=>{ const info=MON_INFO[t],kills=c.mon[t]||0,seen=kills>0||c.monSeen[t];
+   return {key:t,img:assetUrl("assets/mon-"+t+".webp"),name:info[0],found:!!seen,
+     body:seen?"<p>"+info[1]+"</p>":"<p>아직 만나지 못했어요. 스테이지를 진행하면 만날 수 있어요.</p>",
+     sci:seen?info[2]:"",stat:seen?"처치 "+kills.toLocaleString()+"마리":""}; });
+ if(cat==="boss")return STAGES.map((st,i)=>{ const seen=!!c.bossSeen[i],kills=c.boss[i]||0;
+   return {key:"b"+i,img:assetUrl("assets/boss-s"+i+".webp"),name:st.bossName,found:seen,
+     body:seen?"<p><b>"+st.name+"</b>의 보스예요. "+st.story+"</p><p class='cdx-pats'>공격 패턴: "
+       +st.pats.map(p=>"<span>"+(PAT_NAMES[p]||p)+"</span>").join("")+"</p>"
+       :"<p>"+st.name+"에서 5분을 버티면 만날 수 있어요.</p>",
+     sci:seen?st.sci:"",stat:seen?(kills?"처치 "+kills+"번":"아직 쓰러뜨리지 못했어요"):""}; });
+ if(cat==="wpn")return Object.keys(WEAPONS).map(id=>{ const w=WEAPONS[id],used=!!c.wpn[id],evo=!!c.evo[id],open=weaponUnlocked(id);
+   return {key:id,img:iconPath(id),name:open?w.name:"???",found:used,half:open&&!used,evo,
+     body:open?("<p>"+w.desc(1)+"</p><p>진화: <b>"+(evo?w.evoName+" ★":"???")+"</b> · 진화 짝꿍: "+iconImg(w.pair)+PASSIVES[w.pair].name+" Lv.2 + 무기 Lv.8</p>"
+       +(used?"":"<p class='cdx-hint'>해금됨! 레벨업에서 골라 써 보세요.</p>"))
+       :"<p class='cdx-hint'>🔒 해금 조건: "+unlockText(id)+"</p>",
+     sci:used?w.sci:"",stat:open?(evo?"진화 성공 ★":used?"사용해 봄":"아직 사용 전"):"잠김"}; });
+ return Object.keys(PASSIVES).map(id=>{ const ps=PASSIVES[id],got=!!c.psv[id];
+   const wid=Object.keys(WEAPONS).find(k=>WEAPONS[k].pair===id);
+   return {key:id,img:iconPath(id),name:got?ps.name:"???",found:got,
+     body:got?"<p>"+ps.desc+"</p>"+(wid?"<p>진화 짝꿍 무기: "+iconImg(wid)+WEAPONS[wid].name+"</p>":"<p>짝꿍 무기가 없는 능력이에요.</p>")
+       :"<p>레벨업에서 한 번 골라 보면 기록돼요.</p>",
+     sci:got?ps.sci:"",stat:got?"획득해 봄":""}; });
+}
+function renderCodex(){
+ const cats=[["mon","몬스터","slime"],["boss","보스","skull"],["wpn","무기","heat"],["psv","능력","power"]];
+ let total=0,found=0;
+ const counts={}; cats.forEach(c=>{const es=codexEntries(c[0]);counts[c[0]]=[es.filter(e=>e.found).length,es.length];
+   found+=counts[c[0]][0];total+=counts[c[0]][1];});
+ const es=codexEntries(codexCat);
+ if(!es.find(e=>e.key===codexSel))codexSel=(es.find(e=>e.found)||es[0]).key;
+ const cur=es.find(e=>e.key===codexSel);
+ $("tab-codex").innerHTML='<div class="cdx">'
+  +'<div class="cdx-left"><div class="cdx-cats">'
+  +cats.map(c=>'<button data-cdxcat="'+c[0]+'" class="'+(codexCat===c[0]?"sel":"")+'">'
+    +(c[0]==="mon"?'<img src="'+assetUrl("assets/mon-slime.webp")+'" alt="">':iconImg(c[2],""))
+    +"<span>"+c[1]+"</span><small>"+counts[c[0]][0]+"/"+counts[c[0]][1]+"</small></button>").join("")
+  +'<div class="cdx-total">도감 완성도 <b>'+Math.round(found/total*100)+"%</b> ("+found+"/"+total+")</div></div>"
+  +'<div class="cdx-grid cdx-'+codexCat+'">'
+  +es.map(e=>'<button class="cdx-cell'+(e.found?" found":e.half?" half":" unknown")+(e.key===codexSel?" sel":"")+(e.evo?" evo":"")+'" data-cdx="'+e.key+'">'
+    +'<img src="'+e.img+'" alt=""><span>'+(e.found||e.half?e.name:"???")+"</span></button>").join("")
+  +"</div></div>"
+  +'<div class="cdx-detail'+(cur.found?"":cur.half?" half":" unknown")+'">'
+  +'<div class="cdx-art"><img src="'+cur.img+'" alt=""></div>'
+  +"<h3>"+(cur.found||cur.half?cur.name:"???")+"</h3>"
+  +(cur.stat?'<div class="cdx-stat">'+cur.stat+"</div>":"")
+  +cur.body+(cur.sci?'<div class="cdx-sci">🔬 '+cur.sci+"</div>":"")
+  +"</div></div>";
+ document.querySelectorAll("[data-cdxcat]").forEach(el=>el.onclick=()=>{codexCat=el.dataset.cdxcat;codexSel=null;AudioSys.play("click");renderCodex();});
+ document.querySelectorAll("[data-cdx]").forEach(el=>el.onclick=()=>{codexSel=el.dataset.cdx;AudioSys.play("click");renderCodex();});
+}
+
+/* ================= FORGE (장비 강화) ================= */
+let forgeSel=null,forgeBusy=false,forgeArm=false,forgeResult=null,forgeFilter="all";
+function forgeStatPreview(it){
+ const now=effStats(it),next=(it.plus||0)<9?effStats(Object.assign({},it,{plus:(it.plus||0)+1})):null;
+ return Object.keys(now).map(k=>{ const s=ITEM_STATS[k];
+   return "<li>"+s.name+" <b>+"+now[k]+s.unit+"</b>"+(next?' <span class="nx">→ +'+next[k]+s.unit+"</span>":"")+"</li>"; }).join("");
+}
+function renderForge(){
+ if(forgeBusy)return;
+ const inv=meta.inventory;
+ if(!inv.find(i=>i.id===forgeSel)){ const eq=inv.filter(i=>meta.equipped[i.slot]===i.id);
+   forgeSel=(eq.sort((a,b)=>itemPower(b)-itemPower(a))[0]||inv[0]||{}).id; }
+ const it=inv.find(i=>i.id===forgeSel);
+ const list=inv.filter(i=>forgeFilter==="all"||i.slot===forgeFilter).sort((a,b)=>
+   (meta.equipped[b.slot]===b.id)-(meta.equipped[a.slot]===a.id)||b.rarity-a.rarity||(b.plus||0)-(a.plus||0));
+ let right;
+ if(!it){ right='<div class="forge-empty">'+iconImg("chest","")+'<p>강화할 장비가 없어요.<br>중간보스·보스를 잡거나 <b>뽑기</b>로 장비를 모아 보세요!</p></div>'; }
+ else{ const plus=it.plus||0,maxed=plus>=9,cost=maxed?0:enhanceCost(it),rates=maxed?null:ENHANCE[plus+1],rar=RARITIES[it.rarity];
+   const res=forgeResult&&forgeResult.id===it.id?forgeResult:(forgeResult&&forgeResult.kind==="break"?forgeResult:null);
+   right='<div class="forge-stage">'
+    +'<div class="anvilwrap" id="anvilwrap"><div class="anvilglow r-'+rar.id+'"></div>'
+    +'<div class="anvilitem r-'+rar.id+'" id="anvilitem">'+iconImg(SLOTS[it.slot].icon,"")
+    +(plus>0?'<span class="plusbadge big">+'+plus+"</span>":"")+"</div>"
+    +'<div class="anvilbase"></div><div class="hammer" id="hammer">🔨</div><div id="sparks"></div>'
+    +(res?'<div class="forge-res res-'+res.kind+(res.fresh?" fresh":"")+'">'+res.text+"</div>":"")
+    +"</div>"
+    +'<div class="forge-info"><h3><span class="rarity-'+rar.id+'">['+rar.name+"]</span> "+esc(it.name)
+    +(plus>0?' <span class="plusbadge">+'+plus+"</span>":"")+"</h3>"
+    +'<div class="forge-sub">'+SLOTS[it.slot].name+" · 전투력 "+itemPower(it)+(meta.equipped[it.slot]===it.id?' · <span class="equippedmark">장착 중</span>':"")+"</div>"
+    +"<ul>"+forgeStatPreview(it)+"</ul>"
+    +(maxed?'<div class="forge-rate">최대 강화 완료! 능력치가 약 3배예요.</div>'
+      :'<div class="forge-rate"><span class="ok">성공 '+rates[0]+"%</span>"
+        +(rates[1]>0?'<span class="bad">파괴 '+rates[1]+"%</span>":'<span>실패해도 안전</span>')+"</div>")
+    +'<div class="forge-bar" id="forgebar"><i></i></div>'
+    +(maxed?'<button class="btn big" disabled>+9 MAX</button>'
+      :'<button class="btn big'+(forgeArm?" danger":"")+'" id="forgebtn" '+(meta.gold<cost?"disabled":"")+">"
+        +(forgeArm?"정말 강화할까요? (파괴 위험)":"강화하기 +"+plus+" → +"+(plus+1))+" "+iconImg("goldpouch")+cost+"</button>")
+    +(meta.gold<cost&&!maxed?'<div class="forge-sub" style="color:#ff8098">골드가 부족해요</div>':"")
+    +"</div></div>"; }
+ const counts={all:inv.length}; for(const s in SLOTS)counts[s]=inv.filter(x=>x.slot===s).length;
+ $("tab-forge").innerHTML='<div class="forge">'
+  +'<div class="forge-list"><div class="equipfilters">'
+  +'<button data-ffilter="all" class="'+(forgeFilter==="all"?"sel":"")+'">전체 '+counts.all+"</button>"
+  +Object.keys(SLOTS).map(s=>'<button data-ffilter="'+s+'" class="'+(forgeFilter===s?"sel":"")+'">'+SLOTS[s].name+" "+counts[s]+"</button>").join("")
+  +'</div><div class="forge-items">'
+  +(list.length?list.map(x=>{ const r=RARITIES[x.rarity];
+    return '<button class="forge-item r-'+r.id+(x.id===forgeSel?" sel":"")+'" data-forgesel="'+x.id+'">'
+      +iconImg(SLOTS[x.slot].icon,"")+'<span class="fi-name"><span class="rarity-'+r.id+'">'+esc(x.name)+"</span>"
+      +"<small>"+SLOTS[x.slot].name+" · 전투력 "+itemPower(x)+(meta.equipped[x.slot]===x.id?" · 장착 중":"")+"</small></span>"
+      +((x.plus||0)>0?'<span class="plusbadge">+'+x.plus+"</span>":"")+"</button>"; }).join("")
+    :'<p style="color:var(--dim)">이 부위 장비가 없어요.</p>')
+  +"</div></div>"+right+"</div>";
+ if(forgeResult)forgeResult.fresh=false;
+ document.querySelectorAll("[data-ffilter]").forEach(el=>el.onclick=()=>{forgeFilter=el.dataset.ffilter;AudioSys.play("click");renderForge();});
+ document.querySelectorAll("[data-forgesel]").forEach(el=>el.onclick=()=>{forgeSel=+el.dataset.forgesel;forgeArm=false;forgeResult=null;AudioSys.play("click");renderForge();});
+ const fb=$("forgebtn"); if(fb)fb.onclick=doForge;
+}
+function forgeSpark(n,color){
+ const box=$("sparks"); if(!box)return;
+ for(let i=0;i<n;i++){ const s=document.createElement("i"); const a=Math.random()*Math.PI*2,d=40+Math.random()*90;
+   s.style.setProperty("--dx",Math.cos(a)*d+"px"); s.style.setProperty("--dy",(Math.sin(a)*d-30)+"px");
+   s.style.background=color||"#ffd34d"; box.appendChild(s); setTimeout(()=>s.remove(),700); }
+}
+function doForge(){
+ if(forgeBusy)return; const it=meta.inventory.find(i=>i.id===forgeSel); if(!it)return;
+ const plus=it.plus||0; if(plus>=9)return; const cost=enhanceCost(it); if(meta.gold<cost)return;
+ const rates=ENHANCE[plus+1];
+ if(rates[1]>0&&!forgeArm){ forgeArm=true; AudioSys.play("click"); renderForge(); return; }
+ forgeArm=false; meta.gold-=cost; $("menugold").textContent=meta.gold.toLocaleString();
+ const roll=Math.random()*100, kind=roll<rates[0]?"ok":roll<rates[0]+rates[1]?"break":"fail";
+ forgeBusy=true; AudioSys.init();
+ const wrap=$("anvilwrap"),btn=$("forgebtn"),bar=$("forgebar");
+ if(btn){btn.disabled=true;btn.textContent="강화 중…";}
+ wrap.classList.add("hammering"); if(bar)bar.classList.add("run");
+ let hits=0; const iv=setInterval(()=>{ hits++; AudioSys.play("hit"); forgeSpark(6+hits*2); },300);
+ setTimeout(()=>{ clearInterval(iv); wrap.classList.remove("hammering");
+   const name=it.name;
+   if(kind==="ok"){ it.plus=plus+1; _pStatCache=null; forgeSpark(40,"#fff3b0"); AudioSys.play(it.plus>=5?"evolve":"levelup");
+     forgeResult={id:it.id,kind:"ok",fresh:true,text:"✨ 강화 성공! <b>+"+it.plus+"</b>"}; }
+   else if(kind==="fail"){ AudioSys.play("hurt");
+     forgeResult={id:it.id,kind:"fail",fresh:true,text:"강화 실패… <small>+"+plus+"강 그대로예요</small>"}; }
+   else{ const idx=meta.inventory.indexOf(it); if(idx>=0)meta.inventory.splice(idx,1);
+     if(meta.equipped[it.slot]===it.id)delete meta.equipped[it.slot];
+     _pStatCache=null; AudioSys.play("explode"); forgeSpark(30,"#ff5470");
+     forgeResult={id:null,kind:"break",fresh:true,text:"💥 장비가 깨졌어요!<small>"+esc(name)+" +"+plus+"</small>"}; }
+   wrap.classList.add("res-"+kind);
+   setTimeout(()=>{ forgeBusy=false; if(kind==="break")forgeSel=null; renderMenu(); },kind==="ok"?650:900);
+ },1500);
+}
+
+/* ================= RUBY GACHA (장비 뽑기) ================= */
+const GACHA_RATES=[50,33,13,4]; // 일반·희귀·영웅·전설 %
+let gachaSlot="any",gachaState=null;
+function gachaRarity(minR){ const r=Math.random()*100; let ri=r<GACHA_RATES[3]?3:r<GACHA_RATES[3]+GACHA_RATES[2]?2:r<GACHA_RATES[3]+GACHA_RATES[2]+GACHA_RATES[1]?1:0;
+ return Math.max(ri,minR||0); }
+function renderGacha(){
+ const slots=[["any","전체 랜덤","chest"]].concat(Object.keys(SLOTS).map(s=>[s,SLOTS[s].name,SLOTS[s].icon]));
+ $("tab-gacha").innerHTML='<div class="gacha">'
+  +'<div class="gacha-machine"><div class="gm-glow"></div><img src="'+iconPath("chest")+'" alt=""><div class="gm-ruby">'+rubyIcon()+"<b>"+meta.ruby+"</b> 루비</div>"
+  +'<p>스테이지를 클리어하면 루비를 <b>1~5개</b> 받아요.</p></div>'
+  +'<div class="gacha-side"><h3>어느 부위를 뽑을까요?</h3><div class="gacha-slots">'
+  +slots.map(s=>'<button data-gslot="'+s[0]+'" class="'+(gachaSlot===s[0]?"sel":"")+'">'+iconImg(s[2],"")+"<span>"+s[1]+"</span></button>").join("")
+  +"</div>"
+  +'<div class="gacha-rates">'+RARITIES.map((r,i)=>'<span class="rarity-'+r.id+'">'+r.name+" "+GACHA_RATES[i]+"%</span>").join("")+"</div>"
+  +'<div class="gacha-btns">'
+  +'<button class="btn big" id="gacha1" '+(meta.ruby<2?"disabled":"")+">1회 뽑기 "+rubyIcon()+"2</button>"
+  +'<button class="btn big gold10" id="gacha10" '+(meta.ruby<20?"disabled":"")+">10회 뽑기 "+rubyIcon()+"20<small>+1개 보너스 (희귀 이상 확정)</small></button>"
+  +"</div>"
+  +'<p class="gacha-note">가방 '+meta.inventory.length+" / 60 · 가방이 가득 차면 뽑은 장비는 골드로 바뀌어요.</p></div></div>";
+ document.querySelectorAll("[data-gslot]").forEach(el=>el.onclick=()=>{gachaSlot=el.dataset.gslot;AudioSys.play("click");renderGacha();});
+ $("gacha1").onclick=()=>doGacha(1); $("gacha10").onclick=()=>doGacha(10);
+}
+function rubyIcon(){ return '<img class="rubyicon" src="'+iconPath("gem")+'" alt="루비">'; }
+function doGacha(count){
+ const cost=count===10?20:2; if(meta.ruby<cost)return; AudioSys.init();
+ meta.ruby-=cost;
+ const stage=Math.max(0,meta.unlocked), pulls=[];
+ for(let i=0;i<count+(count===10?1:0);i++){ const bonus=i===10;
+   const slot=gachaSlot==="any"?pick(Object.keys(SLOTS)):gachaSlot;
+   const it=genItem(stage,0,slot,gachaRarity(bonus?1:0));
+   meta.records.itemsFound++; meta.records.bestRarity=Math.max(meta.records.bestRarity,it.rarity);
+   let sold=0; if(meta.inventory.length<60)meta.inventory.push(it); else{ sold=sellPrice(it); meta.gold+=sold; }
+   pulls.push({it,bonus,sold}); }
+ scheduleSave(); renderMenu(); showGacha(pulls,count);
+}
+function showGacha(pulls,count){
+ const ov=$("gachaov"); const single=pulls.length===1;
+ const best=Math.max(...pulls.map(p=>p.it.rarity));
+ ov.innerHTML='<div class="gacha-show'+(single?" single":"")+'"><h2 id="gachatitle">두근두근…</h2>'
+  +'<div class="gcards">'+pulls.map((p,i)=>{ const r=RARITIES[p.it.rarity];
+    return '<div class="gcard hint-'+r.id+'" style="--d:'+(i*70)+'ms" data-gi="'+i+'"><div class="gc-in">'
+     +'<div class="gc-back"><img src="'+iconPath("gem")+'" alt=""></div>'
+     +'<div class="gc-front r-'+r.id+'">'+(p.bonus?'<span class="gc-bonus">보너스</span>':"")
+     +'<div class="gc-ic">'+iconImg(SLOTS[p.it.slot].icon,"")+"</div>"
+     +'<div class="gc-rar rarity-'+r.id+'">'+r.name+"</div><div class=\"gc-name\">"+esc(p.it.name)+"</div>"
+     +'<div class="gc-sub">'+SLOTS[p.it.slot].name+" · 전투력 "+itemPower(p.it)+"</div>"
+     +(p.sold?'<div class="gc-sold">가방 가득 → 골드 +'+p.sold+"</div>":"")
+     +"</div></div></div>"; }).join("")+"</div>"
+  +'<div class="rowbtns" id="gachabtns"><button class="btn sub" id="gachaskip">모두 열기</button></div></div>';
+ ov.classList.add("on"); screen="gacha"; AudioSys.play("chest");
+ const cards=[...ov.querySelectorAll(".gcard")]; let i=0,done=false,timer=null;
+ const finish=()=>{ if(done)return; done=true; clearTimeout(timer); cards.forEach(c=>c.classList.add("flip"));
+   $("gachatitle").textContent=best===3?"전설 장비 획득!!":best===2?"영웅 장비 획득!":"뽑기 결과";
+   $("gachabtns").innerHTML='<button class="btn" id="gachaok">확인</button>'
+     +'<button class="btn sub" id="gachaagain" '+(meta.ruby<(count===10?20:2)?"disabled":"")+">한 번 더 "+rubyIcon()+(count===10?20:2)+"</button>";
+   $("gachaok").onclick=closeGacha; $("gachaagain").onclick=()=>{closeGacha();doGacha(count);}; };
+ const flipNext=()=>{ if(done)return; if(i>=cards.length){finish();return;}
+   const c=cards[i],r=pulls[i].it.rarity; i++;
+   c.classList.add("shake");
+   timer=setTimeout(()=>{ c.classList.remove("shake"); c.classList.add("flip");
+     AudioSys.play(r>=3?"evolve":r>=2?"levelup":"coin");
+     if(r>=3){ ov.classList.add("flash"); setTimeout(()=>ov.classList.remove("flash"),600); }
+     timer=setTimeout(flipNext,r>=3?650:r>=2?380:single?200:170); },single?1100:r>=2?520:260); };
+ timer=setTimeout(flipNext,single?500:300+pulls.length*70);
+ $("gachaskip").onclick=finish;
+ gachaState={finish,isDone:()=>done};
+}
+function closeGacha(){ $("gachaov").classList.remove("on"); $("gachaov").innerHTML=""; gachaState=null; screen="menu"; renderMenu(); }
+
+/* ================= INFO SUBTABS ================= */
+let infoSub="record";
+function bindInfoSubtabs(){
+ document.querySelectorAll("[data-infosub]").forEach(el=>el.onclick=()=>{ infoSub=el.dataset.infosub;
+   document.querySelectorAll("[data-infosub]").forEach(b=>b.classList.toggle("sel",b===el));
+   document.querySelectorAll("#tab-info .subpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+infoSub));
+   AudioSys.play("click"); });
+}
+function goTab(name){ const b=document.querySelector('#tabs [data-tab="'+name+'"]'); if(b)b.click(); }
 
 /* ================= ACCOUNT / SAVE CODE ================= */
 function hashPass(str){ let h=5381; const s2="sd-survivor:"+str;
@@ -3890,6 +4352,7 @@ function activateProfile(rec){
  meta.records=Object.assign(makeMeta().records,meta.records||{});
  meta.missionsDone=meta.missionsDone||{};meta.inventory=meta.inventory||[];
  meta.equipped=meta.equipped||{};meta.up=Object.assign(makeMeta().up,meta.up||{});
+ meta.codex=Object.assign(makeMeta().codex,meta.codex||{}); meta.ruby=meta.ruby||0;
  if(!Array.isArray(meta.cleared)||meta.cleared.length<12)
    meta.cleared=Array.from({length:12},(_,i)=>!!(meta.cleared&&meta.cleared[i]));
  if(meta.records.bestStage<0){ let bs=-1;
@@ -3981,6 +4444,9 @@ window.addEventListener("keydown",e=>{
  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
  /* overlay screens are fully keyboard-driven; claim the key so it never
     also triggers dash or a focused button underneath */
+ if(screen==="gacha"){
+   if(!e.repeat&&(k===" "||k==="enter")&&gachaState){ if(gachaState.isDone())closeGacha(); else gachaState.finish(); }
+   return; }
  if(screen==="chest"){
    if(!e.repeat&&(k===" "||k==="enter"))claimChest();
    return; }
@@ -4065,10 +4531,11 @@ function loop(now){
    G.particles=G.particles.filter(pt=>pt.t<pt.ttl);
    G.shake=Math.max(0,G.shake-dt*46); G.flash=Math.max(0,G.flash-dt*1.4);
  }
- if(screen!=="menu"&&screen!=="login")render();
+ if(screen!=="menu"&&screen!=="login"&&screen!=="gacha")render();
  if(screen==="playing"){hudT-=dt;if(hudT<=0){hudT=.07;updateHud();}}
 }
 loadStore();
+bindInfoSubtabs();
 renderMenu(); updateMuteBtn(); flushUploads(); fetchLeaderboard(true);
 requestAnimationFrame(loop);
 window.SD={get G(){return G},get screen(){return screen},get meta(){return meta},startRun,sel,profiles};
