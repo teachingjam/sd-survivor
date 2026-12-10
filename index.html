@@ -349,6 +349,160 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 }
 @media (max-width:460px){.grid3,.grid4{grid-template-columns:1fr}.btn.big{width:100%}}
 @media (prefers-reduced-motion:reduce){#chestbox{animation:none}.card:hover,.choice:hover{transform:none}}
+/* ---------- TABBED MENU (tablet first: switch tabs, no page scroll) ---------- */
+#menu{overflow:hidden;padding:0;background:linear-gradient(180deg,rgba(7,13,31,.9),rgba(7,13,31,.97)),url(assets/key-art.webp) center 30%/cover}
+.mshell{height:100%;max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:8px;
+ padding:10px max(14px,env(safe-area-inset-right)) calc(10px + var(--bottom)) max(14px,env(safe-area-inset-left))}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.mlogo{font-family:"Black Han Sans",sans-serif;font-size:clamp(26px,3.3vw,38px);color:#fff;line-height:1;white-space:nowrap;
+ text-shadow:0 3px 0 #123a7a,0 8px 18px rgba(0,0,0,.6)}
+.mlogo .accent{color:var(--cyan)}
+.mtop-right{display:flex;gap:8px;align-items:center;min-width:0}
+.mtop .profilechip,.mtop .goldpill{padding:6px 14px;font-size:16px;border-radius:14px;min-height:42px}
+.mtop .goldpill img{width:24px;height:24px}
+.tabs{display:flex;gap:6px;margin:0;flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 12px;
+ border-radius:14px;font-size:16px;white-space:nowrap;background:rgba(16,26,54,.85)}
+.tabs button img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.tabs button.sel{background:var(--cyan);border-color:var(--cyan);color:#052e2a}
+.mbody{flex:1;min-height:0;position:relative}
+.tabpage{display:none;position:absolute;inset:0;margin:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tabpage.on{display:block}
+/* play tab */
+#tab-play.on{overflow:hidden}
+.play{height:100%;display:grid;gap:10px;grid-template-columns:minmax(250px,.85fr) 2.5fr;
+ grid-template-rows:auto minmax(0,1fr) minmax(0,1.05fr) auto;
+ grid-template-areas:"mode heroes" "diff heroes" "stages stages" "start start"}
+.pbox{background:rgba(16,26,54,.72);border:2px solid var(--line);border-radius:18px;padding:10px 12px;min-height:0;min-width:0;
+ display:flex;flex-direction:column}
+.pbox h2.sec{font-size:17px;margin:0 0 8px;flex:none}
+.pmode{grid-area:mode}.pdiff{grid-area:diff}.pheroes{grid-area:heroes}.pstages{grid-area:stages}.startbar{grid-area:start}
+.modegrid{display:grid;grid-template-columns:1fr;gap:8px}
+.modecard{display:flex;align-items:center;gap:10px;padding:7px 12px;text-align:left;color:var(--ink);min-height:58px;
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2.5px solid var(--line);border-radius:14px}
+.modecard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(46,230,214,.35)}
+.modecard .modeicon{flex:none}
+.modecard .modeicon img{width:44px;height:44px}
+.modecard h3{font-family:"Jua",sans-serif;font-weight:400;font-size:19px;margin:0;text-align:left}
+.modecard .stats{font-size:12.5px;color:var(--dim);margin:0}
+.pdiff .seg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:stretch}
+.pdiff .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;font-size:17px;line-height:1.15}
+.pdiff .seg button small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:11.5px;color:var(--dim);margin-top:3px}
+.pdiff .seg button:disabled{opacity:.5}
+.pheroes .grid3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.herocard{position:relative;display:flex;flex-direction:column;min-height:0;padding:8px 8px 10px;color:var(--ink);
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2.5px solid var(--line);border-radius:16px}
+.herocard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(46,230,214,.35),0 10px 22px rgba(0,0,0,.4)}
+.herocard.sel::before{content:"선택됨";position:absolute;top:8px;right:8px;z-index:2;background:var(--cyan);color:#052e2a;
+ font-weight:900;font-size:11.5px;padding:2px 9px;border-radius:999px}
+.herocard .heroimg{flex:1;min-height:0;width:100%;height:auto;object-fit:contain;margin:0}
+.herotext h3{font-family:"Jua",sans-serif;font-weight:400;font-size:20px;margin:2px 0 0;text-align:center}
+.herotext .role{font-size:12.5px;color:var(--cyan);text-align:center;font-weight:800}
+.herotext .stats{font-size:12px;color:#c8d7fa;text-align:center;line-height:1.45;margin-top:2px}
+.stagegrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.stagetile{position:relative;overflow:hidden;padding:0;color:#fff;min-height:60px;border:2.5px solid var(--line);border-radius:14px;
+ background-color:#0b1533;background-size:220px;background-position:center}
+.stagetile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,13,31,.55),rgba(7,13,31,.05) 45%,rgba(7,13,31,.8))}
+.stagetile .stageboss{position:absolute;right:-6px;bottom:-6px;left:auto;width:auto;height:88%;max-width:78%;object-fit:contain;z-index:1}
+.stagenum{position:absolute;left:9px;top:6px;z-index:2;font-family:"Jua",sans-serif;font-size:19px;text-shadow:0 2px 6px #000}
+.stagename{position:absolute;left:9px;bottom:6px;right:6px;z-index:2;font-size:12.5px;font-weight:800;text-align:left;text-shadow:0 2px 5px #000;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stagetile .clearmark{position:absolute;right:6px;top:6px;z-index:2;width:22px;height:22px;border-radius:99px;display:grid;place-items:center;
+ background:var(--green);color:#052e1a;font-size:13px;font-weight:900}
+.stagetile.sel{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(46,230,214,.5)}
+.stagetile.locked{filter:grayscale(.85) brightness(.55)}
+.startbar{display:flex;align-items:center;gap:14px;background:rgba(16,26,54,.88);border:2px solid var(--line);border-radius:18px;padding:8px 10px 8px 16px}
+.startinfo{flex:1;min-width:0}
+.startinfo h3{font-family:"Jua",sans-serif;font-weight:400;font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.startinfo h3 small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:var(--dim);margin-left:4px}
+.startinfo p{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.startinfo .sci{color:#8fd8ce}
+.startbar .btn.big{flex:none;font-size:24px;padding:14px 30px}
+/* other tabs: lay out wide so they fit without scrolling */
+#tab-shop.on{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+#tab-shop>p,#tab-shop>.rowbtns{grid-column:1/-1;margin:0!important}
+#tab-shop .shoprow{margin:0}
+#tab-mission.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+#tab-mission>p,#tab-mission>.savebox{grid-column:1/-1;margin:0!important}
+#tab-mission .missionrow{margin:0;padding:8px 12px}
+#tab-mission .missionrow .ic{width:46px;height:46px}
+#tab-mission .missionrow .ic img{width:38px;height:38px}
+#tab-save.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-content:start}
+#tab-save .savebox{margin:0}
+#tab-howto .howto{column-count:2;column-gap:30px;font-size:14.5px;line-height:1.75}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ #tab-equip.on{display:grid;grid-template-columns:minmax(360px,440px) 1fr;grid-template-rows:auto auto auto minmax(0,1fr);
+  column-gap:14px;row-gap:8px;overflow:hidden}
+ #tab-equip>p{grid-column:2;grid-row:1;font-size:12.5px;line-height:1.55;margin:0!important}
+ #tab-equip .equipwrap{display:contents}
+ #tab-equip .doll{grid-column:1;grid-row:1/-1;min-height:0;height:100%}
+ #tab-equip .dollstats{grid-column:2;grid-row:2;padding:10px 14px;border-radius:16px}
+ #tab-equip .dollstats .power{font-size:26px}
+ #tab-equip .dollstats ul{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0;line-height:1.7;font-size:13.5px}
+ #tab-equip .dollstats>p:last-child{display:none}
+ #tab-equip .equipfilters{grid-column:2;grid-row:3;margin:0}
+ #tab-equip .equipgrid,#tab-equip>.howto{grid-column:2;grid-row:4;min-height:0;overflow-y:auto;align-content:start;padding-right:4px}
+}
+/* leaderboard */
+#tab-leaderboard.on{display:flex;flex-direction:column;overflow:hidden}
+.lbtools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;flex:none}
+.lbtools .lbcats{margin:0}
+.lbright{display:flex;gap:8px;align-items:center}
+#lbscope{background:var(--panel);color:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;
+ font-family:"Jua",sans-serif;font-size:16px}
+.lbrefresh{background:var(--panel);border:2px solid var(--cyan);color:var(--cyan);border-radius:12px;padding:8px 16px;min-height:44px;
+ font-family:"Jua",sans-serif;font-size:16px}
+.lbrefresh:disabled{opacity:.5}
+.lbsub{margin:8px 2px;font-size:13px;flex:none}
+.lbstatus{color:var(--dim)}.lbstatus.ok{color:var(--green)}.lbstatus.err{color:#ff8098}
+.lblist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+.lblist .lbrow{grid-template-columns:44px minmax(150px,1fr) 2.4fr;padding:8px 14px;margin-bottom:8px}
+.lblist .lbwho img{width:44px;height:44px}
+.lblist .lbrank{font-size:22px}
+.lbempty{color:var(--dim);margin:12px 4px}
+/* portrait tablets & phones: stack the play tab, allow scrolling inside the tab only */
+@media (max-width:899px),(max-aspect-ratio:1/1){
+ #tab-play.on{overflow-y:auto}
+ .play{height:auto;min-height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto;
+  grid-template-areas:"heroes heroes" "mode diff" "stages stages" "start start"}
+ .pheroes .grid3{height:min(34vh,300px);flex:none}
+ .stagegrid{grid-template-columns:repeat(4,1fr);grid-template-rows:none;grid-auto-rows:minmax(84px,10vh);flex:none}
+ .startbar{position:sticky;bottom:0}
+ #tab-shop.on,#tab-mission.on{grid-template-columns:1fr}
+ #tab-howto .howto{column-count:1}
+}
+@media (max-width:560px){
+ .tabs button span{display:none}
+ .mlogo{font-size:24px}
+ .play{grid-template-columns:1fr;grid-template-areas:"heroes" "mode" "diff" "stages" "start"}
+ .stagegrid{grid-template-columns:repeat(3,1fr)}
+ .startbar{flex-direction:column;align-items:stretch}
+}
+/* touch controls: translucent joystick always shown during play on touch devices */
+#joy{left:0;bottom:0;width:50%;height:72%}
+#joybase,#joyknob{display:block;left:min(130px,30%);top:calc(100% - min(150px,30%));pointer-events:none}
+#joybase{width:136px;height:136px;opacity:.5;border:3px solid rgba(255,255,255,.45);
+ background:radial-gradient(circle,rgba(46,230,214,.14),rgba(10,18,44,.38) 70%);transition:opacity .15s}
+#joyknob{width:60px;height:60px;opacity:.6;background:rgba(46,230,214,.7);border:3px solid rgba(223,252,248,.9);
+ box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#joy.active #joybase{opacity:.9}#joy.active #joyknob{opacity:1}
+#dashbtn{opacity:.82;touch-action:none;user-select:none;-webkit-user-select:none}
+#dashbtn:active{opacity:1;transform:scale(.94)}
+.pdiff .seg button{white-space:nowrap;font-size:16px}
+#tab-equip .itemcard{padding:10px 12px}
+#tab-equip .itemcard .ic{padding:4px 0 2px;margin-bottom:6px}
+#tab-equip .itemcard .ic img{width:50px;height:50px}
+#tab-equip .itemcard .rowbtns{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:899px),(max-aspect-ratio:1/1){
+ .tabs{gap:4px}
+ .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:4px 2px;font-size:12.5px;min-height:54px}
+ .tabs button img{width:24px;height:24px}
+ .pheroes .grid3{height:min(27vh,270px)}
+ .stagegrid{grid-auto-rows:minmax(70px,8.2vh)}
+}
+@media (min-width:600px) and (max-aspect-ratio:1/1){ .stagegrid{grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(80px,9vh)} }
+@media (min-width:600px){ #tab-mission.on{grid-template-columns:1fr 1fr} #tab-mission .missionrow p{font-size:12.5px} }
 </style>
 </head>
 <body>
@@ -382,52 +536,47 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 
 <!-- MENU -->
 <div id="menu">
-  <div class="hero">
-    <img src="assets/key-art.webp" alt="크리스탈 골렘과 몬스터 무리에 맞서는 세 명의 과학자 영웅">
-    <div class="hero-inner">
-      <span class="eyebrow">스토리 12스테이지 · 무한 모드 · 장비 파밍</span>
-      <h1 class="title">SD <span class="accent">서바이버</span></h1>
-      <p class="subtitle">구르고, 피하고, 무기를 키우고, 장비를 모아 보스를 쓰러뜨려라!</p>
-    </div>
-  </div>
-  <div class="wrap">
-    <div class="startrow">
-      <button class="btn big" id="startbtn">▶ 게임 시작</button>
+ <div class="mshell">
+  <header class="mtop">
+    <div class="mlogo">SD <span class="accent">서바이버</span></div>
+    <div class="mtop-right">
       <div class="profilechip" id="profilechip">로그인 필요</div>
       <div class="goldpill"><img src="assets/icon-goldpouch.webp" alt="골드"><span id="menugold">0</span></div>
     </div>
-
-    <h2 class="sec">1. 모드 고르기</h2>
-    <div class="modegrid" id="modegrid"></div>
-
-    <h2 class="sec">2. 영웅 고르기</h2>
-    <div class="grid3" id="chargrid"></div>
-
-    <h2 class="sec" id="stagesec">3. 스테이지 고르기</h2>
-    <div class="grid4" id="stagegrid"></div>
-
-    <h2 class="sec">4. 난이도</h2>
-    <div class="seg" id="diffseg"></div>
-
-    <div class="tabs" id="tabs">
-      <button data-tab="shop" class="sel">강화 상점</button>
-      <button data-tab="equip">장비</button>
-      <button data-tab="mission">도전 과제</button>
-      <button data-tab="leaderboard">리더보드</button>
-      <button data-tab="record">기록</button>
-      <button data-tab="save">저장 · 계정</button>
-      <button data-tab="howto">조작법</button>
-    </div>
-    <div class="tabpage on" id="tab-shop"></div>
-    <div class="tabpage" id="tab-equip"></div>
-    <div class="tabpage" id="tab-mission"></div>
-    <div class="tabpage" id="tab-leaderboard"></div>
-    <div class="tabpage" id="tab-save"></div>
-    <div class="tabpage" id="tab-record"></div>
-    <div class="tabpage" id="tab-howto">
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="play" class="sel"><img src="assets/icon-story.webp" alt=""><span>게임 시작</span></button>
+    <button data-tab="shop"><img src="assets/icon-power.webp" alt=""><span>강화 상점</span></button>
+    <button data-tab="equip"><img src="assets/icon-equip-armor.webp" alt=""><span>장비</span></button>
+    <button data-tab="mission"><img src="assets/icon-evo.webp" alt=""><span>도전 과제</span></button>
+    <button data-tab="leaderboard"><img src="assets/icon-crit.webp" alt=""><span>리더보드</span></button>
+    <button data-tab="record"><img src="assets/icon-xp.webp" alt=""><span>기록</span></button>
+    <button data-tab="save"><img src="assets/icon-chest.webp" alt=""><span>저장 · 계정</span></button>
+    <button data-tab="howto"><img src="assets/icon-dash.webp" alt=""><span>조작법</span></button>
+  </nav>
+  <main class="mbody">
+    <section class="tabpage on" id="tab-play">
+      <div class="play">
+        <div class="pbox pmode"><h2 class="sec">모드</h2><div class="modegrid" id="modegrid"></div></div>
+        <div class="pbox pdiff"><h2 class="sec">난이도</h2><div class="seg" id="diffseg"></div></div>
+        <div class="pbox pheroes"><h2 class="sec">영웅</h2><div class="grid3" id="chargrid"></div></div>
+        <div class="pbox pstages"><h2 class="sec" id="stagesec">스테이지</h2><div class="stagegrid" id="stagegrid"></div></div>
+        <div class="startbar">
+          <div class="startinfo" id="startinfo"></div>
+          <button class="btn big" id="startbtn">▶ 게임 시작</button>
+        </div>
+      </div>
+    </section>
+    <section class="tabpage" id="tab-shop"></section>
+    <section class="tabpage" id="tab-equip"></section>
+    <section class="tabpage" id="tab-mission"></section>
+    <section class="tabpage" id="tab-leaderboard"></section>
+    <section class="tabpage" id="tab-record"></section>
+    <section class="tabpage" id="tab-save"></section>
+    <section class="tabpage" id="tab-howto">
       <div class="howto">
-        <b>이동</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키 · 휴대폰/태블릿은 화면 왼쪽을 드래그<br>
-        <b>구르기</b> <kbd>Space</kbd> 또는 <kbd>Shift</kbd> — 데굴데굴 굴러 무적 상태로 빠져나가요. 몬스터 무리에 갇혔을 때 쓰세요!<br>
+        <b>이동</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 방향키 · 태블릿은 왼쪽 아래 <b>조이스틱</b>을 끌어서 움직여요 (화면 왼쪽 어디를 눌러도 조이스틱이 따라와요)<br>
+        <b>구르기</b> <kbd>Space</kbd> 또는 <kbd>Shift</kbd>, 태블릿은 오른쪽 아래 <b>구르기 버튼</b> — 데굴데굴 굴러 무적 상태로 빠져나가요. 몬스터 무리에 갇혔을 때 쓰세요!<br>
         <b>공격</b> 자동이에요. 여러분은 <b>피하고, 보석을 줍고, 레벨업 선택</b>만 하면 됩니다.<br>
         <b>레벨업</b> 무기 12종·능력 14종 중 3개 중 1개 선택 (<kbd>←</kbd><kbd>→</kbd>로 고르고 <kbd>Space</kbd>로 확인, <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 키도 가능). 무기 최대 5개, 능력 최대 5개까지 가질 수 있어요. 무기 Lv.8 + 짝꿍 능력 Lv.2 이상이면 <b>진화 무기</b>가 등장해요! 선택지가 마음에 안 들면 골드를 내고 <b>새로고침</b>(<kbd>R</kbd>)하거나 <b>건너뛰기</b>(<kbd>F</kbd>, 체력 +30)를 살 수 있어요. 쓸수록 비싸져요.<br>
         <b>보물상자</b> <kbd>Space</kbd> 또는 <kbd>Enter</kbd> 키로 바로 받을 수 있어요.<br>
@@ -435,15 +584,14 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
         <b>매우 어려움</b> 최종장을 클리어하면 열려요. 특히 매우 어려움 12장은 <b>9강 장비 3개 이상</b>을 갖추고 도전하는 걸 추천해요.<br>
         <b>도전 과제</b> 달성하면 골드와 함께 장비 보상까지 바로 받아요. 과제마다 보상이 다르니 도전 과제 탭에서 확인하세요!<br>
         <b>모드</b> 스토리 모드는 스테이지당 약 5분, 총 12스테이지예요. 무한 모드는 5분마다 보스가 나오고, 몇 분까지 버티는지 겨루는 모드예요.<br>
-        <b>리더보드</b> 최고 스테이지, 판당 최대 킬, 한 판 최다 골드, 무한 생존 순위를 겨뤄요. 이 기기에서 로그인하거나 저장 코드를 불러온 친구들과 함께 순위가 매겨져요.<br>
+        <b>리더보드</b> 최고 스테이지, 판당 최대 킬, 한 판 최다 골드, 무한 생존 순위를 겨뤄요. 한 판이 끝날 때마다 기록이 자동으로 올라가서 다른 태블릿으로 한 친구들과도 순위를 겨룰 수 있어요.<br>
         <b>보스 패턴</b> 보스마다 부채꼴 탄막, 회전 레이저, 유도탄, 충격파, 지면 폭발, 연속 돌진, 소용돌이 같은 다양한 공격을 해요. 빨간 예고 표시를 보고 구르기로 피하세요! 체력이 30% 아래로 떨어지면 분노해서 더 강해져요.<br>
         <b>일시정지</b> <kbd>Esc</kbd> 또는 <kbd>P</kbd> · <b>소리</b> <kbd>M</kbd><br>
         엘리트를 잡으면 <b>보물상자</b>와 <b>장비</b>가 떨어져요. 죽어도 모은 골드와 장비는 사라지지 않으니 강해져서 다시 도전하세요.
       </div>
-    </div>
-
-    
-  </div>
+    </section>
+  </main>
+ </div>
 </div>
 
 
@@ -525,6 +673,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
   </div>
 </div>
 
+<script src="config.js"></script>
 <script>
 "use strict";
 /* ================= DATA ================= */
@@ -2812,40 +2961,37 @@ function renderMenu(){
    ? esc(currentProfile.name)+" <small>"+esc(currentProfile.cls)+"</small>"
    : "로그인 필요";
  $("startbtn").textContent=sel.mode==="endless"?"▶ 무한 모드 시작":"▶ 스토리 시작";
- $("stagesec").textContent=sel.mode==="endless"?"3. 무대 고르기 (열린 스테이지)":"3. 스테이지 고르기";
  const modes=[
   {id:"story",icon:"story",name:"스토리 모드",desc:"12개 스테이지를 차례로 클리어하세요. 스테이지당 약 5분, 마지막에는 최종 보스가 기다려요."},
   {id:"endless",icon:"endless",name:"무한 모드",desc:"끝없이 몰려오는 몬스터 속에서 몇 분까지 버틸 수 있을까요? 5분마다 보스가 등장해요."}];
  $("modegrid").innerHTML=modes.map(m=>
-  '<button class="card modecard'+(sel.mode===m.id?" sel":"")+'" data-mode="'+m.id+'">'
-  +'<div class="modeicon">'+iconImg(m.icon,"")+"</div><h3>"+m.name+"</h3><p>"+m.desc+"</p>"
-  +(m.id==="endless"&&meta.records.endlessBest
-    ?'<div class="stats">최고 기록: '+fmtTime(meta.records.endlessBest)+" 생존</div>":"")
-  +(m.id==="story"?'<div class="stats">진행: '+meta.cleared.filter(Boolean).length+" / 12 스테이지 클리어</div>":"")
+  '<button class="modecard'+(sel.mode===m.id?" sel":"")+'" data-mode="'+m.id+'">'
+  +'<div class="modeicon">'+iconImg(m.icon,"")+'</div><div class="modetext"><h3>'+m.name+"</h3>"
+  +'<div class="stats">'+(m.id==="story"
+     ?"진행 "+meta.cleared.filter(Boolean).length+" / 12 클리어"
+     :(meta.records.endlessBest?"최고 "+fmtTime(meta.records.endlessBest)+" 생존":"5분마다 보스 등장"))+"</div></div>"
   +"</button>").join("");
  document.querySelectorAll("[data-mode]").forEach(el=>el.onclick=()=>{
    sel.mode=el.dataset.mode;AudioSys.init();AudioSys.play("click");renderMenu();});
  // characters
  $("chargrid").innerHTML=CHARS.map((ch,i)=>
-  '<button class="card'+(sel.char===i?" sel":"")+'" data-char="'+i+'">'
+  '<button class="herocard'+(sel.char===i?" sel":"")+'" data-char="'+i+'">'
   +'<img class="heroimg" src="'+ch.img+'" alt="'+ch.name+' 일러스트">'
-  +"<h3>"+ch.name+"</h3><div class='role'>"+iconImg(ch.weapon)+ch.role+"</div>"
-  +"<p>"+ch.desc+"</p><div class='stats'>"+ch.stat+"</div>"
-  +'<div class="runstrip" aria-hidden="true">'
-  +[0,1,2,3].map(i=>'<img src="'+assetUrl("assets/run-"+ch.id+"-"+i+".webp")+'" alt="">').join("")
-  +"</div></button>").join("");
+  +'<div class="herotext"><h3>'+ch.name+"</h3><div class='role'>"+iconImg(ch.weapon)+ch.role+"</div>"
+  +"<div class='stats'>"+ch.stat+"</div></div></button>").join("");
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>{
    sel.char=+el.dataset.char;AudioSys.init();AudioSys.play("click");renderMenu();});
  // stages
+ $("stagesec").textContent=sel.mode==="endless"?"무대 (열린 스테이지)":"스테이지";
+ if(sel.stage>meta.unlocked)sel.stage=meta.unlocked;
  $("stagegrid").innerHTML=STAGES.map((st,i)=>{
    const locked=i>meta.unlocked;
-   return '<button class="card stagecard'+(sel.stage===i?" sel":"")+(locked?" locked":"")+'" data-stage="'+i+'"'+(locked?" disabled":"")+">"
-   +'<div class="stagehead" style="background-image:url('+assetUrl("assets/map-s"+i+".webp")+')">'
-   +'<img class="stageboss" src="'+assetUrl("assets/boss-s"+i+".webp")+'" alt="'+st.bossName+'"></div>'
-   +'<div class="stagebody"><h3>'+(locked?"잠김 · ":"")+st.name+"</h3>"
-   +'<div class="time">약 5분 · 보스: '+st.bossName+"</div>"
-   +(meta.cleared[i]?'<div class="clearmark">✓ 클리어 완료</div>':"")
-   +"<p style='margin-top:8px'>"+(locked?"앞 스테이지를 클리어하면 열려요.":st.desc)+"</p></div></button>";}).join("");
+   return '<button class="stagetile'+(sel.stage===i?" sel":"")+(locked?" locked":"")+(meta.cleared[i]?" cleared":"")
+   +'" data-stage="'+i+'"'+(locked?" disabled":"")+' style="background-image:url('+assetUrl("assets/map-s"+i+".webp")+')">'
+   +'<img class="stageboss" src="'+assetUrl("assets/boss-s"+i+".webp")+'" alt="'+st.bossName+'">'
+   +'<span class="stagenum">'+(i>=11?"최종장":(i+1)+"장")+"</span>"
+   +'<span class="stagename">'+(locked?"🔒 잠김":st.short)+"</span>"
+   +(meta.cleared[i]?'<span class="clearmark">✓</span>':"")+"</button>";}).join("");
  document.querySelectorAll("[data-stage]").forEach(el=>el.onclick=()=>{
    sel.stage=+el.dataset.stage;AudioSys.play("click");renderMenu();});
  // difficulty (very hard unlocks after clearing the final stage)
@@ -2854,10 +3000,16 @@ function renderMenu(){
  $("diffseg").innerHTML=DIFFS.map((d,i)=>{
    const locked=d.id==="veryhard"&&vhLocked;
    return '<button data-diff="'+i+'" '+(locked?"disabled":"")+' class="'+(sel.diff===i?"sel":"")+'">'
-     +(locked?"잠김 · ":"")+d.name+" · "+d.desc+"</button>";}).join("");
+     +d.name+"<small>"+(locked?"🔒 최종장 클리어 후":(d.id==="normal"?"기본":"골드 "+d.gold+"배"))+"</small></button>";}).join("");
  document.querySelectorAll("[data-diff]").forEach(el=>el.onclick=()=>{
    sel.diff=+el.dataset.diff;AudioSys.play("click");renderMenu();});
- const mtab=document.querySelector('[data-tab="mission"]');
+ // selected-stage summary next to the start button
+ const sst=STAGES[sel.stage],sch=CHARS[sel.char];
+ $("startinfo").innerHTML='<h3>'+(sel.mode==="endless"?"무한 모드 · "+sst.short:sst.name)
+   +' <small>'+sch.name+" · "+DIFFS[sel.diff].name+(sel.mode==="story"?" · 보스 "+esc(sst.bossName):"")+"</small></h3>"
+   +"<p>"+(sel.mode==="endless"?"끝없이 몰려오는 몬스터 속에서 몇 분까지 버틸 수 있을까요?":sst.desc)
+   +' <span class="sci">🔬 '+sst.sci+"</span></p>";
+ const mtab=document.querySelector('[data-tab="mission"] span');
  if(mtab)mtab.textContent="도전 과제"+(meta._retroNotice?" ●":"");
  renderShop();renderEquip();renderMissions();renderLeaderboard();renderRecords();renderSave();
  scheduleSave();
@@ -3059,24 +3211,72 @@ function renderMissions(){
       +(m.item!=null?'<span class="itemrew rarity-'+RARITIES[m.item].id+'">+ '
         +RARITIES[m.item].name+" 등급 장비</span>":""))+"</div></div>";}).join("");
 }
-/* ---- leaderboard: every profile known on this device this session
-   (logged in here or brought in with a save code), ranked four ways ---- */
-let lbCat="stage";
+/* ---- leaderboard: online board (Google Sheets via Apps Script, see config.js)
+   merged with every profile saved on this device; ranked four ways ---- */
+const LB_URL=((window.SD_CONFIG&&window.SD_CONFIG.leaderboardUrl)||"").trim();
+const lbOnline={rows:[],at:0,state:LB_URL?"idle":"off",busy:false}; // state: off | idle | ok | error
+let lbCat="stage",lbScope="all",pendingUploads=[];
 function stageLabel(i){ return i>=11?"최종장":(i+1)+"장"; }
+function onlineRowToRec(o){ // sheet row -> same shape as meta.records
+ const r=makeMeta().records;
+ r.bestStage=o.stage>0?o.stage-1:-1; r.bestStageClear=!!o.clear; r.bestStageDiff=o.diff||0;
+ r.bestRunKills=o.kills||0; r.bestRunKillsStage=o.killsStage>0?o.killsStage-1:-1;
+ r.bestRunGold=o.gold||0; r.bestRunGoldStage=o.goldStage>0?o.goldStage-1:-1;
+ r.endlessBest=o.endless||0; r.endlessKills=o.endlessKills||0; r.runs=o.runs||0;
+ return r;
+}
+function fetchLeaderboard(force){
+ if(!LB_URL||lbOnline.busy)return;
+ if(!force&&Date.now()-lbOnline.at<15000)return;
+ lbOnline.busy=true; if(screen==="menu")renderLeaderboard();
+ fetch(LB_URL+(LB_URL.includes("?")?"&":"?")+"t="+Date.now())
+  .then(r=>r.json()).then(d=>{
+    if(!d||!d.ok||!Array.isArray(d.rows))throw new Error("bad");
+    lbOnline.rows=d.rows; lbOnline.state="ok"; })
+  .catch(()=>{ lbOnline.state="error"; })
+  .finally(()=>{ lbOnline.busy=false; lbOnline.at=Date.now(); if(screen==="menu")renderLeaderboard(); });
+}
+function bestPayload(run){
+ const r=meta.records;
+ return {v:1,cls:currentProfile.cls,name:currentProfile.name,char:sel.char,run:run||null,
+   best:{bestStage:r.bestStage,bestStageClear:r.bestStageClear,bestStageDiff:r.bestStageDiff,
+     bestRunKills:r.bestRunKills,bestRunKillsStage:r.bestRunKillsStage,
+     bestRunGold:r.bestRunGold,bestRunGoldStage:r.bestRunGoldStage,
+     endlessBest:r.endlessBest,endlessKills:r.endlessKills,runs:r.runs}};
+}
+function postRecord(payload){
+ return fetch(LB_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+  .then(r=>r.json()).then(d=>{ if(!d||!d.ok)throw new Error("rejected"); });
+}
+function uploadRecord(run){ // called when a run ends and when a student logs in
+ if(!LB_URL||!currentProfile)return;
+ const payload=bestPayload(run);
+ postRecord(payload).then(()=>{ lbOnline.at=0; flushUploads(); })
+  .catch(()=>{ pendingUploads.push(payload); pendingUploads=pendingUploads.slice(-40); scheduleSave(); });
+}
+let flushing=false;
+function flushUploads(){
+ if(!LB_URL||flushing||!pendingUploads.length)return;
+ flushing=true; const next=pendingUploads[0];
+ postRecord(next).then(()=>{ pendingUploads.shift(); scheduleSave(); flushing=false; flushUploads(); })
+  .catch(()=>{ flushing=false; });
+}
+setInterval(flushUploads,60000);
 function leaderboardRows(cat){
  const rows=[],seen=new Set();
  const myKey=currentProfile?profileKey(currentProfile.cls,currentProfile.name):null;
- const push=(key,cls,name,m,selRec)=>{
+ const push=(key,cls,name,r,charIdx,online)=>{
    if(!key||seen.has(key))return; seen.add(key);
-   const r=Object.assign(makeMeta().records,(m&&m.records)||{});
+   rows.push({key,cls,name,r,me:key===myKey,online,char:CHARS[charIdx]?charIdx:0}); };
+ const localRec=m=>{ const r=Object.assign(makeMeta().records,(m&&m.records)||{});
    if(r.bestStage<0&&m&&Array.isArray(m.cleared)){ let bs=-1;
      m.cleared.forEach((c,i)=>{if(c)bs=i;});
      if(bs>=0){r.bestStage=bs;r.bestStageClear=true;} }
-   rows.push({key,cls,name,r,me:key===myKey,
-     char:selRec&&CHARS[selRec.char]?selRec.char:0}); };
- if(currentProfile)push(myKey,currentProfile.cls,currentProfile.name,meta,sel);
+   return r; };
+ if(currentProfile)push(myKey,currentProfile.cls,currentProfile.name,localRec(meta),sel.char,false);
+ for(const o of lbOnline.rows)push(profileKey(o.cls,o.name),o.cls,o.name,onlineRowToRec(o),o.char,true);
  for(const key in profiles){ const rec=profiles[key];
-   push(key,rec.cls,rec.name,rec.meta,rec.sel); }
+   push(key,rec.cls,rec.name,localRec(rec.meta),rec.sel?rec.sel.char:0,false); }
  const S={
   stage:(a,b)=>b.r.bestStage-a.r.bestStage
     ||(b.r.bestStageClear?1:0)-(a.r.bestStageClear?1:0)
@@ -3094,33 +3294,53 @@ function leaderboardRows(cat){
 function renderLeaderboard(){
  const cats=[["stage","최고 스테이지"],["kills","판당 최대 킬"],
    ["gold","한 판 최다 골드"],["endless","무한 생존"]];
- const rows=leaderboardRows(lbCat);
+ let rows=leaderboardRows(lbCat);
+ const myCls=currentProfile?currentProfile.cls.trim():"";
+ const classes=[...new Set(rows.map(r=>r.cls.trim()))].sort((a,b)=>a.localeCompare(b,"ko"));
+ if(lbScope!=="all"&&!classes.includes(lbScope))lbScope="all";
+ if(lbScope!=="all")rows=rows.filter(r=>r.cls.trim()===lbScope);
  const stat=(hot,val,label)=>'<div'+(hot?' class="hot"':"")+"><b>"+val+"</b><span>"+label+"</span></div>";
  const where=st=>st>=0?stageLabel(st):"무한 모드";
+ const ago=lbOnline.at?Math.max(0,Math.round((Date.now()-lbOnline.at)/60000)):0;
+ const status=!LB_URL?'<span class="lbstatus off">이 기기 기록만 보여요 (온라인 리더보드 미설정)</span>'
+   :lbOnline.busy?'<span class="lbstatus">불러오는 중…</span>'
+   :lbOnline.state==="ok"?'<span class="lbstatus ok">● 온라인 · '+(ago?ago+"분 전":"방금")+" 갱신"
+      +(pendingUploads.length?" · 올릴 기록 "+pendingUploads.length+"개 대기":"")+"</span>"
+   :lbOnline.state==="error"?'<span class="lbstatus err">인터넷 연결을 확인해 주세요 (이 기기 기록만 표시)</span>'
+   :'<span class="lbstatus">준비 중…</span>';
  $("tab-leaderboard").innerHTML=
-  '<div class="lbhead"><p>친구들과 순위를 겨뤄 보세요! 이 기기에서 로그인하거나 저장 코드를 불러온 친구가 함께 순위에 올라요. '
-  +"동점일 때는 최고 스테이지를 먼저 봐요.</p></div>"
-  +'<div class="lbcats">'+cats.map(c=>'<button data-lbcat="'+c[0]+'"'
+  '<div class="lbtools"><div class="lbcats">'+cats.map(c=>'<button data-lbcat="'+c[0]+'"'
     +(lbCat===c[0]?' class="sel"':"")+">"+c[1]+"</button>").join("")+"</div>"
+  +'<div class="lbright"><select id="lbscope" aria-label="반 고르기">'
+    +'<option value="all">전체 반 ('+leaderboardRows(lbCat).length+"명)</option>"
+    +classes.map(c=>'<option value="'+esc(c)+'"'+(lbScope===c?" selected":"")+">"+esc(c)+(c===myCls?" (우리 반)":"")+"</option>").join("")
+    +"</select>"
+    +(LB_URL?'<button class="lbrefresh" id="lbrefresh"'+(lbOnline.busy?" disabled":"")+'>새로고침</button>':"")
+    +"</div></div>"
+  +'<div class="lbsub">'+status+"</div>"
+  +'<div class="lblist">'
   +(rows.length?rows.map((row,i)=>{ const r=row.r,ch=CHARS[row.char];
     return '<div class="lbrow'+(i<3?" top"+(i+1):"")+(row.me?" me":"")+'">'
-     +'<div class="lbrank">'+(i+1)+"위</div>"
+     +'<div class="lbrank">'+(i+1)+"</div>"
      +'<div class="lbwho"><img src="'+assetUrl("assets/idle-"+ch.id+"-0.webp")+'" alt="'+ch.name+'">'
      +"<div><h4>"+esc(row.name)+(row.me?'<span class="mebadge">나</span>':"")+"</h4>"
      +"<small>"+esc(row.cls)+" · "+ch.name+"</small></div></div>"
      +'<div class="lbstats">'
      +stat(lbCat==="stage",
-       r.bestStage>=0?stageLabel(r.bestStage)+(r.bestStageClear?" 클리어":" 도달"):"아직 없음",
-       r.bestStage>=0?"최고 스테이지 · "+DIFFS[r.bestStageDiff||0].name:"스토리 도전 전")
+       r.bestStage>=0?stageLabel(r.bestStage)+(r.bestStageClear?" 클리어":" 도달"):"-",
+       r.bestStage>=0?"최고 스테이지 · "+DIFFS[r.bestStageDiff||0].name:"최고 스테이지")
      +stat(lbCat==="kills",r.bestRunKills.toLocaleString(),
        "판당 최대 킬"+(r.bestRunKills>0?" · "+where(r.bestRunKillsStage):""))
      +stat(lbCat==="gold",r.bestRunGold.toLocaleString(),
        "한 판 최다 골드"+(r.bestRunGold>0?" · "+where(r.bestRunGoldStage):""))
      +stat(lbCat==="endless",fmtTime(r.endlessBest),"무한 최고 생존")
      +"</div></div>"; }).join("")
-   :'<p style="color:var(--dim)">아직 순위에 오른 친구가 없어요. 로그인하고 한 판 플레이해 보세요!</p>');
+   :'<p class="lbempty">아직 순위에 오른 친구가 없어요. 한 판 플레이하면 기록이 올라가요!</p>')
+  +"</div>";
  document.querySelectorAll("[data-lbcat]").forEach(el=>el.onclick=()=>{
    lbCat=el.dataset.lbcat;AudioSys.init();AudioSys.play("click");renderLeaderboard();});
+ $("lbscope").onchange=e=>{ lbScope=e.target.value; renderLeaderboard(); };
+ const rf=$("lbrefresh"); if(rf)rf.onclick=()=>{ AudioSys.play("click"); fetchLeaderboard(true); };
 }
 function renderRecords(){
  const r=meta.records;
@@ -3140,6 +3360,8 @@ function renderRecords(){
 }
 document.querySelectorAll("#tabs button").forEach(el=>el.onclick=()=>{
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("sel",b===el));
+ if(el.dataset.tab==="leaderboard")fetchLeaderboard(false);
+ AudioSys.init();AudioSys.play("click");
  document.querySelectorAll(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+el.dataset.tab));
  if(el.dataset.tab==="mission"&&meta._retroNotice){meta._retroNotice=0;
    el.textContent="도전 과제";}
@@ -3370,6 +3592,8 @@ function finishRecords(cleared){
    r.endlessBest=Math.max(r.endlessBest,Math.floor(G.time));
    r.endlessKills+=G.kills; }
  checkMissions();
+ uploadRecord({mode:G.mode,diff:Math.max(0,DIFFS.indexOf(G.diff)),stage:G.stage,cleared:!!cleared,
+   kills:G.kills,gold:G.gold,time:Math.floor(G.time),level:G.level,combo:G.maxCombo,bossKills:G.bossKills});
 }
 function showResult(cleared){
  screen="result"; bankGold(); finishRecords(cleared);
@@ -3461,7 +3685,7 @@ function saveStore(){
  clearTimeout(saveTimer); saveTimer=null;
  persistProfile();
  if(currentProfile)lastClass=currentProfile.cls;
- try{ localStorage.setItem(STORE_KEY,JSON.stringify({v:1,profiles,settings,lastClass})); }
+ try{ localStorage.setItem(STORE_KEY,JSON.stringify({v:1,profiles,settings,lastClass,pendingUploads})); }
  catch(e){ /* storage blocked or full: save codes still work */ }
 }
 function scheduleSave(){ if(!saveTimer)saveTimer=setTimeout(saveStore,400); }
@@ -3473,6 +3697,7 @@ function loadStore(){
      if(p&&p.cls&&p.name&&p.meta)profiles[k]=p; }
    if(data.settings)Object.keys(settings).forEach(k=>{ if(typeof data.settings[k]==="boolean")settings[k]=data.settings[k]; });
    lastClass=data.lastClass||"";
+   if(Array.isArray(data.pendingUploads))pendingUploads=data.pendingUploads.slice(-40);
    if(lastClass)$("in-class").value=lastClass;
  }catch(e){}
 }
@@ -3499,6 +3724,7 @@ function activateProfile(rec){
  $("login").classList.remove("on");
  screen="menu"; $("menu").style.display="block"; $("hud").classList.remove("on");
  renderMenu();
+ uploadRecord(null); fetchLeaderboard(true);
 }
 function showLogin(){ saveStore(); screen="login"; $("in-pass").value=""; $("login").classList.add("on"); }
 function logout(){ saveStore(); currentProfile=null; showLogin(); }
@@ -3606,28 +3832,38 @@ window.addEventListener("keyup",e=>{ const tag=(e.target&&e.target.tagName)||"";
  if(tag==="INPUT"||tag==="TEXTAREA")return;
  if(G)G.keys[e.key.toLowerCase()]=false; });
 window.addEventListener("blur",()=>{ if(G)G.keys={}; if(screen==="playing")openPause(); });
-// touch joystick
-if("ontouchstart" in window)document.body.classList.add("touch");
+// touch joystick: always visible (translucent) at rest in the bottom-left; a touch anywhere in the
+// left part of the screen moves it under the finger, releasing sends it back to its resting spot
+const isTouchDevice=()=>("ontouchstart" in window)||navigator.maxTouchPoints>0||
+  (window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+if(isTouchDevice())document.body.classList.add("touch");
+window.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch"||e.pointerType==="pen")document.body.classList.add("touch"); },true);
 const joyEl=$("joy"),joyBase=$("joybase"),joyKnob=$("joyknob");
 let joyId=null,joyCx=0,joyCy=0;
-joyEl.addEventListener("touchstart",e=>{ e.preventDefault(); AudioSys.init();
-  const t=e.changedTouches[0]; joyId=t.identifier; joyCx=t.clientX; joyCy=t.clientY;
-  joyBase.style.display=joyKnob.style.display="block";
-  joyBase.style.left=joyCx+"px";joyBase.style.top=joyCy+"px";
-  joyKnob.style.left=joyCx+"px";joyKnob.style.top=joyCy+"px";
-  if(G)G.joy.active=true; },{passive:false});
-joyEl.addEventListener("touchmove",e=>{ e.preventDefault();
-  for(const t of e.changedTouches){ if(t.identifier!==joyId)continue;
-    let dx=t.clientX-joyCx,dy=t.clientY-joyCy; const d=Math.hypot(dx,dy),max=52;
-    if(d>max){dx*=max/d;dy*=max/d;}
-    joyKnob.style.left=(joyCx+dx)+"px";joyKnob.style.top=(joyCy+dy)+"px";
-    if(G){G.joy.dx=dx/max;G.joy.dy=dy/max;} } },{passive:false});
-function joyEnd(e){ for(const t of e.changedTouches){ if(t.identifier!==joyId)continue;
-  joyId=null;joyBase.style.display=joyKnob.style.display="none";
-  if(G){G.joy.active=false;G.joy.dx=0;G.joy.dy=0;} } }
-joyEl.addEventListener("touchend",joyEnd);joyEl.addEventListener("touchcancel",joyEnd);
-$("dashbtn").addEventListener("touchstart",e=>{e.preventDefault();AudioSys.init();tryDash();},{passive:false});
-$("dashbtn").addEventListener("mousedown",()=>tryDash());
+const JOY_MAX=56;
+function joyRest(){ // resting spot comes from CSS
+  joyBase.style.left=joyKnob.style.left=joyBase.style.top=joyKnob.style.top="";
+  joyEl.classList.remove("active"); }
+function joyLocal(e){ const r=joyEl.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+joyEl.addEventListener("pointerdown",e=>{ if(joyId!==null)return; e.preventDefault(); AudioSys.init();
+  joyId=e.pointerId; try{joyEl.setPointerCapture(e.pointerId);}catch(_){}
+  const p=joyLocal(e); joyCx=p.x; joyCy=p.y;
+  joyBase.style.left=joyKnob.style.left=joyCx+"px"; joyBase.style.top=joyKnob.style.top=joyCy+"px";
+  joyEl.classList.add("active");
+  if(G){G.joy.active=true;G.joy.dx=0;G.joy.dy=0;} });
+joyEl.addEventListener("pointermove",e=>{ if(e.pointerId!==joyId)return; e.preventDefault();
+  const p=joyLocal(e); let dx=p.x-joyCx,dy=p.y-joyCy; const d=Math.hypot(dx,dy);
+  if(d>JOY_MAX){dx*=JOY_MAX/d;dy*=JOY_MAX/d;}
+  joyKnob.style.left=(joyCx+dx)+"px"; joyKnob.style.top=(joyCy+dy)+"px";
+  if(G){G.joy.dx=dx/JOY_MAX;G.joy.dy=dy/JOY_MAX;} });
+function joyEnd(e){ if(e.pointerId!==joyId)return; joyId=null; joyRest();
+  if(G){G.joy.active=false;G.joy.dx=0;G.joy.dy=0;} }
+joyEl.addEventListener("pointerup",joyEnd); joyEl.addEventListener("pointercancel",joyEnd);
+joyEl.addEventListener("lostpointercapture",joyEnd);
+joyEl.addEventListener("contextmenu",e=>e.preventDefault());
+joyRest();
+$("dashbtn").addEventListener("pointerdown",e=>{e.preventDefault();AudioSys.init();tryDash();});
+$("dashbtn").addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ================= LOOP ================= */
 let lastT=performance.now(),hudT=0;
@@ -3653,7 +3889,7 @@ function loop(now){
  if(screen==="playing"){hudT-=dt;if(hudT<=0){hudT=.07;updateHud();}}
 }
 loadStore();
-renderMenu(); updateMuteBtn();
+renderMenu(); updateMuteBtn(); flushUploads(); fetchLeaderboard(true);
 requestAnimationFrame(loop);
 window.SD={get G(){return G},get screen(){return screen},get meta(){return meta},startRun,sel,profiles};
 window.LAB=window.SD;
