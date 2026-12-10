@@ -503,6 +503,13 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 }
 @media (min-width:600px) and (max-aspect-ratio:1/1){ .stagegrid{grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(80px,9vh)} }
 @media (min-width:600px){ #tab-mission.on{grid-template-columns:1fr 1fr} #tab-mission .missionrow p{font-size:12.5px} }
+.chestlist{display:inline-flex;flex-direction:column;gap:6px;text-align:left;font-size:17px;margin-top:4px}
+.chestlist div{background:#0b1533;border:2px solid var(--line);border-radius:12px;padding:6px 14px}
+.chestlist .miniicon{width:28px;height:28px;vertical-align:-8px;margin-right:6px}
+.chestlist.jackpot div{border-color:var(--gold);box-shadow:0 0 12px rgba(255,211,77,.35)}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ #tab-equip .doll{height:min(100%,560px);align-self:start}
+}
 </style>
 </head>
 <body>
@@ -579,15 +586,17 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
         <b>구르기</b> <kbd>Space</kbd> 또는 <kbd>Shift</kbd>, 태블릿은 오른쪽 아래 <b>구르기 버튼</b> — 데굴데굴 굴러 무적 상태로 빠져나가요. 몬스터 무리에 갇혔을 때 쓰세요!<br>
         <b>공격</b> 자동이에요. 여러분은 <b>피하고, 보석을 줍고, 레벨업 선택</b>만 하면 됩니다.<br>
         <b>레벨업</b> 무기 12종·능력 14종 중 3개 중 1개 선택 (<kbd>←</kbd><kbd>→</kbd>로 고르고 <kbd>Space</kbd>로 확인, <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 키도 가능). 무기 최대 5개, 능력 최대 5개까지 가질 수 있어요. 무기 Lv.8 + 짝꿍 능력 Lv.2 이상이면 <b>진화 무기</b>가 등장해요! 선택지가 마음에 안 들면 골드를 내고 <b>새로고침</b>(<kbd>R</kbd>)하거나 <b>건너뛰기</b>(<kbd>F</kbd>, 체력 +30)를 살 수 있어요. 쓸수록 비싸져요.<br>
-        <b>보물상자</b> <kbd>Space</kbd> 또는 <kbd>Enter</kbd> 키로 바로 받을 수 있어요.<br>
-        <b>장비 파밍</b> 엘리트·보스는 장비를 떨어뜨려요. 일반→희귀→영웅→전설 등급이 있고, 메뉴의 <b>장비</b> 탭에서 영웅 몸에 부위별로 장착하면 영구히 강해져요. 골드로 <b>+9강까지 강화</b>할 수 있지만 <b>+5강에서 다음 강화를 시도하면 실패 시 장비가 터질 수</b> 있으니 조심하세요!<br>
+        <b>시간표</b> 1분 <b>중간보스</b> → 2분 <b>포위 공격</b> → 3분 <b>중간보스</b> → 4분 <b>포위 공격</b> → 5분 <b>스테이지 보스</b>. 포위 공격 때는 몬스터가 둥글게 감싸며 좁혀 와요. 한쪽을 집중해서 뚫거나 구르기로 빠져나가세요!<br>
+        <b>보물상자</b> 가지고 있는 무기·능력을 1개(50%), 3개(30%), 5개(20%) 한꺼번에 업그레이드해 줘요. <kbd>Space</kbd> 또는 <kbd>Enter</kbd> 키로 바로 받을 수 있어요.<br>
+        <b>보스 처치</b> 스테이지 보스를 쓰러뜨리면 남은 몬스터가 사라지고, 필드의 보석·아이템이 모두 자동으로 모여요. 5초 뒤 스테이지 클리어!<br>
+        <b>장비 파밍</b> 중간보스·보스는 장비를 떨어뜨려요. 일반→희귀→영웅→전설 등급이 있고, 메뉴의 <b>장비</b> 탭에서 영웅 몸에 부위별로 장착하면 영구히 강해져요. 골드로 <b>+9강까지 강화</b>할 수 있지만 <b>+5강에서 다음 강화를 시도하면 실패 시 장비가 터질 수</b> 있으니 조심하세요!<br>
         <b>매우 어려움</b> 최종장을 클리어하면 열려요. 특히 매우 어려움 12장은 <b>9강 장비 3개 이상</b>을 갖추고 도전하는 걸 추천해요.<br>
         <b>도전 과제</b> 달성하면 골드와 함께 장비 보상까지 바로 받아요. 과제마다 보상이 다르니 도전 과제 탭에서 확인하세요!<br>
         <b>모드</b> 스토리 모드는 스테이지당 약 5분, 총 12스테이지예요. 무한 모드는 5분마다 보스가 나오고, 몇 분까지 버티는지 겨루는 모드예요.<br>
         <b>리더보드</b> 최고 스테이지, 판당 최대 킬, 한 판 최다 골드, 무한 생존 순위를 겨뤄요. 한 판이 끝날 때마다 기록이 자동으로 올라가서 다른 태블릿으로 한 친구들과도 순위를 겨룰 수 있어요.<br>
         <b>보스 패턴</b> 보스마다 부채꼴 탄막, 회전 레이저, 유도탄, 충격파, 지면 폭발, 연속 돌진, 소용돌이 같은 다양한 공격을 해요. 빨간 예고 표시를 보고 구르기로 피하세요! 체력이 30% 아래로 떨어지면 분노해서 더 강해져요.<br>
         <b>일시정지</b> <kbd>Esc</kbd> 또는 <kbd>P</kbd> · <b>소리</b> <kbd>M</kbd><br>
-        엘리트를 잡으면 <b>보물상자</b>와 <b>장비</b>가 떨어져요. 죽어도 모은 골드와 장비는 사라지지 않으니 강해져서 다시 도전하세요.
+        중간보스를 잡으면 <b>보물상자</b>와 <b>장비</b>가 떨어져요. 죽어도 모은 골드와 장비는 사라지지 않으니 강해져서 다시 도전하세요.
       </div>
     </section>
   </main>
@@ -686,11 +695,11 @@ const CHARS=[
   desc:"프리즘 빛이 꺾이며 여러 적을 꿰뚫어요. 빠르고 치명타가 자주 터져요.",stat:"체력 95 · 속도 빠름 · 치명타 16%<br>시작 무기: 빛 프리즘"},
 ];
 const STAGES=[
- {id:0,name:"1장 · 열 실험실",short:"열 실험실",bossAt:270,boss:"golem",bossName:"크리스탈 골렘",move:"stomp",pats:["charge", "slam", "fan", "radial", "summon"],summon:"slime",dark:0.16,bossSpeed:52,floor:"#162c63",floor2:"#0e1d44",grid:"rgba(62,166,255,.16)",accent:"#3ea6ff",prop:"#2b6cb8",
+ {id:0,name:"1장 · 열 실험실",short:"열 실험실",bossAt:300,boss:"golem",bossName:"크리스탈 골렘",move:"stomp",pats:["charge", "slam", "fan", "radial", "summon"],summon:"slime",dark:0.16,bossSpeed:52,floor:"#162c63",floor2:"#0e1d44",grid:"rgba(62,166,255,.16)",accent:"#3ea6ff",prop:"#2b6cb8",
   desc:"폭주한 실험실. 슬라임과 박쥐가 몰려와요.",story:"실험실 크리스탈이 폭주했다! 첫 번째 조각을 되찾아라.",sci:"열은 뜨거운 곳에서 차가운 곳으로 이동해요."},
- {id:1,name:"2장 · 전기 도시",short:"전기 도시",bossAt:285,boss:"queen",bossName:"드론 퀸",move:"fly",pats:["spiral", "fan", "homing", "radial", "summon"],summon:"drone",dark:0.18,bossSpeed:58,floor:"#241c58",floor2:"#161038",grid:"rgba(160,107,255,.18)",accent:"#a06bff",prop:"#5b3ea8",
+ {id:1,name:"2장 · 전기 도시",short:"전기 도시",bossAt:300,boss:"queen",bossName:"드론 퀸",move:"fly",pats:["spiral", "fan", "homing", "radial", "summon"],summon:"drone",dark:0.18,bossSpeed:58,floor:"#241c58",floor2:"#161038",grid:"rgba(160,107,255,.18)",accent:"#a06bff",prop:"#5b3ea8",
   desc:"드론 떼가 도시를 점령했어요. 원거리 공격을 조심하세요.",story:"도시의 전기가 끊겼다. 드론 퀸이 송전탑을 점령했어!",sci:"전기는 회로를 따라 흐르고, 자석은 철을 끌어당겨요."},
- {id:2,name:"3장 · 산성 늪지",short:"산성 늪지",bossAt:285,boss:"slimeking",bossName:"산성 슬라임 킹",move:"hop",pats:["puddles", "eruption", "summon", "slam", "radial"],summon:"splitter",dark:0.14,bossSpeed:50,floor:"#144034",floor2:"#0a2820",grid:"rgba(84,224,138,.15)",accent:"#54e08a",prop:"#1f7a4d",
+ {id:2,name:"3장 · 산성 늪지",short:"산성 늪지",bossAt:300,boss:"slimeking",bossName:"산성 슬라임 킹",move:"hop",pats:["puddles", "eruption", "summon", "slam", "radial"],summon:"splitter",dark:0.14,bossSpeed:50,floor:"#144034",floor2:"#0a2820",grid:"rgba(84,224,138,.15)",accent:"#54e08a",prop:"#1f7a4d",
   desc:"녹이는 산성 웅덩이와 분열 슬라임이 가득해요.",story:"늪지의 산성 안개가 마을로 번지고 있다.",sci:"산성 용액은 금속과 탄산칼슘을 녹일 수 있어요."},
  {id:3,name:"4장 · 서리 동굴",short:"서리 동굴",bossAt:300,boss:"golem",bossName:"서리 야수왕",move:"stomp",pats:["charge", "shockwave", "slam", "cross", "summon"],summon:"ghost",dark:0.12,bossSpeed:56,floor:"#123a52",floor2:"#0a2438",grid:"rgba(127,231,255,.16)",accent:"#7fe7ff",prop:"#2b7ea8",
   desc:"얼어붙은 동굴. 유령과 거미가 어둠 속에서 노려봐요.",story:"동굴 깊은 곳, 서리 야수왕이 얼음 속 크리스탈 조각을 지키고 있다.",sci:"온도가 낮아지면 물이 얼어 부피가 커져요."},
@@ -960,6 +969,7 @@ function newRun(stageIdx,mode){
    weapons:{},passives:{},enemies:[],projs:[],eprojs:[],gems:[],pickups:[],zones:[],particles:[],
    floaters:[],beams:[],novas:[],shockwaves:[],slashes:[],props:[],seenPats:{},cam:{x:0,y:0},keys:{},joy:{active:false,dx:0,dy:0},stats:{}};
  G.weapons[ch.weapon]={lv:1,evo:false,cd:.4};
+ G.minuteEvt=0;
  for(let i=0;i<34;i++){ const a=rand(0,Math.PI*2),d=rand(180,ARENA_R-90);
    G.props.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:rand(10,24),kind:(Math.random()<.68?0:1),seed:Math.random()*10}); }
  meta.records.runs++;
@@ -1034,6 +1044,7 @@ function composition(){
 }
 function director(dt){
  if(G.bossSpawned&&G.boss&&!G.boss.dead){ /* trickle during boss */ }
+ if(G.clearTimer>0)return;
  G.spawnTimer-=dt;
  const cap=Math.min(185,78+G.time/60*20+G.stage*5);
  if(G.spawnTimer<=0&&G.enemies.length<cap){
@@ -1042,35 +1053,58 @@ function director(dt){
    const batch=1+Math.floor(m/1.15)+Math.floor(G.stage/3);
    for(let i=0;i<batch;i++){ const pos=spawnPos(560,760); spawnEnemy(composition(),pos.x,pos.y); }
  }
- // events
- G.eventTimer-=dt;
- if(G.eventTimer<=0&&!(G.boss&&!G.boss.dead)){
-   G.eventTimer=rand(70,105);
-   const kind=randi(0,2),p=G.player;
-   if(kind===0){ banner("포위 공격!","사방에서 몰려와요 — 구르기로 빠져나가세요!");
-     const n=18+G.stage*6; for(let i=0;i<n;i++){const a=i/n*Math.PI*2;
-       const x=p.x+Math.cos(a)*430,y=p.y+Math.sin(a)*430;
-       if(Math.hypot(x,y)<ARENA_R-30) spawnEnemy(i%3?"slime":"bat",x,y);} }
-   else if(kind===1){ banner("박쥐 떼 습격!","빠른 박쥐 무리가 날아와요!");
-     const a=rand(0,Math.PI*2); for(let i=0;i<16+G.stage*5;i++)
-       spawnEnemy("bat",p.x+Math.cos(a)*640+rand(-120,120),p.y+Math.sin(a)*640+rand(-120,120)); }
-   else { banner("골렘 행진!","단단한 브루트들이 다가와요!");
-     for(let i=0;i<3+G.stage*2;i++){const pos=spawnPos(600,700);spawnEnemy("brute",pos.x,pos.y);} }
-   AudioSys.play("boss");
- }
- G.eliteTimer-=dt;
- if(G.eliteTimer<=0&&!(G.boss&&!G.boss.dead)){
-   G.eliteTimer=rand(125,165);
-   const pos=spawnPos(620,700); const e=spawnEnemy(pick(["brute","splitter","drone","runner","spider","ghost"]),pos.x,pos.y,{elite:true});
-   banner("엘리트 등장!","잡으면 보물상자가 떨어져요!"); AudioSys.play("boss");
- }
+ // minute schedule (repeats every 5 min in endless):
+ //   1분 중간보스 · 2분 포위 · 3분 중간보스 · 4분 포위 · 5분 스테이지 보스
+ const minute=Math.floor(G.time/60);
+ if(minute>G.minuteEvt){ G.minuteEvt=minute; const slot=minute%5;
+   if(!(G.boss&&!G.boss.dead)&&!(G.clearTimer>0)){
+     if(slot===1||slot===3)spawnMidBoss(slot===3);
+     else if(slot===2||slot===4)spawnRing(slot===4);
+   } }
  if(G.mode==="endless"){
    const mins=Math.floor(G.time/60);
    if(mins>G.minuteMark){ G.minuteMark=mins;
      const bonus=addGold(12+mins*4);
      toast(mins+"분 생존! 보너스 골드 +"+bonus); AudioSys.play("coin"); }
-   if(!G.boss&&G.time>=G.nextBossAt) spawnBoss();
+   if(!(G.boss&&!G.boss.dead)&&G.time>=G.nextBossAt) spawnBoss();
  } else if(!G.bossSpawned&&G.time>=G.bossAt) spawnBoss();
+}
+/* ---- scheduled events ---- */
+const MIDBOSS_TYPES=["brute","splitter","drone","runner","spider","ghost"];
+function cycleMul(){ return G.mode==="endless"?1+Math.floor(G.time/300)*.6:1; }
+function spawnMidBoss(second){
+ const pos=spawnPos(560,640);
+ const type=pick(MIDBOSS_TYPES);
+ const e=spawnEnemy(type,pos.x,pos.y,{elite:true});
+ const hp=(420+G.stage*170)*(second?1.8:1)*G.diff.hp*cycleMul();
+ e.hp=e.maxhp=hp; e.midboss=true; e.r*=1.15; e.dmg*=second?1.15:1;
+ banner("중간보스 등장!","쓰러뜨리면 보물상자와 장비가 떨어져요!"); AudioSys.play("boss"); shake(8);
+}
+function spawnRing(second){
+ const p=G.player;
+ // keep the ring readable: drop far-away ordinary enemies first
+ G.enemies=G.enemies.filter(e=>e.boss||e.elite||Math.hypot(e.x-p.x,e.y-p.y)<620);
+ const summon=ETYPES[G.st.summon]&&ETYPES[G.st.summon].r<=20?G.st.summon:"ghost";
+ const types=second?[summon]:["slime","bat"];
+ const R=second?470:440;
+ const n=Math.ceil(Math.PI*2*R/(second?30:31));
+ const hpMul=(second?1.9:1.25)*cycleMul();
+ let made=0;
+ for(let i=0;i<n;i++){ const a=i/n*Math.PI*2;
+   const x=p.x+Math.cos(a)*R,y=p.y+Math.sin(a)*R;
+   if(Math.hypot(x,y)>ARENA_R-24)continue;
+   const e=spawnEnemy(types[i%types.length],x,y,{hpMul});
+   e.ring=true; e.ringHold=1.1; e.ringT=14; made++; }
+ G.novas.push({x:p.x,y:p.y,r:R+40,maxR:R+42,dmg:0,freeze:0,id:Math.random(),hit:new Set(),visualOnly:true,color:"#ff5470"});
+ banner("포위 공격!","몬스터가 둥글게 감싸요 — 한쪽을 뚫거나 구르기로 빠져나가세요!");
+ AudioSys.play("boss"); shake(6);
+}
+function nextEventLabel(){
+ if(G.boss&&!G.boss.dead)return "보스전!";
+ if(G.clearTimer>0)return "스테이지 클리어까지 "+Math.ceil(G.clearTimer)+"초";
+ const next=(Math.floor(G.time/60)+1)*60, slot=Math.round(next/60)%5;
+ const name=slot===0?"보스":(slot===1||slot===3)?"중간보스":"포위 공격";
+ return name+"까지 "+fmtTime(Math.max(0,next-G.time));
 }
 function spawnBoss(){
  G.bossSpawned=true; G.bossCount++;
@@ -1108,7 +1142,7 @@ function damageEnemy(e,dmg,opts){
    const cap=4+((G.passives.leech||0)*1.5),heal=Math.min(dmg*st.leech,Math.max(0,cap-G.leechHealed));
    G.leechHealed+=heal; G.player.hp=Math.min(G.player.maxhp,G.player.hp+heal); }
  if(crit&&!e.boss)G.hitstop=Math.max(G.hitstop,.028);
- if(opts.kb&&!e.boss){ const resist=e.type==="brute"||e.elite?.25:1;
+ if(opts.kb&&!e.boss){ const resist=e.type==="brute"||e.elite||(e.ring&&e.ringT>0)?.25:1;
    e.kbX+=Math.cos(opts.ang)*opts.kb*resist; e.kbY+=Math.sin(opts.ang)*opts.kb*resist; }
  if(opts.slow){e.slowT=Math.max(e.slowT,opts.slow);}
  if(opts.freeze){e.freezeT=Math.max(e.freezeT,opts.freeze);}
@@ -1141,15 +1175,20 @@ function killEnemy(e){
    G.pickups.push({kind:"chest",x:e.x,y:e.y,t:0});
    G.pickups.push({kind:"item",x:e.x+56,y:e.y+30,t:0,item:genItem(G.stage,2)});
    $("bosswrap").style.display="none"; shake(18); G.flash=.5;
-   if(G.mode==="endless"){ G.boss=null; G.bossSpawned=false; G.nextBossAt=G.time+300;
-     banner("보스 처치!","다음 보스까지 5분 — 계속 버티세요!"); AudioSys.play("clear");
+   if(G.mode==="endless"){ G.boss=null; G.bossSpawned=false; G.nextBossAt=(Math.floor(G.time/300)+1)*300;
+     banner("보스 처치!","다음 보스까지 "+fmtTime(G.nextBossAt-G.time)+" — 계속 버티세요!"); AudioSys.play("clear");
      G.player.hp=Math.min(G.player.maxhp,G.player.hp+40);
-   } else { banner("보스 처치!","스테이지 클리어!"); AudioSys.play("clear"); G.clearTimer=2.2; }
+   } else { // stage boss down: clear the field, pull every drop to the player, clear in 5 s
+     banner("보스 처치!","필드의 아이템을 모두 모으는 중… 5초 뒤 스테이지 클리어!"); AudioSys.play("clear");
+     G.clearTimer=5;
+     for(const o of G.enemies){ if(o===e||o.dead)continue; o.dead=true;
+       burst(o.x,o.y,10,ETYPES[o.type]?ETYPES[o.type].color:"#fff",260,4); }
+     G.eprojs=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true); }
  } else if(e.elite){ addGold(rand(25,45)+G.stage*3);
    G.pickups.push({kind:"chest",x:e.x,y:e.y,t:0});
    G.pickups.push({kind:"item",x:e.x-44,y:e.y+26,t:0,item:genItem(G.stage,1)});
    if(Math.random()<.35)G.pickups.push({kind:"heart",x:e.x+34,y:e.y+20,t:0});
-   toast("엘리트 처치! 보물상자와 장비가 떨어졌어요");
+   toast("중간보스 처치! 보물상자와 장비가 떨어졌어요");
  } else {
    const r=Math.random();
    if(r<.0008*luck)G.pickups.push({kind:"item",x:e.x,y:e.y,t:0,item:genItem(G.stage,0)});
@@ -1169,7 +1208,7 @@ function burst(x,y,n,color,speed,size){
   G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,ttl:rand(.3,.75),color,size:rand(1.6,size),grav:0});}
 }
 function hurtPlayer(dmg,ang){
- const p=G.player; if(p.iframe>0||p.dashT>0||G.over)return;
+ const p=G.player; if(p.iframe>0||p.dashT>0||G.over||G.clearTimer>0)return;
  const real=Math.max(1,Math.ceil(dmg*.25),Math.round(dmg-pStat().armor));
  p.hp-=real; p.iframe=.55; p.hurtFlash=.3; shake(9); G.combo=0;
  burst(p.x,p.y,14,"#ff5470",260,4); AudioSys.play("hurt");
@@ -1184,7 +1223,7 @@ function gainXp(v){
  while(G.xp>=G.xpNext){ G.xp-=G.xpNext; G.level++;
    G.xpNext=Math.round(5+G.level*2.2+Math.pow(G.level,1.35));
    G.pendingLevels=(G.pendingLevels||0)+1; }
- if(G.pendingLevels>0&&screen==="playing") openLevelUp();
+ if(G.pendingLevels>0&&screen==="playing"&&!(G.clearTimer>0)) openLevelUp();
 }
 
 /* ---- weapons ---- */
@@ -1441,14 +1480,15 @@ function update(dt){
  updateEnemies(dt);
  // --- gems & pickups
  for(const g of G.gems){ if(g.dead)continue; g.t+=dt; const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);
-   if(d<st.magnet||g.mag){ g.mag=true; const sp=lerp(900,340,clamp(d/420,0,1));
+   if(d<st.magnet||g.mag||G.clearTimer>0){ g.mag=true; const sp=G.clearTimer>0?Math.max(900,d*2.2):lerp(900,340,clamp(d/420,0,1));
      g.x+=dx/Math.max(1,d)*sp*dt; g.y+=dy/Math.max(1,d)*sp*dt; }
    else { g.x+=g.vx*dt;g.y+=g.vy*dt;g.vx*=.88;g.vy*=.88; }
    if(d<34){ g.dead=true; G.pickupStreak++; G.pickupTimer=1.1; AudioSys.play("pickup");
      burst(p.x,p.y-10,3,"#2ee6d6",130,3); gainXp(g.val); if(screen!=="playing")return; } }
  G.gems=G.gems.filter(g=>!g.dead);
  for(const pk of G.pickups){ if(pk.dead)continue; pk.t+=dt; const d=Math.hypot(p.x-pk.x,p.y-pk.y);
-   if(pk.kind==="coin"&&d<st.magnet){pk.x+=(p.x-pk.x)*7*dt;pk.y+=(p.y-pk.y)*7*dt;}
+   if(G.clearTimer>0&&pk.t>.35){ const k=Math.min(1,(700+pk.t*400)*dt/Math.max(1,d)); pk.x+=(p.x-pk.x)*k; pk.y+=(p.y-pk.y)*k; }
+   else if(pk.kind==="coin"&&d<st.magnet){pk.x+=(p.x-pk.x)*7*dt;pk.y+=(p.y-pk.y)*7*dt;}
    if(d<p.r+24){ pk.dead=true; collectPickup(pk); if(screen!=="playing")return; } }
  G.pickups=G.pickups.filter(pk=>!pk.dead);
  // fx
@@ -1493,7 +1533,9 @@ function collectPickup(pk){
    AudioSys.play(it.rarity>=2?"evolve":"chest");
    burst(p.x,p.y-14,26,["#b9c7e8","#7cc7ff","#c4a1ff","#ffd34d"][it.rarity],300,4.6);
    checkMissions(); }
- else if(pk.kind==="chest"){ openChest(); }
+ else if(pk.kind==="chest"){
+   if(G.clearTimer>0){ const v=addGold((50+G.stage*10)*pStat().luck); toast("보물상자 → 골드 +"+v); AudioSys.play("coin"); }
+   else openChest(); }
  updateHud();
 }
 function tryDash(){
@@ -1525,6 +1567,11 @@ function updateEnemies(dt){
    let sp=e.speed*(e.slowT>0?.55:1); if(e.freezeT>0)sp=0;
    let mvx=0,mvy=0;
    if(e.boss) bossAI(e,dt,ang,d);
+   else if(e.ring&&e.ringT>0){ // encirclement wall: hold, then close in evenly on the player
+     e.ringT-=dt;
+     if(e.ringHold>0){ e.ringHold-=dt; }
+     else { const rs=Math.min(sp,62+G.stage*2); mvx=Math.cos(ang)*rs; mvy=Math.sin(ang)*rs; }
+   }
    else if(e.type==="spitter"){
      if(d>330){mvx=Math.cos(ang)*sp;mvy=Math.sin(ang)*sp;}
      else if(d<240){mvx=-Math.cos(ang)*sp*.8;mvy=-Math.sin(ang)*sp*.8;}
@@ -2926,11 +2973,7 @@ function updateHud(){
  $("lvbadge").textContent="Lv."+G.level;
  const tStr=fmtTime(G.time);
  if($("timer")._t!==tStr){$("timer")._t=tStr;$("timer").firstChild.textContent=tStr;}
- const label=G.mode==="endless"
-   ? "무한 모드 · "+G.st.short+((G.boss&&!G.boss.dead)?" · 보스전!"
-     :" · 다음 보스까지 "+fmtTime(Math.max(0,G.nextBossAt-G.time)))
-   : G.st.short+((G.boss&&!G.boss.dead)?" · 보스전!"
-     :" · 보스까지 "+fmtTime(Math.max(0,G.bossAt-G.time)));
+ const label=(G.mode==="endless"?"무한 모드 · ":"")+G.st.short+" · "+nextEventLabel();
  if($("stageLabel")._t!==label){$("stageLabel")._t=label;$("stageLabel").textContent=label;}
  $("killcount").textContent=G.kills.toLocaleString();
  $("goldcount").textContent=G.gold.toLocaleString();
@@ -3046,7 +3089,7 @@ function renderEquip(){
      +iconImg(SLOTS[slot].icon,"")
      +'<div class="slotitem '+(it?"rarity-"+RARITIES[it.rarity].id:"")+'">'
      +(it?esc(it.name)+((it.plus||0)>0?" <b style='color:var(--gold)'>+"+it.plus+"</b>":""):"비어 있음")+"</div></button>"; };
- let html='<p style="color:var(--dim);margin:0 0 12px">엘리트와 보스를 잡으면 장비가 떨어져요. '
+ let html='<p style="color:var(--dim);margin:0 0 12px">중간보스와 보스를 잡으면 장비가 떨어져요. '
   +'등급은 <span class="rarity-common"><b>일반</b></span> → <span class="rarity-rare"><b>희귀</b></span> → '
   +'<span class="rarity-epic"><b>영웅</b></span> → <span class="rarity-legendary"><b>전설</b></span> 순으로 강해요. '
   +'몸의 부위를 눌러 그 부위 장비만 골라 볼 수 있어요. 장비는 골드로 <b style="color:var(--gold)">+9강</b>까지 강화할 수 있는데, '
@@ -3062,7 +3105,7 @@ function renderEquip(){
   +'<p style="color:var(--dim);margin:4px 0 0;font-size:13.5px">가방 '+meta.inventory.length+" / 60 · 부위마다 1개씩 장착</p>"
   +(Object.keys(eq).length
     ? "<ul>"+Object.keys(eq).map(k=>"<li>"+ITEM_STATS[k].name+" <b>+"+eq[k]+ITEM_STATS[k].unit+"</b></li>").join("")+"</ul>"
-    : '<p style="color:var(--dim);line-height:1.7">아직 장착한 장비가 없어요.<br>엘리트(왕관 몬스터)와 보스를 잡아 장비를 모아 보세요!</p>')
+    : '<p style="color:var(--dim);line-height:1.7">아직 장착한 장비가 없어요.<br>중간보스(왕관 몬스터)와 보스를 잡아 장비를 모아 보세요!</p>')
   +'<p style="color:var(--dim);font-size:13.5px;line-height:1.7;margin:0">아래 가방에서 <b style="color:#fff">장착</b>을 누르면 '
   +'해당 부위 칸에 장비가 들어가요. 이미 장착한 장비보다 강하면 <span class="cmp up">▲</span> 표시가 붙어요.</p>'
   +"</div></div>";
@@ -3074,7 +3117,7 @@ function renderEquip(){
     +SLOTS[slot].name+" "+counts[slot]+"</button>").join("")+"</div>";
  const shown=meta.inventory.filter(it=>equipFilter==="all"||it.slot===equipFilter);
  if(!meta.inventory.length){
-   html+='<div class="howto">가방이 비어 있어요. 게임에서 <b>엘리트(왕관 몬스터)</b>나 <b>보스</b>를 잡으면 장비가 떨어져요. 도전 과제를 깨도 장비 보상을 받아요!</div>';
+   html+='<div class="howto">가방이 비어 있어요. 게임에서 <b>중간보스(왕관 몬스터)</b>나 <b>보스</b>를 잡으면 장비가 떨어져요. 도전 과제를 깨도 장비 보상을 받아요!</div>';
  }else if(!shown.length){
    html+='<div class="howto">이 부위 장비가 아직 없어요. 다른 부위를 눌러 보거나 전체를 선택하세요.</div>';
  }else{
@@ -3466,48 +3509,56 @@ $("skipbtn").onclick=doSkip;
 
 /* ---- chest ---- */
 let chestReward=null;
+/* treasure chest: 1 / 3 / 5 upgrades (50% / 30% / 20%) to weapons & abilities you already have.
+   A weapon that is ready to evolve evolves first. Nothing left to upgrade -> gold + heal. */
+function rollChestUpgrades(){
+ const r=Math.random(), n=r<.5?1:r<.8?3:5;
+ const wl={},pl={},evo={}; for(const id in G.weapons){wl[id]=G.weapons[id].lv;evo[id]=G.weapons[id].evo;}
+ for(const id in G.passives)pl[id]=G.passives[id];
+ const out=[];
+ for(let k=0;k<n;k++){
+   const ready=Object.keys(wl).filter(id=>!evo[id]&&wl[id]>=8&&(pl[WEAPONS[id].pair]||0)>=2);
+   if(ready.length){ const id=pick(ready); evo[id]=true; out.push({kind:"evo",id}); continue; }
+   const pool=[];
+   for(const id in wl)if(wl[id]<8)pool.push({kind:"weapon",id});
+   for(const id in pl)if(pl[id]<(PASSIVES[id].max||5))pool.push({kind:"passive",id});
+   if(!pool.length){ out.push({kind:"gold",val:randi(30,50)+G.stage*4}); continue; }
+   const c=pick(pool);
+   if(c.kind==="weapon"){wl[c.id]++;c.to=wl[c.id];} else {pl[c.id]++;c.to=pl[c.id];}
+   out.push(c);
+ }
+ return out;
+}
+function chestLine(u){
+ if(u.kind==="evo")return iconImg("evo")+"<b style='color:var(--gold)'>"+WEAPONS[u.id].name+" → "+WEAPONS[u.id].evoName+" 진화!</b>";
+ if(u.kind==="weapon")return iconImg(u.id)+WEAPONS[u.id].name+" <b>Lv."+u.to+"</b>";
+ if(u.kind==="passive")return iconImg(u.id)+PASSIVES[u.id].name+" <b>Lv."+u.to+"</b>";
+ return iconImg("goldpouch")+"골드 <b>+"+u.val+"</b>";
+}
 function openChest(){
  screen="chest"; G.keys={}; if(document.activeElement)document.activeElement.blur(); AudioSys.play("chest");
- $("chestimg").src=iconPath("chest");
- const evoId=Object.keys(WEAPONS).find(id=>evolutionReady(id));
- if(evoId){ chestReward={kind:"evo",id:evoId};
-   $("chesttitle").textContent="진화의 보물상자!"; $("chestimg").src=iconPath("evo");
-   $("chestreward").innerHTML="<b style='color:var(--gold);font-size:19px'>"+WEAPONS[evoId].name+" → "+WEAPONS[evoId].evoName+"</b><br>전설 무기로 진화합니다!";
- }else{
-   const upgradable=Object.keys(G.weapons).filter(id=>G.weapons[id].lv<8);
-   const r=Math.random();
-   if(r<.34){ const it=genItem(G.stage,1); chestReward={kind:"item",item:it};
-     $("chesttitle").textContent="장비 발견!"; $("chestimg").src=iconPath(SLOTS[it.slot].icon);
-     $("chestreward").innerHTML="<b style='font-size:19px' class='rarity-"
-       +RARITIES[it.rarity].id+"'>["+RARITIES[it.rarity].name+"] "+esc(it.name)+"</b><br>"
-       +itemStatLines(it).join(" · ")+"<br>장비 탭에서 장착할 수 있어요!";
-   }else if(upgradable.length&&r<.72){ const id=pick(upgradable);
-     chestReward={kind:"weapon",id};
-     $("chesttitle").textContent="보물상자!"; $("chestimg").src=iconPath(id);
-     $("chestreward").innerHTML="<b style='font-size:19px'>"+WEAPONS[id].name+" Lv."+(G.weapons[id].lv+1)+"</b><br>무기가 강해졌어요!";
-   }else if(r<.8){ const v=randi(40,75)+G.stage*5; chestReward={kind:"gold",val:v};
-     $("chesttitle").textContent="보물상자!"; $("chestimg").src=iconPath("goldpouch");
-     $("chestreward").innerHTML="<b style='font-size:19px'>골드 +"+v+"</b><br>상점에서 영구 강화를 사세요!";
-   }else{ chestReward={kind:"heal"};
-     $("chesttitle").textContent="보물상자!"; $("chestimg").src=iconPath("medkit");
-     $("chestreward").innerHTML="<b style='font-size:19px'>체력 완전 회복!</b>"; }
- }
+ const ups=rollChestUpgrades(); chestReward={kind:"upgrades",list:ups};
+ const n=ups.length;
+ $("chestimg").src=iconPath(ups.some(u=>u.kind==="evo")?"evo":"chest");
+ $("chesttitle").textContent=n===5?"대박! 업그레이드 ×5":n===3?"보물상자! 업그레이드 ×3":"보물상자!";
+ $("chestreward").innerHTML='<div class="chestlist'+(n===5?" jackpot":"")+'">'
+   +ups.map(u=>"<div>"+chestLine(u)+"</div>").join("")+"</div>";
  $("chest").classList.add("on");
+ if(n===5){G.flash=.4;}
 }
 function claimChest(){
  if(screen!=="chest")return;
- if(chestReward){
-   if(chestReward.kind==="evo"){G.weapons[chestReward.id].evo=true;G.evolutions++;meta.records.evolutions++;
-     AudioSys.play("evolve");G.flash=.6;burst(G.player.x,G.player.y,70,"#ffd34d",440,6);}
-   else if(chestReward.kind==="item"){ const it=chestReward.item;
-     meta.records.itemsFound++;
-     meta.records.bestRarity=Math.max(meta.records.bestRarity,it.rarity);
-     if(meta.inventory.length<60)meta.inventory.push(it);
-     else addGold(sellPrice(it));
-     AudioSys.play(it.rarity>=2?"evolve":"chest"); checkMissions(); }
-   else if(chestReward.kind==="weapon"){G.weapons[chestReward.id].lv++;AudioSys.play("levelup");}
-   else if(chestReward.kind==="gold"){addGold(chestReward.val);AudioSys.play("coin");}
-   else if(chestReward.kind==="heal"){G.player.hp=G.player.maxhp;AudioSys.play("heal");}
+ if(chestReward&&chestReward.kind==="upgrades"){
+   let sound="levelup";
+   for(const u of chestReward.list){
+     if(u.kind==="evo"){G.weapons[u.id].evo=true;G.evolutions++;meta.records.evolutions++;sound="evolve";
+       G.flash=.6;burst(G.player.x,G.player.y,70,"#ffd34d",440,6);}
+     else if(u.kind==="weapon"){G.weapons[u.id].lv++;}
+     else if(u.kind==="passive"){G.passives[u.id]=(G.passives[u.id]||0)+1;
+       if(u.id==="maxhp"){G.player.maxhp+=25;G.player.hp=Math.min(G.player.maxhp,G.player.hp+25);} }
+     else if(u.kind==="gold"){addGold(u.val);G.player.hp=Math.min(G.player.maxhp,G.player.hp+20);}
+   }
+   _pStatCache=null; AudioSys.play(sound); checkMissions();
  }
  chestReward=null;$("chest").classList.remove("on");
  if(G.clearTimer>0){screen="playing";return;}
