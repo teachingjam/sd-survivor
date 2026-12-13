@@ -3472,7 +3472,7 @@ function updateHud(){
 function renderMenu(){
  $("menugold").textContent=meta.gold.toLocaleString();
  $("profilechip").innerHTML=currentProfile
-   ? esc(currentProfile.name)+" <small>"+esc(currentProfile.cls)+"</small>"
+   ? (isMaster()?"🛠 ":"")+esc(currentProfile.name)+" <small>"+esc(currentProfile.cls)+(isMaster()?" · 테스트":"")+"</small>"
    : "로그인 필요";
  $("startbtn").textContent=sel.mode==="endless"?"▶ 무한 모드 시작":"▶ 스토리 시작";
  const modes=[
@@ -3758,7 +3758,7 @@ function postRecord(payload){
   .then(r=>r.json()).then(d=>{ if(!d||!d.ok)throw new Error("rejected"); });
 }
 function uploadRecord(run){ // called when a run ends and when a student logs in
- if(!LB_URL||!currentProfile)return;
+ if(!LB_URL||!currentProfile||isMaster())return;
  const payload=bestPayload(run);
  postRecord(payload).then(()=>{ lbOnline.at=0; flushUploads(); })
   .catch(()=>{ pendingUploads.push(payload); pendingUploads=pendingUploads.slice(-40); scheduleSave(); });
@@ -3782,9 +3782,9 @@ function leaderboardRows(cat){
      m.cleared.forEach((c,i)=>{if(c)bs=i;});
      if(bs>=0){r.bestStage=bs;r.bestStageClear=true;} }
    return r; };
- if(currentProfile)push(myKey,currentProfile.cls,currentProfile.name,localRec(meta),sel.char,false);
+ if(currentProfile&&!isMaster())push(myKey,currentProfile.cls,currentProfile.name,localRec(meta),sel.char,false);
  for(const o of lbOnline.rows)push(profileKey(o.cls,o.name),o.cls,o.name,onlineRowToRec(o),o.char,true);
- for(const key in profiles){ const rec=profiles[key];
+ for(const key in profiles){ const rec=profiles[key]; if(rec.master)continue;
    push(key,rec.cls,rec.name,localRec(rec.meta),rec.sel?rec.sel.char:0,false); }
  const S={
   stage:(a,b)=>b.r.bestStage-a.r.bestStage
@@ -4283,7 +4283,7 @@ const WEAPON_UNLOCK={
  orbit:{stage:0}, missile:{stage:1}, acid:{stage:2}, frost:{stage:3}, whip:{stage:4}, sonic:{stage:5},
  blade:{mission:"combo100"}, meteor:{mission:"evo1"}, gravity:{mission:"endless8"}};
 function weaponUnlocked(id){
- if(STARTER_WEAPONS.includes(id))return true;
+ if(STARTER_WEAPONS.includes(id)||isMaster())return true;
  const u=WEAPON_UNLOCK[id]; if(!u)return true;
  if(u.stage!=null)return !!meta.cleared[u.stage];
  return !!meta.missionsDone[u.mission];
@@ -4605,10 +4605,17 @@ function hashPass(str){ let h=5381; const s2="sd-survivor:"+str;
   for(let i=0;i<s2.length;i++)h=((h<<5)+h+s2.charCodeAt(i))>>>0;
   return h.toString(36); }
 function profileKey(cls,name){return cls.trim()+"|"+name.trim();}
+/* teacher test account: everything unlocked, gold/ruby topped up, kept off the leaderboard */
+const MASTER={cls:"선생님",name:"마스터",hash:"1ed2o8x"};
+function isMaster(){ return !!(currentProfile&&currentProfile.master); }
+function grantMaster(m){
+ m.cleared=Array.from({length:12},()=>true); m.unlocked=11;
+ m.gold=Math.max(m.gold||0,999999); m.ruby=Math.max(m.ruby||0,9999);
+}
 function persistProfile(){
  if(!currentProfile)return;
  profiles[profileKey(currentProfile.cls,currentProfile.name)]=
-  {cls:currentProfile.cls,name:currentProfile.name,passHash:currentProfile.passHash,
+  {cls:currentProfile.cls,name:currentProfile.name,passHash:currentProfile.passHash,master:!!currentProfile.master,
    meta:JSON.parse(JSON.stringify(meta)),sel:{...sel}};
 }
 /* ---- device storage: every profile on this device + settings survive a reload ---- */
@@ -4638,7 +4645,7 @@ setInterval(()=>{ if(currentProfile)saveStore(); },15000);
 addEventListener("pagehide",saveStore);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden")saveStore(); });
 function activateProfile(rec){
- currentProfile={cls:rec.cls,name:rec.name,passHash:rec.passHash};
+ currentProfile={cls:rec.cls,name:rec.name,passHash:rec.passHash,master:!!rec.master};
  meta=Object.assign(makeMeta(),JSON.parse(JSON.stringify(rec.meta||{})));
  meta.records=Object.assign(makeMeta().records,meta.records||{});
  meta.missionsDone=meta.missionsDone||{};meta.inventory=meta.inventory||[];
@@ -4646,6 +4653,7 @@ function activateProfile(rec){
  meta.codex=Object.assign(makeMeta().codex,meta.codex||{}); meta.ruby=meta.ruby||0;
  if(!Array.isArray(meta.cleared)||meta.cleared.length<12)
    meta.cleared=Array.from({length:12},(_,i)=>!!(meta.cleared&&meta.cleared[i]));
+ if(rec.master)grantMaster(meta);
  if(meta.records.bestStage<0){ let bs=-1;
    meta.cleared.forEach((c,i)=>{if(c)bs=i;});
    if(bs>=0){meta.records.bestStage=bs;meta.records.bestStageClear=true;} }
@@ -4699,6 +4707,12 @@ function submitLogin(){
  if(!name)return loginError("이름을 입력해 주세요.");
  if(pass.length<2)return loginError("비밀번호는 2글자 이상으로 정해 주세요.");
  const key=profileKey(cls,name),hash=hashPass(pass);
+ if(cls===MASTER.cls&&name===MASTER.name){
+   if(hash!==MASTER.hash)return loginError("비밀번호가 맞지 않아요. 다시 확인해 주세요.");
+   let rec=profiles[key];
+   if(!rec){ rec={cls,name,passHash:hash,master:true,meta:makeMeta(),sel:{char:0,stage:0,diff:1,mode:"story"}}; profiles[key]=rec; }
+   rec.master=true; rec.passHash=hash; activateProfile(rec); AudioSys.play("unlock"); toast("마스터 계정: 모든 스테이지·무기 열림"); return;
+ }
  if(loginMode==="register"){
    if(profiles[key])return loginError("이미 가입된 반·이름이에요. 로그인 탭에서 로그인해 주세요.");
    const rec={cls,name,passHash:hash,meta:makeMeta(),sel:{char:0,stage:0,diff:1,mode:"story"}};
