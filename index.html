@@ -144,7 +144,13 @@ kbd{background:#0b1533;border:1.5px solid var(--line);border-bottom-width:3px;bo
 #banner p{font-family:"Jua",sans-serif;font-size:clamp(15px,2.6vw,20px);color:#ffe9a8;margin:6px 0 0;text-shadow:0 2px 8px #000}
 #banner.show{animation:bannerpop 2.6s ease forwards}
 @keyframes bannerpop{0%{opacity:0;transform:scale(.82)}12%{opacity:1;transform:scale(1.04)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0}}
-#toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--bottom));pointer-events:none;background:rgba(10,26,20,.92);border:2px solid var(--green);color:#d9ffe7;border-radius:14px;padding:11px 20px;font-family:"Jua",sans-serif;font-size:16px;opacity:0;transition:opacity .25s;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+#toast{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(96px + var(--bottom));pointer-events:none;
+ display:flex;flex-direction:column-reverse;align-items:center;gap:6px;max-width:92vw}
+#toast .tst{background:rgba(10,26,20,.92);border:2px solid var(--green);color:#d9ffe7;border-radius:14px;padding:9px 18px;font-family:"Jua",sans-serif;
+ font-size:16px;white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden;animation:tstin .22s ease-out;transition:opacity .3s,transform .3s}
+#toast .tst.out{opacity:0;transform:translateY(8px)}
+#toast .tst:not(:first-child){opacity:.82;font-size:14.5px}
+@keyframes tstin{from{opacity:0;transform:translateY(12px) scale(.96)}}
 #lowhp{position:fixed;inset:0;pointer-events:none;z-index:9;box-shadow:inset 0 0 120px 40px rgba(255,30,60,.55);opacity:0}
 /* touch */
 #joy{position:fixed;left:0;bottom:0;width:55%;height:65%;z-index:11;display:none;touch-action:none}
@@ -1189,8 +1195,8 @@ const STAGES=[
 const DIFFS=[
  {id:"easy",name:"쉬움",hp:.72,dmg:.65,speed:.95,spawn:.9,xp:1.1,gold:.8,desc:"처음이면 여기부터 · 골드 0.8배"},
  {id:"normal",name:"보통",hp:1,dmg:1,speed:1,spawn:1.15,xp:1,gold:1,desc:"기본 난이도"},
- {id:"hard",name:"어려움",hp:2.8,dmg:2,speed:1.12,spawn:1.7,xp:.56,gold:1.6,desc:"고수 도전용 · 몬스터 많고 단단함 · 골드 1.6배"},
- {id:"veryhard",name:"매우 어려움",hp:4.8,dmg:2.9,speed:1.18,spawn:2.1,xp:.47,gold:2.2,desc:"최종장 클리어 후 도전 · 9강 장비 3개 이상 권장 · 골드 2.2배"},
+ {id:"hard",name:"어려움",hp:2.8,dmg:2,speed:1.12,spawn:1.7,xp:.56,gold:1.4,desc:"고수 도전용 · 몬스터 많고 단단함 · 골드 1.4배"},
+ {id:"veryhard",name:"매우 어려움",hp:4.8,dmg:2.9,speed:1.18,spawn:2.1,xp:.47,gold:1.8,desc:"최종장 클리어 후 도전 · 9강 장비 3개 이상 권장 · 골드 1.8배"},
 ];
 const WEAPONS={
  heat:{name:"열 파동",evoName:"태양 폭발",pair:"power",color:"#ff7a2f",sci:"열은 전도·대류·복사로 퍼져 나가요.",
@@ -1223,7 +1229,7 @@ const PASSIVES={
  speed:{name:"신속 부츠",desc:"이동 속도 +8%",sci:"속력 = 이동 거리 ÷ 걸린 시간"},
  magnet:{name:"자석 코일",desc:"보석 끌어당기는 범위 +45%",sci:"자석의 힘은 거리가 멀수록 약해져요."},
  regen:{name:"재생 젤",desc:"초당 체력 +0.7 회복",sci:"우리 몸은 스스로 회복하는 힘이 있어요."},
- armor:{name:"강화 장갑",desc:"받는 피해 -2",sci:"충격을 흡수하면 힘이 분산돼요."},
+ armor:{name:"강화 장갑",desc:"방어력 +2 (받는 피해 % 감소)",sci:"충격을 흡수하면 힘이 분산돼요."},
  crit:{name:"정밀 렌즈",desc:"치명타 확률 +7% (피해 2배)",sci:"렌즈는 빛을 모아 한 점에 집중시켜요."},
  cooldown:{name:"고속 회로",desc:"무기 재사용 대기 -7%",sci:"회로가 짧을수록 신호가 빨라요."},
  maxhp:{name:"생명 배터리",desc:"최대 체력 +25, 즉시 25 회복",sci:"배터리는 화학 에너지를 전기 에너지로 바꿔요."},
@@ -1241,7 +1247,7 @@ const META=[
  {id:"dmg",name:"강한 무기",icon:"equip-weapon",desc:"모든 피해 +5%",cost:[170,330,560,900,1400]},
  {id:"spd",name:"빠른 발",icon:"speed",desc:"이동 속도 +3%",cost:[100,200,350,580,920]},
  {id:"mag",name:"큰 자석",icon:"magnet",desc:"자석 범위 +12%",cost:[100,200,350,580,920]},
- {id:"arm",name:"단단한 방어",icon:"armor",desc:"받는 피해 -1",cost:[210,380,630,1020,1580]},
+ {id:"arm",name:"단단한 방어",icon:"armor",desc:"방어력 +1 (받는 피해 % 감소)",cost:[210,380,630,1020,1580]},
  {id:"luck",name:"행운",icon:"luck",desc:"골드·아이템 획득 +10%",cost:[130,240,410,680,1080]},
 ];
 const MISSIONS=[
@@ -1333,13 +1339,18 @@ function genItem(stage,minRarity,forceSlot,forceRarity){
  return {id:meta.nextItemId++,slot,rarity:ri,plus:0,
    name:RARITY_PREFIX[ri]+" "+pick(ITEM_NAMES[slot]),stats,power:Math.round(power*10)};
 }
-function equipStats(){
+/* total bonus that equipment can give, per stat (sum of all 5 slots) */
+const GEAR_CAP={dmg:250,hp:600,speed:35,crit:40,armor:30,magnet:150,regen:4,cd:35,area:60,xp:60,luck:50};
+function equipStatsRaw(){
  const out={}; for(const slot in meta.equipped){
    const it=meta.inventory.find(i=>i.id===meta.equipped[slot]); if(!it)continue;
    const eff=effStats(it);
    for(const k in eff)out[k]=Math.round(((out[k]||0)+eff[k])*10)/10; }
  return out;
 }
+function equipStats(){ const raw=equipStatsRaw(),out={};
+ for(const k in raw)out[k]=GEAR_CAP[k]!=null?Math.min(raw[k],GEAR_CAP[k]):raw[k];
+ return out; }
 function itemStatLines(it){
  const eff=effStats(it);
  return Object.keys(eff).map(k=>ITEM_STATS[k].name+" +"+eff[k]+ITEM_STATS[k].unit);
@@ -1507,6 +1518,7 @@ function pStat(){ if(_pStatCache)return _pStatCache;
  if(P.armor) armor+=2*P.armor;
  if(P.crit) crit+=.07*P.crit;
  if(P.cooldown) cdMul*=Math.pow(.93,P.cooldown);
+ cdMul=Math.max(.45,cdMul); // weapons can never fire more than ~2.2x faster than base
  if(P.area) area*=1+.12*P.area;
  if(P.duplicate) extraProj=P.duplicate;
  if(P.xp) xpMul*=1+.3*P.xp;
@@ -1524,6 +1536,9 @@ function addGold(v){ const n=Math.max(0,Math.round(v*(G?G.diff.gold*(G.mode==="e
 const FX={ally:"#5dff9b",allyDeep:"#1f9d55",allyFill:"84,224,138",enemy:"#ff3c5a",enemyDeep:"#8a0f24",enemyFill:"255,60,90"};
 /* ================= BALANCE (tune here) ================= */
 const BAL={xpGain:.34,xpCurve:1.1,
+ bossHpBase:9000, bossHpStage:3400,  // 스토리 보스 체력 = 기본 + 스테이지×증가 (× 난이도) — 5분째 화력 기준 20~50초 전투
+ midHpBase:1300, midHpStage:520,      // 중간보스(1분·3분) 체력
+ coinMin:1, coinMax:3,                // 동전 하나 골드(× 행운)
  iframe:.36,              // 맞은 뒤 무적 시간(초) — 짧을수록 포위당했을 때 위험
  storyHpMin:.42, storyHpStage:.32,   // 스토리: 1분마다/스테이지마다 몬스터 체력 증가
  storyDmgMin:.14, storyDmgStage:.16, // 스토리: 1분마다/스테이지마다 몬스터 공격력 증가
@@ -1631,7 +1646,7 @@ function spawnMidBoss(second){
  const pos=spawnPos(560,640);
  const type=pick(MIDBOSS_TYPES);
  const e=spawnEnemy(type,pos.x,pos.y,{elite:true});
- const hp=(420+G.stage*170)*(second?1.8:1)*G.diff.hp*cycleMul();
+ const hp=(BAL.midHpBase+G.stage*BAL.midHpStage)*(second?1.8:1)*G.diff.hp*cycleMul();
  e.hp=e.maxhp=hp; e.midboss=true; e.r*=1.15; e.dmg*=second?1.15:1;
  banner("중간보스 등장!","쓰러뜨리면 보물상자와 장비가 떨어져요!"); AudioSys.play("warn"); shake(8);
 }
@@ -1686,10 +1701,10 @@ function spawnBoss(){
  G.bossSpawned=true; G.bossCount++;
  const p=G.player,pos=spawnPos(520,560);
  /* very-hard late stages ramp extra: stage 12 there is tuned to need several +9 items */
- const vhRamp=(G.diff.id==="veryhard"&&G.stage>=9)?1+(G.stage-8)*.35:1;
+ const vhRamp=(G.diff.id==="veryhard"&&G.stage>=9)?1+(G.stage-8)*.2:1;
  const baseHp=(G.mode==="endless"
-   ? (3000+G.stage*350)*Math.pow(BAL.endlessBossGrowth,G.bossCount-1)
-   : 2600+G.stage*850)*G.diff.hp*vhRamp;
+   ? (BAL.bossHpBase*1.1+G.stage*1200)*Math.pow(BAL.endlessBossGrowth,G.bossCount-1)
+   : BAL.bossHpBase+G.stage*BAL.bossHpStage)*G.diff.hp*vhRamp;
  const b={type:"boss",bossKind:G.st.boss,bossIdx:G.stage,x:pos.x,y:pos.y,vx:0,vy:0,r:G.stage>=9?62:54,
    hp:baseHp,maxhp:baseHp,speed:(G.st.bossSpeed||54)+Math.min(14,G.stage),dmg:(20+Math.min(22,G.stage*2.2))*G.diff.dmg,
    xp:120,elite:false,boss:true,flash:0,slowT:0,freezeT:0,burnT:0,burnDps:0,seed:0,shootCd:2,
@@ -1730,12 +1745,13 @@ function damageEnemy(e,dmg,opts){
  AudioSys.play("hit");
  if(e.hp<=0) killEnemy(e);
 }
+const COMBO_GOLD={100:15,250:25,500:40,1000:70,2000:120,3000:150}; // one-off milestones per combo chain
 function killEnemy(e){
  if(e.dead)return; e.dead=true; G.kills++;
  if(e.boss)meta.codex.boss[e.bossIdx]=(meta.codex.boss[e.bossIdx]||0)+1;
  else meta.codex.mon[e.type]=(meta.codex.mon[e.type]||0)+1;
  G.combo++; G.comboTimer=2.6; G.maxCombo=Math.max(G.maxCombo,G.combo);
- if(G.combo>0&&G.combo%100===0){ const bonus=addGold(12+Math.min(28,G.combo/25)); toast(G.combo+" 연속 처치! 골드 +"+bonus); AudioSys.play("coin"); }
+ if(COMBO_GOLD[G.combo]){ const bonus=addGold(COMBO_GOLD[G.combo]); toast(G.combo+" 연속 처치! 골드 +"+bonus); AudioSys.play("coin"); }
  burst(e.x,e.y,e.boss?110:e.elite?52:20,e.boss?"#ff5fa2":(ETYPES[e.type]?ETYPES[e.type].color:"#fff"),e.boss?500:310,e.boss?6.5:4.6);
  burst(e.x,e.y,e.boss?30:8,"#ffffff",200,3);
  G.novas.push({x:e.x,y:e.y,r:8,maxR:e.boss?190:e.elite?110:58,dmg:0,freeze:0,id:Math.random(),hit:new Set(),
@@ -1748,7 +1764,7 @@ function killEnemy(e){
  // drops
  const luck=pStat().luck;
  dropGem(e.x,e.y,e.xp);
- if(e.boss){ G.bossKills++; addGold((120+G.stage*55)*luck);
+ if(e.boss){ G.bossKills++; addGold((100+G.stage*30)*luck);
    for(let i=0;i<10;i++) dropGem(e.x+rand(-90,90),e.y+rand(-90,90),8);
    G.pickups.push({kind:"chest",x:e.x,y:e.y,t:0});
    G.pickups.push({kind:"item",x:e.x+56,y:e.y+30,t:0,item:genItem(G.stage,G.mode==="endless"?BAL.endlessBossItemRarity:2)});
@@ -1774,7 +1790,7 @@ function killEnemy(e){
    else if(r<.0033*luck)G.pickups.push({kind:"heart",x:e.x,y:e.y,t:0});
    else if(r<.0051*luck)G.pickups.push({kind:"magnet",x:e.x,y:e.y,t:0});
    else if(r<.0066*luck)G.pickups.push({kind:"bomb",x:e.x,y:e.y,t:0});
-   else if(r<.052*luck)G.pickups.push({kind:"coin",x:e.x,y:e.y,t:0,val:randi(2,5)});
+   else if(r<.0066*luck+.03)G.pickups.push({kind:"coin",x:e.x,y:e.y,t:0,val:randi(BAL.coinMin,BAL.coinMax)});
  }
 }
 function dropGem(x,y,val){
@@ -1786,9 +1802,11 @@ function burst(x,y,n,color,speed,size){
  for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),s=rand(speed*.25,speed);
   G.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,ttl:rand(.3,.75),color,size:rand(1.6,size),grav:0});}
 }
+/* armor 5 → 25%, 10 → 40%, 20 → 57%, 28+ → 65% (cap) */
+function armorReduce(a){ return Math.min(.65,Math.max(0,a)/(Math.max(0,a)+15)); }
 function hurtPlayer(dmg,ang){
  const p=G.player; if(p.iframe>0||p.dashT>0||G.over||G.clearTimer>0)return;
- const real=Math.max(1,Math.ceil(dmg*.25),Math.round(dmg-pStat().armor));
+ const real=Math.max(1,Math.round(dmg*(1-armorReduce(pStat().armor))));
  p.hp-=real; p.iframe=BAL.iframe; p.hurtFlash=.3; shake(9); G.combo=0;
  burst(p.x,p.y,14,"#ff5470",260,4); AudioSys.play("hurt");
  if(settings.numbers)G.floaters.push({x:p.x,y:p.y-34,vy:-60,t:0,ttl:.9,txt:"-"+real,crit:true,color:"#ff8098"});
@@ -3584,12 +3602,17 @@ function render(){
    } }
 }
 /* ================= UI ================= */
-let toastTimer=null;const toastQueue=[];let toastBusy=false;
-function toast(msg){ toastQueue.push(msg); if(!toastBusy)nextToast(); }
-function nextToast(){ const el=$("toast");
-  if(!toastQueue.length){toastBusy=false;el.style.opacity=0;return;}
-  toastBusy=true; el.textContent=toastQueue.shift(); el.style.opacity=1;
-  clearTimeout(toastTimer); toastTimer=setTimeout(nextToast,2400); }
+/* toasts: at most 3 on screen at once, each lives ~2.4s on its own timer — nothing ever queues up behind.
+   A newer toast pushes the oldest out; repeats of the same text just refresh. Run toasts are cleared when the run ends. */
+const TOAST_MAX=3,TOAST_MS=2400;
+function toast(msg){ const box=$("toast"); if(!box)return; msg=String(msg);
+ for(const el of box.children)if(el._msg===msg&&!el.classList.contains("out")){ clearTimeout(el._t); el._t=setTimeout(()=>dropToast(el),TOAST_MS); return; }
+ const el=document.createElement("div"); el.className="tst"; el.textContent=msg; el._msg=msg; el._run=!!(G&&!G.over&&screen!=="menu");
+ box.prepend(el); el._t=setTimeout(()=>dropToast(el),TOAST_MS);
+ const live=[...box.children].filter(x=>!x.classList.contains("out"));
+ for(const old of live.slice(TOAST_MAX))dropToast(old); }
+function dropToast(el){ if(!el||el.classList.contains("out"))return; clearTimeout(el._t); el.classList.add("out"); setTimeout(()=>el.remove(),320); }
+function clearToasts(runOnly){ const box=$("toast"); if(!box)return; for(const el of [...box.children])if(!runOnly||el._run)dropToast(el); }
 function banner(title,sub){ $("bannertitle").textContent=title;$("bannersub").textContent=sub||"";
   const el=$("banner");el.classList.remove("show");void el.offsetWidth;el.classList.add("show"); }
 function updateHud(){
@@ -3775,7 +3798,8 @@ function renderEquip(){
   +'<div class="power">전투력 '+power+'</div>'
   +'<p style="color:var(--dim);margin:4px 0 0;font-size:13.5px">가방 '+meta.inventory.length+" / "+INV_MAX+" · 부위마다 1개씩 장착</p>"
   +(Object.keys(eq).length
-    ? "<ul>"+Object.keys(eq).map(k=>"<li>"+ITEM_STATS[k].name+" <b>+"+eq[k]+ITEM_STATS[k].unit+"</b></li>").join("")+"</ul>"
+    ? "<ul>"+Object.keys(eq).map(k=>{ const capped=GEAR_CAP[k]!=null&&equipStatsRaw()[k]>GEAR_CAP[k];
+        return "<li"+(capped?' title="장비로 올릴 수 있는 최대치예요"':"")+">"+ITEM_STATS[k].name+" <b>+"+eq[k]+ITEM_STATS[k].unit+"</b>"+(capped?' <small style="color:#ffb02e">최대</small>':"")+"</li>"; }).join("")+"</ul>"
     : '<p style="color:var(--dim);line-height:1.7">아직 장착한 장비가 없어요.<br>중간보스(왕관 몬스터)와 보스를 잡아 장비를 모아 보세요!</p>')
   +'<p style="color:var(--dim);font-size:13.5px;line-height:1.7;margin:0">아래 가방에서 <b style="color:#fff">장착</b>을 누르면 '
   +'해당 부위 칸에 장비가 들어가요. 이미 장착한 장비보다 강하면 <span class="cmp up">▲</span> 표시가 붙어요.</p>'
@@ -4369,6 +4393,7 @@ function finishRecords(cleared){
    kills:G.kills,gold:G.gold,time:Math.floor(G.time),level:G.level,combo:G.maxCombo,bossKills:G.bossKills});
 }
 function showResult(cleared){
+ clearToasts(true);
  screen="result"; bankGold(); finishRecords(cleared);
  $("lowhp").style.opacity=0;
  const last=G.stage===11, endless=G.mode==="endless";
@@ -4413,7 +4438,7 @@ function showResult(cleared){
 }
 function stageClear(){
  if(G.over)return; G.over=true;
- const bonus=addGold((60+G.stage*32+Math.max(0,G.player.hp)*.5)*pStat().luck);
+ const bonus=addGold((60+G.stage*28+Math.min(150,Math.max(0,G.player.hp))*.5)*pStat().luck);
  toast("클리어 보너스 골드 +"+bonus);
  meta.cleared[G.stage]=true;
  G.rubyGain=randi(1,5); meta.ruby+=G.rubyGain;
@@ -4477,7 +4502,7 @@ function startRun(stageIdx,mode){
  for(let i=0;i<12;i++){const pos=spawnPos(400,540);spawnEnemy("slime",pos.x,pos.y);}
 }
 function toMenu(){
- screen="menu"; $("hud").classList.remove("on"); $("menu").style.display="block";
+ clearToasts(true); screen="menu"; $("hud").classList.remove("on"); $("menu").style.display="block";
  $("lowhp").style.opacity=0; renderMenu();
 }
 $("startbtn").onclick=()=>startRun(sel.stage,sel.mode);
