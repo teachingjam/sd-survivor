@@ -11,8 +11,9 @@
   (npm 패키지 `@netforge/asset-library-files` 에 포함된 선별본)
   발사·타격·처치·피격·구르기·보석·레벨업·보스 등장 소리
 
-## 배경 음악 (`assets/music/battle.mp3`)
-- **"Battle Theme A" by cynicmusic** — https://opengameart.org/content/battle-theme-a , CC0 1.0
+## 배경 음악 (`assets/music/`)
+- `battle.mp3` — **"Battle Theme A" by cynicmusic** — https://opengameart.org/content/battle-theme-a , CC0 1.0
+- `menu.mp3` (타이틀·메뉴·소환 화면) — **"Town Theme RPG" by cynicmusic** — https://opengameart.org/content/town-theme-rpg , CC0 1.0
 
 ## 그 밖의 그림
 캐릭터·몬스터·보스·맵·아이콘 그림은 이 프로젝트용으로 제작된 이미지입니다.

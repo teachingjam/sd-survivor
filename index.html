@@ -694,6 +694,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .gacha-btns .btn small{display:block;font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:12px;font-weight:800;margin-top:3px}
 .gacha-btns .rubyicon{width:22px;height:22px}
 .btn.gold10{background:linear-gradient(180deg,#ff9ac0,#ff5fa2);box-shadow:0 5px 0 #a3245c,0 12px 24px rgba(0,0,0,.45)}
+.gacha-note.full{color:#ffb4c0}.gacha-note.full b{color:#ff6b86}
 .gacha-note{margin:0;color:var(--dim);font-size:12.5px}
 #gachaov{z-index:45;background:rgba(4,6,18,.88)}
 /* ===== summon scene (gacha) ===== */
@@ -732,6 +733,12 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
  text-shadow:0 0 14px var(--hc)}
 @keyframes gxspin{to{transform:rotate(360deg)}}
 .gx-card.charge .gx-in{animation:gxcharge .1s linear infinite alternate}
+.gx-card.charge .gx-back{--hc:var(--cc);transition:box-shadow .3s,border-color .3s}
+.gx-card.r0.charge .gx-back{--hc:#7fb6ff}
+.gx-card.pickable{cursor:pointer}
+.gx-card.pickable .gx-in{animation:gxbob 1.6s ease-in-out infinite;animation-delay:calc(var(--bd,0) * 1s)}
+.gx-card.pickable:hover .gx-in,.gx-card.pickable:active .gx-in{transform:translateY(-6px) scale(1.04)}
+@keyframes gxbob{50%{transform:translateY(-5px)}}
 @keyframes gxcharge{from{transform:scale(1.02) rotate(-2deg)}to{transform:scale(1.07) rotate(2deg)}}
 .gx-front{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;
  background:linear-gradient(180deg,#22336a,#0e1738);border:3px solid var(--rc)}
@@ -1272,6 +1279,7 @@ function plusMul(plus){ plus=plus||0;
  return 1+.14*plus+(plus>=5?.25:0)+(plus>=9?.45:0); }
 function enhanceCost(it){ const base=[25,50,100,200][it.rarity];
  return Math.round(base*(1+(it.plus||0)*.8)/5)*5; }
+const INV_MAX=200;
 function sellPrice(it){ return RARITIES[it.rarity].sell+Math.round(enhanceCost(it)*.6*(it.plus||0)); }
 function itemPower(it){ return Math.round(it.power*plusMul(it.plus)); }
 function effStats(it){ const m=plusMul(it.plus),out={};
@@ -1351,7 +1359,7 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
    const comp=this.ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=10; comp.ratio.value=5;
    comp.attack.value=.003; comp.release.value=.18; this.sfxGain.connect(comp); comp.connect(this.master);
    try{ if(navigator.audioSession)navigator.audioSession.type="playback"; }catch(e){} // iPad: play even with the silent switch on
-   this.loadSfx();
+   this.loadSfx(); this.startMusic();
  },
  tone(freq,dur,type,vol,slideTo,dest,when){ if(!this.ctx) return; const t=when||this.ctx.currentTime;
    const o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type=type||"square"; o.frequency.setValueAtTime(freq,t);
@@ -1406,14 +1414,19 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
  startMusic(){ this.init(); if(!this.ctx) return;
    if(!this.bgm&&!this.bgmFailed){ try{ this.bgm=new Audio("assets/music/battle.mp3"); this.bgm.loop=true; this.bgm.volume=0;
        this.bgm.addEventListener("error",()=>{this.bgmFailed=true;this.bgm=null;}); }catch(e){this.bgmFailed=true;} }
+   if(!this.menuBgm){ try{ this.menuBgm=new Audio("assets/music/menu.mp3"); this.menuBgm.loop=true; this.menuBgm.volume=0;
+       this.menuBgm.addEventListener("error",()=>{this.menuBgm=null;}); }catch(e){} }
    if(this.timer) return; this.step=0; this.nextNote=this.ctx.currentTime+.06;
    this.timer=setInterval(()=>this.schedule(),40); },
- bgmTick(){ // recorded track: play only during a run, duck while dying / on overlays
-   const want=settings.music&&G&&(screen==="playing"||screen==="levelup"||screen==="chest"||screen==="paused"||screen==="dying");
-   const target=!want?0:screen==="dying"?.06:screen==="paused"?.16:(G.boss&&!G.boss.dead?.5:.42);
-   if(want&&this.bgm.paused){ this.bgm.play().catch(()=>{}); }
-   this.bgm.volume=clamp(this.bgm.volume+(target-this.bgm.volume)*.12,0,1);
-   if(!want&&this.bgm.volume<.01&&!this.bgm.paused)this.bgm.pause(); },
+ menuBgm:null,
+ fadeTrack(a,target){ if(!a)return; if(target>0&&a.paused)a.play().catch(()=>{});
+   a.volume=clamp(a.volume+(target-a.volume)*.1,0,1);
+   if(target===0&&a.volume<.01&&!a.paused){a.pause();a.volume=0;} },
+ bgmTick(){ // battle theme during a run, town theme on title/menu/summon; crossfade between them
+   const inRun=G&&(screen==="playing"||screen==="levelup"||screen==="chest"||screen==="paused"||screen==="dying");
+   const bt=!settings.music||!inRun?0:screen==="dying"?.06:screen==="paused"?.16:(G.boss&&!G.boss.dead?.5:.42);
+   const mt=!settings.music||inRun||document.hidden?0:screen==="gacha"?.16:.34;
+   this.fadeTrack(this.bgm,bt); this.fadeTrack(this.menuBgm,mt); },
  stopMusic(){ if(this.timer){clearInterval(this.timer);this.timer=null;} },
  schedule(){ if(this.bgm&&!this.bgmFailed){ this.bgmTick(); return; }
    if(!settings.music||screen==="menu") return;
@@ -2080,7 +2093,7 @@ function collectPickup(pk){
  else if(pk.kind==="item"){ const it=pk.item;
    meta.records.itemsFound++;
    meta.records.bestRarity=Math.max(meta.records.bestRarity,it.rarity);
-   if(meta.inventory.length>=60){ const v=addGold(sellPrice(it));
+   if(meta.inventory.length>=INV_MAX){ const v=addGold(sellPrice(it));
      toast("가방이 가득 차서 "+it.name+"을(를) 골드 "+v+"에 팔았어요"); }
    else{ meta.inventory.push(it);
      toast("["+RARITIES[it.rarity].name+"] "+it.name+" 획득! (장비 탭에서 장착)"); }
@@ -3693,6 +3706,21 @@ function openBulkSell(){
    if(ids.has(forgeSel))forgeSel=null;
    closeBulkSell(); AudioSys.play("sell"); toast(list.length+"개 판매! 골드 +"+g.toLocaleString()); saveStore(); renderMenu(); };
 }
+function gachaBagWarn(count,n,free){
+ let d=$("bulkdlg"); if(!d){ d=document.createElement("div"); d.id="bulkdlg"; document.body.appendChild(d);
+   d.addEventListener("click",e=>{ if(e.target===d)closeBulkSell(); }); }
+ const over=n-Math.max(0,free);
+ d.innerHTML='<div class="bd"><h3>가방이 '+(free<=0?"가득 찼어요!":"거의 찼어요!")+'</h3>'
+  +'<p class="bdsub" style="font-size:15.5px;line-height:1.6;color:#e6ecff">가방 <b style="color:#ff8098">'+meta.inventory.length+" / "+INV_MAX+'</b> · 남은 칸 <b>'+Math.max(0,free)+'칸</b><br>'
+  +'지금 '+n+'개를 뽑으면 <b style="color:#ff8098">'+over+'개</b>는 가방에 들어가지 못하고 <b style="color:var(--gold)">골드로 자동 판매</b>돼요.</p>'
+  +'<div class="bdbtns" style="flex-wrap:wrap"><button class="btn sub" id="bulkcancel">취소</button>'
+  +'<button class="btn sub" id="bagsell">가방 비우러 가기</button>'
+  +'<button class="btn" id="baggo">그래도 뽑기</button></div></div>';
+ d.classList.add("on"); AudioSys.play("denied");
+ $("bulkcancel").onclick=closeBulkSell;
+ $("bagsell").onclick=()=>{ closeBulkSell(); equipFilter="all"; goTab("equip"); setTimeout(openBulkSell,120); };
+ $("baggo").onclick=()=>{ closeBulkSell(); doGacha(count,true); };
+}
 function closeBulkSell(){ const d=$("bulkdlg"); if(d)d.classList.remove("on"); window._overlayClosedAt=performance.now(); }
 function renderEquip(){
  const eq=equipStats(),ch=CHARS[sel.char],pulse=equipPulse; equipPulse=null;
@@ -3719,7 +3747,7 @@ function renderEquip(){
   +slotBox("amulet")+slotBox("armor")+slotBox("weapon")+slotBox("ring")+slotBox("boots")
   +'</div><div class="dollstats"><h3>장착 중인 장비</h3>'
   +'<div class="power">전투력 '+power+'</div>'
-  +'<p style="color:var(--dim);margin:4px 0 0;font-size:13.5px">가방 '+meta.inventory.length+" / 60 · 부위마다 1개씩 장착</p>"
+  +'<p style="color:var(--dim);margin:4px 0 0;font-size:13.5px">가방 '+meta.inventory.length+" / "+INV_MAX+" · 부위마다 1개씩 장착</p>"
   +(Object.keys(eq).length
     ? "<ul>"+Object.keys(eq).map(k=>"<li>"+ITEM_STATS[k].name+" <b>+"+eq[k]+ITEM_STATS[k].unit+"</b></li>").join("")+"</ul>"
     : '<p style="color:var(--dim);line-height:1.7">아직 장착한 장비가 없어요.<br>중간보스(왕관 몬스터)와 보스를 잡아 장비를 모아 보세요!</p>')
@@ -4236,7 +4264,7 @@ function grantMissionReward(m){
  if(m.item!=null){ const it=genItem(G?G.stage:meta.unlocked,m.item);
    rarity=it.rarity; meta.records.itemsFound++;
    meta.records.bestRarity=Math.max(meta.records.bestRarity,it.rarity);
-   if(meta.inventory.length>=60){ const v=sellPrice(it); meta.gold+=v;
+   if(meta.inventory.length>=INV_MAX){ const v=sellPrice(it); meta.gold+=v;
      itemTxt="가방이 가득 차 장비 대신 골드 +"+v; }
    else{ meta.inventory.push(it);
      itemTxt="["+RARITIES[it.rarity].name+"] "+it.name+" ("+SLOTS[it.slot].name+")"; } }
@@ -4667,20 +4695,23 @@ function renderGacha(){
   +'<button class="btn big" id="gacha1" '+(meta.ruby<2?"disabled":"")+">1회 뽑기 "+rubyIcon()+"2</button>"
   +'<button class="btn big gold10" id="gacha10" '+(meta.ruby<20?"disabled":"")+">10회 뽑기 "+rubyIcon()+"20<small>+1개 보너스 (희귀 이상 확정)</small></button>"
   +"</div>"
-  +'<p class="gacha-note">가방 '+meta.inventory.length+" / 60 · 가방이 가득 차면 뽑은 장비는 골드로 바뀌어요.</p></div></div>";
+  +'<p class="gacha-note'+(meta.inventory.length>=INV_MAX-10?" full":"")+'">가방 <b>'+meta.inventory.length+" / "+INV_MAX+"</b>"
+  +(meta.inventory.length>=INV_MAX?" · 가방이 가득 찼어요! 장비 탭에서 일괄 판매로 비워 주세요.":" · 가방이 가득 차면 뽑은 장비는 골드로 바뀌어요.")+"</p></div></div>";
  document.querySelectorAll("[data-gslot]").forEach(el=>el.onclick=()=>{gachaSlot=el.dataset.gslot;AudioSys.play("click");renderGacha();});
  $("gacha1").onclick=()=>doGacha(1); $("gacha10").onclick=()=>doGacha(10);
 }
 function rubyIcon(){ return '<img class="rubyicon" src="'+iconPath("gem")+'" alt="루비">'; }
-function doGacha(count){
+function doGacha(count,force){
  const cost=count===10?20:2; if(meta.ruby<cost)return; AudioSys.init();
+ const n=count+(count===10?1:0),free=INV_MAX-meta.inventory.length;
+ if(!force&&free<n){ gachaBagWarn(count,n,free); return; }
  meta.ruby-=cost;
  const stage=Math.max(0,meta.unlocked), pulls=[];
  for(let i=0;i<count+(count===10?1:0);i++){ const bonus=i===10;
    const slot=gachaSlot==="any"?pick(Object.keys(SLOTS)):gachaSlot;
    const it=genItem(stage,0,slot,gachaRarity(bonus?1:0));
    meta.records.itemsFound++; meta.records.bestRarity=Math.max(meta.records.bestRarity,it.rarity);
-   let sold=0; if(meta.inventory.length<60)meta.inventory.push(it); else{ sold=sellPrice(it); meta.gold+=sold; }
+   let sold=0; if(meta.inventory.length<INV_MAX)meta.inventory.push(it); else{ sold=sellPrice(it); meta.gold+=sold; }
    pulls.push({it,bonus,sold}); }
  scheduleSave(); renderMenu(); showGacha(pulls,count);
 }
@@ -4688,7 +4719,7 @@ const GX_COL=["#cfe0ff","#3ea6ff","#a76bff","#ffcf3a"];
 function showGacha(pulls,count){
  const ov=$("gachaov"),single=pulls.length===1,best=Math.max(...pulls.map(p=>p.it.rarity));
  const cardHtml=(p,i)=>{ const r=RARITIES[p.it.rarity],rr=p.it.rarity;
-   return '<div class="gx-card r'+rr+'" data-gi="'+i+'" style="--hc:'+GX_COL[rr]+';--rc:'+GX_COL[rr]+'"><div class="gx-new"></div><div class="gx-in">'
+   return '<div class="gx-card r'+rr+'" data-gi="'+i+'" style="--hc:#7fb6ff;--rc:'+GX_COL[rr]+';--cc:'+GX_COL[rr]+'"><div class="gx-new"></div><div class="gx-in">'
     +'<div class="gx-back"></div>'
     +'<div class="gx-front r-'+r.id+'">'+(p.bonus?'<span class="gx-bonus">보너스</span>':"")
     +'<div class="gx-ic">'+iconImg(SLOTS[p.it.slot].icon,"")+"</div>"
@@ -4700,7 +4731,7 @@ function showGacha(pulls,count){
  ov.innerHTML='<canvas class="gx-cv"></canvas><div class="gx-stage"><h2 class="gx-title" id="gachatitle"></h2>'
   +'<div class="gx-cards'+(single?" single":"")+'">'+pulls.map(cardHtml).join("")+'</div>'
   +'<div class="gx-btns" id="gachabtns"></div></div><div class="gx-flash"></div>'
-  +'<button class="gx-skip" id="gachaskip">건너뛰기 ▶▶</button><div class="gx-hint" id="gxhint">화면을 누르면 빨리 진행돼요</div>';
+  +'<button class="gx-skip" id="gachaskip">모두 열기 ▶▶</button><div class="gx-hint" id="gxhint">화면을 누르면 빨리 진행돼요</div>';
  ov.classList.add("on"); screen="gacha";
  const cv=ov.querySelector(".gx-cv"),cx=cv.getContext("2d"),cards=[...ov.querySelectorAll(".gx-card")];
  const dpr=Math.min(1.5,devicePixelRatio||1); let W=0,H=0;
@@ -4724,16 +4755,19 @@ function showGacha(pulls,count){
      el.style.setProperty("--fx",(c.x-(r.left+r.width/2))+"px"); el.style.setProperty("--fy",(c.y-(r.top+r.height/2))+"px");
      el.style.animationDelay=(single?0:i*55)+"ms"; el.classList.add("fly"); });
    later(()=>AudioSys.play("flip"),single?380:200);
-   later(()=>{ S.phase="flip"; S.rays=single?1:.0; flipNext(); },single?900:700+cards.length*55); };
- let fi=0;
- const flipNext=()=>{ if(S.done)return; if(fi>=cards.length){finish();return;}
-   const el=cards[fi],p=pulls[fi],r=p.it.rarity; fi++;
-   if(r>=2&&!single){ el.classList.add("charge"); AudioSys.play("riser"); }
-   later(()=>{ el.classList.remove("charge"); el.classList.add("open");
+   later(()=>{ S.phase="pick"; $("gxhint").textContent=single?"카드를 눌러 열어 보세요!":"카드를 하나씩 눌러 열어 보세요!";
+     cards.forEach((el,i)=>{ el.style.setProperty("--bd",(i*.13).toFixed(2)); el.classList.add("pickable"); }); },single?900:700+cards.length*55); };
+ let opened=0,busy=false;
+ const openCard=el=>{ if(S.done||busy||S.phase!=="pick"||el.classList.contains("open"))return;
+   const i=+el.dataset.gi,p=pulls[i],r=p.it.rarity; busy=true; el.classList.remove("pickable");
+   const done1=()=>{ busy=false; opened++; if(opened>=cards.length)later(finish,450); };
+   const flip=()=>{ el.classList.remove("charge"); el.classList.add("open");
      AudioSys.play(r>=3?"legend":r>=2?"epic":r>=1?"rare":"flip");
-     if(r>=2){ flash(); shake(); S.rays=1; S.raysCol=GX_COL[r]; }
-     if(r>=2)later(()=>showCut(p,()=>later(flipNext,120)),420);
-     else later(flipNext,single?520:150); },(r>=2&&!single)?700:single?60:90); };
+     if(r>=2){ flash(); shake(); S.rays=1; S.raysCol=GX_COL[r]; later(()=>showCut(p,done1),420); }
+     else later(done1,120); };
+   if(r>=1){ el.classList.add("charge"); AudioSys.play(r>=2?"riser":"tick"); later(flip,r>=3?900:r>=2?650:260); }
+   else flip(); };
+ cards.forEach(el=>el.addEventListener("click",e=>{ e.stopPropagation(); openCard(el); }));
  const showCut=(p,next)=>{ if(S.done){next();return;}
    const r=p.it.rarity,rar=RARITIES[r],d=document.createElement("div"); d.className="gx-cut";
    const cols=r>=3?["rgba(120,80,0,.92)","rgba(255,200,60,.95)","#ffe28a"]:["rgba(50,20,110,.92)","rgba(150,90,255,.95)","#d4b8ff"];
@@ -4743,11 +4777,11 @@ function showGacha(pulls,count){
    ov.appendChild(d); S.cut=d; AudioSys.play(r>=3?"bigkill":"chest");
    let gone=false; const end=()=>{ if(gone)return; gone=true; d.remove(); S.cut=null; next(); };
    d.onclick=e=>{e.stopPropagation();end();}; setTimeout(end,(r>=3?1500:1250)/Math.max(1,S.speed*.7)); };
- const finish=()=>{ if(S.done)return; S.done=true; timers.forEach(clearTimeout);
+ const finish=()=>{ if(S.done)return; S.done=true; timers.forEach(clearTimeout); busy=false;
    if(S.cut){S.cut.remove();S.cut=null;}
    if(S.phase==="charge"){ S.pillar=0; flash(); AudioSys.play("reveal"); }
    S.phase="end"; S.col=GX_COL[best]; S.tier=best; S.rays=best>=2?1:.35; S.raysCol=GX_COL[best];
-   cards.forEach(el=>{ el.style.animationDelay="0ms"; el.classList.add("fly","open"); el.classList.remove("charge"); });
+   cards.forEach(el=>{ el.style.animationDelay="0ms"; el.classList.add("fly","open"); el.classList.remove("charge","pickable"); });
    const t=$("gachatitle"); t.style.setProperty("--gc",GX_COL[best]);
    t.textContent=best===3?"전설 장비 획득!!":best===2?"영웅 장비 획득!":"소환 결과"; t.classList.add("on");
    $("gxhint").remove(); $("gachaskip").remove();
@@ -4761,7 +4795,7 @@ function showGacha(pulls,count){
  later(revealCards,best>=3?2450:best>=2?2050:1650);
  ov.onclick=e=>{ if(S.done||e.target.closest("button"))return;
    if(S.phase==="charge"){ S.speed=3; timers.forEach(clearTimeout); timers=[]; if(best>=2&&S.tier<2)upgrade(Math.min(best,3)); else if(best>=3&&S.tier<3)upgrade(3); revealCards(); }
-   else S.speed=Math.min(4,S.speed+1); };
+   else if(S.phase==="cards")S.speed=Math.min(4,S.speed+1); };
  $("gachaskip").onclick=e=>{e.stopPropagation();finish();};
  // --- canvas: magic circle, spiral particles, pillar, god-rays ---
  const draw=now=>{ if(!$("gachaov").classList.contains("on")||!cv.isConnected)return;
