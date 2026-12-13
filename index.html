@@ -494,6 +494,33 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 #tab-equip .itemcard .ic{padding:4px 0 2px;margin-bottom:6px}
 #tab-equip .itemcard .ic img{width:50px;height:50px}
 #tab-equip .itemcard .rowbtns{display:flex;flex-wrap:wrap;gap:6px}
+.equipfilters .bulkbtn{margin-left:auto;background:linear-gradient(180deg,#ffd76a,#e0a526);border-color:#ffe39a;color:#3a2600;font-weight:700}
+.lockbtn{min-width:40px;padding:6px 8px!important}
+.lockbtn.on{background:#3a2d10!important;border-color:var(--gold)!important;color:var(--gold)!important}
+.itemcard.locked{box-shadow:inset 0 0 0 2px rgba(255,211,77,.35)}
+.lockmark{margin-left:6px;font-size:13px;color:var(--gold)}
+#bulkdlg{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(4,8,22,.72);
+ backdrop-filter:blur(3px)}
+#bulkdlg.on{display:flex}
+#bulkdlg .bd{width:min(520px,92vw);background:linear-gradient(180deg,#1b2a55,#111b3a);border:3px solid #ffd76a;border-radius:20px;
+ padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 6px rgba(255,215,106,.12);animation:bdin .22s ease-out}
+@keyframes bdin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+#bulkdlg h3{margin:0 0 4px;font-size:24px;color:#ffd76a}
+#bulkdlg .bdsub{color:var(--dim);font-size:14px;margin:0 0 14px}
+#bulkdlg .rarchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#bulkdlg .rarchips button{border-radius:14px;border:2.5px solid var(--line);background:var(--panel);color:var(--dim);padding:10px 4px;
+ font-family:"Jua",sans-serif;font-size:16px;min-height:62px;line-height:1.25}
+#bulkdlg .rarchips button small{display:block;font-size:12.5px;opacity:.85}
+#bulkdlg .rarchips button.on{color:#fff;background:#24376b}
+#bulkdlg .rarchips button.on.r-common{border-color:#cfd8e8}#bulkdlg .rarchips button.on.r-rare{border-color:#4aa8ff}
+#bulkdlg .rarchips button.on.r-epic{border-color:#b77bff}#bulkdlg .rarchips button.on.r-legendary{border-color:#ffb02e}
+#bulkdlg label{display:flex;gap:10px;align-items:center;font-size:15px;margin:6px 0;cursor:pointer}
+#bulkdlg input[type=checkbox]{width:22px;height:22px;accent-color:#ffd76a}
+#bulkdlg .bdsum{margin:14px 0;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.28);font-size:17px;display:flex;
+ justify-content:space-between;align-items:center}
+#bulkdlg .bdsum b{color:var(--gold);font-size:22px}
+#bulkdlg .bdbtns{display:flex;gap:10px;justify-content:flex-end}
+#bulkdlg .bdbtns .btn{min-width:120px}
 @media (max-width:899px),(max-aspect-ratio:1/1){
  .tabs{gap:4px}
  .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:4px 2px;font-size:12.5px;min-height:54px}
@@ -669,6 +696,88 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .btn.gold10{background:linear-gradient(180deg,#ff9ac0,#ff5fa2);box-shadow:0 5px 0 #a3245c,0 12px 24px rgba(0,0,0,.45)}
 .gacha-note{margin:0;color:var(--dim);font-size:12.5px}
 #gachaov{z-index:45;background:rgba(4,6,18,.88)}
+/* ===== summon scene (gacha) ===== */
+#gachaov{padding:0;overflow:hidden;background:#05040f}
+#gachaov .gx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gachaov .gx-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#gachaov .gx-stage>*{pointer-events:auto}
+#gachaov.shake .gx-stage,#gachaov.shake .gx-cv{animation:gxshake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes gxshake{10%,90%{transform:translate(-3px,2px)}20%,80%{transform:translate(6px,-4px)}30%,50%,70%{transform:translate(-9px,5px)}40%,60%{transform:translate(9px,-3px)}}
+.gx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.gx-flash.go{animation:gxflash .7s ease-out}
+@keyframes gxflash{0%{opacity:.95}100%{opacity:0}}
+.gx-skip{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;z-index:9;background:rgba(10,14,34,.6);border:2px solid rgba(255,255,255,.35);
+ color:#fff;border-radius:999px;padding:8px 18px;font-family:"Jua",sans-serif;font-size:16px;min-height:44px}
+.gx-hint{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:15px;
+ letter-spacing:.08em;animation:gxblink 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes gxblink{50%{opacity:.35}}
+.gx-title{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(28px,4.6vw,46px);color:#fff;margin:0 0 14px;
+ text-shadow:0 0 18px var(--gc,#7cc4ff),0 4px 0 rgba(0,0,0,.5);opacity:0;transform:translateY(-14px);transition:.4s}
+.gx-title.on{opacity:1;transform:none}
+.gx-cards{display:grid;grid-template-columns:repeat(6,minmax(0,128px));gap:12px;justify-content:center;width:min(980px,96vw)}
+.gx-cards.single{grid-template-columns:minmax(210px,270px)}
+.gx-card{perspective:1000px;aspect-ratio:3/4;position:relative;opacity:0}
+.gx-card.fly{animation:gxfly .55s cubic-bezier(.17,.89,.32,1.15) both}
+@keyframes gxfly{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.15) rotate(-25deg)}to{opacity:1;transform:none}}
+.gx-cards.single .gx-card.fly{animation:gxdrop .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes gxdrop{0%{opacity:0;transform:translateY(-70vh) scale(1.3)}70%{opacity:1;transform:translateY(8px) scale(1)}100%{opacity:1;transform:none}}
+.gx-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.8,.25,1.25)}
+.gx-card.open .gx-in{transform:rotateY(180deg)}
+.gx-back,.gx-front{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.gx-back{background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.18),transparent 55%),
+ linear-gradient(160deg,#1c1446,#0b0a22);border:3px solid var(--hc);box-shadow:0 0 16px var(--hc),inset 0 0 22px var(--hc)}
+.gx-back::before{content:"";position:absolute;inset:10%;border:2px solid var(--hc);border-radius:50%;opacity:.55;
+ background:repeating-conic-gradient(from 0deg,transparent 0 10deg,rgba(255,255,255,.07) 10deg 20deg);animation:gxspin 6s linear infinite}
+.gx-back::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--hc);
+ text-shadow:0 0 14px var(--hc)}
+@keyframes gxspin{to{transform:rotate(360deg)}}
+.gx-card.charge .gx-in{animation:gxcharge .1s linear infinite alternate}
+@keyframes gxcharge{from{transform:scale(1.02) rotate(-2deg)}to{transform:scale(1.07) rotate(2deg)}}
+.gx-front{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;
+ background:linear-gradient(180deg,#22336a,#0e1738);border:3px solid var(--rc)}
+.gx-front.r-epic{background:linear-gradient(180deg,#3a2470,#140e34);box-shadow:inset 0 0 26px rgba(160,107,255,.45)}
+.gx-front.r-legendary{background:linear-gradient(180deg,#6b4a0c,#2a1a08 60%,#160f22);box-shadow:inset 0 0 30px rgba(255,211,77,.55)}
+.gx-front.r-legendary::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,226,120,.35),transparent 30%);
+ animation:gxspin 3s linear infinite}
+.gx-front>*{position:relative}
+.gx-ic img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.gx-cards.single .gx-ic img{width:120px;height:120px}
+.gx-stars{color:#ffd34d;font-size:15px;letter-spacing:1px;text-shadow:0 0 6px rgba(255,211,77,.8);min-height:18px}
+.gx-stars i{font-style:normal;display:inline-block;opacity:0;transform:scale(2.6)}
+.gx-card.open .gx-stars i{animation:gxstar .32s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(.45s + var(--k)*.13s)}
+@keyframes gxstar{to{opacity:1;transform:none}}
+.gx-cards.single .gx-stars{font-size:24px}
+.gx-rar{font-family:"Jua",sans-serif;font-size:16px}
+.gx-name{font-weight:800;font-size:13px;color:#fff;line-height:1.25}
+.gx-cards.single .gx-name{font-size:18px}
+.gx-sub{font-size:11.5px;color:var(--dim)}
+.gx-sold{font-size:11px;color:var(--gold)}
+.gx-bonus{position:absolute!important;top:6px;left:6px;background:#ff5fa2;color:#fff;font-weight:900;font-size:11px;padding:1px 7px;border-radius:99px}
+.gx-new{position:absolute;inset:-6px;border-radius:18px;pointer-events:none;opacity:0}
+.gx-card.open.r3 .gx-new{opacity:1;box-shadow:0 0 30px #ffd34d,0 0 70px rgba(255,211,77,.6);animation:gxpulse 1.2s ease-in-out infinite}
+.gx-card.open.r2 .gx-new{opacity:1;box-shadow:0 0 24px #a06bff,0 0 50px rgba(160,107,255,.5)}
+@keyframes gxpulse{50%{box-shadow:0 0 14px #ffd34d,0 0 34px rgba(255,211,77,.4)}}
+.gx-btns{display:flex;gap:12px;justify-content:center;margin-top:18px;opacity:0;transition:.3s}
+.gx-btns.on{opacity:1}
+/* cut-in for epic / legendary */
+.gx-cut{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.gx-band{position:relative;width:140%;height:min(260px,40vh);transform:rotate(-8deg) translateX(-110%);display:flex;align-items:center;
+ justify-content:center;gap:clamp(16px,4vw,48px);background:linear-gradient(90deg,transparent,var(--b1) 12%,var(--b2) 50%,var(--b1) 88%,transparent);
+ border-top:4px solid var(--bc);border-bottom:4px solid var(--bc);box-shadow:0 0 60px var(--bc);animation:gxband 1.5s cubic-bezier(.2,.9,.2,1) forwards}
+@keyframes gxband{0%{transform:rotate(-8deg) translateX(-110%)}22%{transform:rotate(-8deg) translateX(0)}80%{transform:rotate(-8deg) translateX(3%)}
+ 100%{transform:rotate(-8deg) translateX(120%)}}
+.gx-band>div{transform:rotate(8deg);text-align:left}
+.gx-band img{width:min(190px,28vh);height:min(190px,28vh);object-fit:contain;transform:rotate(8deg) scale(.4);animation:gxpop .5s .25s cubic-bezier(.2,1.6,.4,1) forwards;
+ filter:drop-shadow(0 0 22px var(--bc)) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+@keyframes gxpop{to{transform:rotate(8deg) scale(1)}}
+.gx-band .cr{font-family:"Black Han Sans",sans-serif;font-size:clamp(46px,8vw,92px);line-height:1;color:#fff;
+ text-shadow:0 0 24px var(--bc),0 6px 0 rgba(0,0,0,.45)}
+.gx-band .cn{font-family:"Jua",sans-serif;font-size:clamp(20px,3vw,30px);color:#fff;margin-top:6px}
+.gx-band .cs{color:#ffd34d;font-size:clamp(22px,3vw,32px);text-shadow:0 0 10px #ffd34d;letter-spacing:4px}
+@media (max-width:899px),(max-aspect-ratio:1/1){ .gx-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:94vw}
+ .gx-cards.single{grid-template-columns:minmax(200px,60vw)} .gx-ic img{width:46px;height:46px} .gx-name{font-size:11.5px} .gx-sub{display:none} }
+@media (max-height:620px){ .gx-cards{grid-template-columns:repeat(6,minmax(0,104px))} .gx-ic img{width:44px;height:44px} .gx-sub{display:none} }
+
 #gachaov.flash{animation:gflash .6s ease}
 @keyframes gflash{0%{background:rgba(255,230,140,.85)}100%{background:rgba(4,6,18,.88)}}
 .gacha-show{width:min(1000px,96vw);text-align:center}
@@ -1222,21 +1331,26 @@ const iconPath=k=>assetUrl("assets/icon-"+k+".webp");
 const iconImg=(k,cls)=>'<img class="'+(cls||"miniicon")+'" src="'+iconPath(k)+'" alt="">';
 
 /* ================= AUDIO ================= */
-const SFX_NAMES=["click","tick","shoot","hit","kill","bigkill","explode","bigexplode","hurt","dash","pickup","coin","heal",
- "levelup","chest","evolve","boss","warn","clear","over","arc","beam","frost","forgehit","forgeok","forgefail","forgebreak",
- "flip","riser","rare","epic","legend","start","unlock"];
-// [volume, random pitch spread]
-const SFX_MIX={click:[.55,0],tick:[.5,.03],shoot:[.32,.08],hit:[.28,.1],kill:[.26,.12],bigkill:[.8,0],explode:[.55,.08],
- bigexplode:[1,0],hurt:[.75,.05],dash:[.55,.06],pickup:[.32,0],coin:[.5,.05],heal:[.6,0],levelup:[.8,0],chest:[.85,0],
- evolve:[.95,0],boss:[1,0],warn:[.85,0],clear:[.9,0],over:[1,0],arc:[.4,.1],beam:[.42,.06],frost:[.5,.05],forgehit:[.7,.08],
- forgeok:[.9,0],forgefail:[.85,0],forgebreak:[1,0],flip:[.6,.08],riser:[.6,0],rare:[.7,0],epic:[.85,0],legend:[1,0],
- start:[.75,0],unlock:[.85,0]};
+const SFX_NAMES=["arc","beam","bigexplode","bigkill","boss","chest","clear","click","coin","dash","denied","epic","equip",
+ "evolve","explode","fire","flip","forgebreak","forgefail","forgehit","forgeok","frost","gravity","heal","hit","hurt","kill",
+ "launch","legend","levelup","meteor","over","pickup","pulse","rare","reveal","riser","sell","shoot","splash","start","summon",
+ "swish","tab","tick","unlock","warn","zip"];
+// [volume, random pitch spread] — loudness-matched: rapid-fire combat sounds sit low, events sit on top
+const SFX_MIX={arc:[.09,.08],beam:[.3,.08],bigexplode:[.9,0],bigkill:[.48,0],boss:[1,0],chest:[1,0],clear:[1,0],click:[.55,0],
+ coin:[.8,.05],dash:[.2,.08],denied:[.6,0],epic:[1,0],equip:[.5,0],evolve:[1,0],explode:[.36,.06],fire:[.18,.08],flip:[.6,.08],
+ forgebreak:[1,0],forgefail:[.8,0],forgehit:[.85,.08],forgeok:[1,0],frost:[.3,.08],gravity:[.36,0],heal:[.6,0],hit:[.15,.12],
+ hurt:[.5,.05],kill:[.13,.12],launch:[.32,.08],legend:[1,0],levelup:[.85,0],meteor:[.7,.06],over:[.8,0],pickup:[.22,0],
+ pulse:[.16,.08],rare:[.95,0],reveal:[1,0],riser:[.8,0],sell:[.9,0],shoot:[.22,.08],splash:[.36,.08],start:[.9,0],summon:[.8,0],
+ swish:[.2,.08],tab:[.4,0],tick:[.6,.03],unlock:[.65,0],warn:[1,0],zip:[.22,.08]};
 const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote:0,timer:null,lastPlay:{},
  init(){ if(this.ctx) { if(this.ctx.state==="suspended") this.ctx.resume(); return; }
    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.9; this.master.connect(this.ctx.destination);
    this.musicGain=this.ctx.createGain(); this.musicGain.gain.value=.34; this.musicGain.connect(this.master);
-   this.sfxGain=this.ctx.createGain(); this.sfxGain.gain.value=.8; this.sfxGain.connect(this.master);
+   this.sfxGain=this.ctx.createGain(); this.sfxGain.gain.value=.85;
+   const comp=this.ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=10; comp.ratio.value=5;
+   comp.attack.value=.003; comp.release.value=.18; this.sfxGain.connect(comp); comp.connect(this.master);
+   try{ if(navigator.audioSession)navigator.audioSession.type="playback"; }catch(e){} // iPad: play even with the silent switch on
    this.loadSfx();
  },
  tone(freq,dur,type,vol,slideTo,dest,when){ if(!this.ctx) return; const t=when||this.ctx.currentTime;
@@ -1260,7 +1374,8 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
    const src=this.ctx.createBufferSource(),g=this.ctx.createGain(); src.buffer=b; src.playbackRate.value=rate||1;
    g.gain.value=vol; src.connect(g); g.connect(this.sfxGain); src.start(); return true; },
  play(name){ if(!this.ctx||!settings.sfx) return; const now=performance.now();
-   const gap={shoot:70,hit:55,kill:40,pickup:45,arc:90,beam:110,explode:80,frost:120,forgehit:60}[name]||0;
+   const gap={shoot:70,fire:70,hit:60,kill:45,pickup:45,arc:90,beam:110,explode:90,meteor:120,frost:120,forgehit:60,
+     swish:80,zip:80,splash:120,launch:90,pulse:140,gravity:200,dash:60,tab:40,click:30}[name]||0;
    if(gap&&now-(this.lastPlay[name]||0)<gap) return; this.lastPlay[name]=now;
    const alias={die:"kill"}[name]||name, spec=SFX_MIX[alias]||[.8,0];
    let rate=1+(spec[1]?rand(-spec[1],spec[1]):0);
@@ -1317,7 +1432,7 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
      this.step++; this.nextNote+=spb;
    } }
 };
-document.addEventListener("pointerdown",()=>AudioSys.init(),{once:false});
+for(const ev of ["pointerdown","touchend","click","keydown"])document.addEventListener(ev,()=>AudioSys.init(),{passive:true});
 
 /* ================= GAME STATE ================= */
 const ARENA_R=1500;
@@ -1670,14 +1785,14 @@ function updateWeapons(dt){
      for(let i=0;i<n;i++){ const a=Math.atan2(t.y-p.y,t.x-p.x)+rand(-.14,.14)+(i-(n-1)/2)*.13;
        G.projs.push({kind:"heat",x:p.x,y:p.y-14,vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:evo?15:11,
          dmg:(16+7*lv)*(evo?1.35:1),aoe:(62+7*lv)*(evo?1.3:1)*st.area,t:0,ttl:1.15,burn:evo?14:0}); }
-     AudioSys.play("shoot"); }
+     AudioSys.play("fire"); }
    else if(id==="acid"){ const t=nearestEnemy(p.x,p.y,480);
      const n=(1+Math.floor(lv/3))+(evo?1:0); w.cd=clamp(2.3-lv*.13,1.15,2.4)*st.cdMul;
      for(let i=0;i<n;i++){ let tx,ty;
        if(t&&i===0){tx=t.x+rand(-30,30);ty=t.y+rand(-30,30);}
        else{const a=rand(0,Math.PI*2),d=rand(70,300);tx=p.x+Math.cos(a)*d;ty=p.y+Math.sin(a)*d;}
        G.zones.push({x:tx,y:ty,r:(66+8*lv)*(evo?1.2:1)*st.area,dps:(9+5*lv)*(evo?1.35:1),t:0,delay:.5,ttl:3.4+lv*.22}); }
-     AudioSys.play("shoot"); }
+     AudioSys.play("splash"); }
    else if(id==="orbit"){ w.cd=.12; /* continuous, handled in orbitTick */ }
    else if(id==="prism"){ const t=nearestEnemy(p.x,p.y,620); if(!t){w.cd=.18;continue;}
      // light refracts from enemy to enemy AND pierces everything along each ray
@@ -1706,20 +1821,20 @@ function updateWeapons(dt){
    else if(id==="gravity"){ const t=nearestEnemy(p.x,p.y,520); if(!t){w.cd=.2;continue;}
      w.cd=clamp(3.4-lv*.2,1.9,3.5)*st.cdMul*(evo?.9:1);
      G.projs.push({kind:"gravity",x:p.x,y:p.y-16,tx:t.x,ty:t.y,t:0,ttl:.55,
-       r:(105+11*lv)*(evo?1.22:1)*st.area,dps:(12+6*lv)*(evo?1.35:1),pull:evo?340:230}); }
+       r:(105+11*lv)*(evo?1.22:1)*st.area,dps:(12+6*lv)*(evo?1.35:1),pull:evo?340:230}); AudioSys.play("gravity"); }
    else if(id==="sonic"){ w.cd=clamp(2.2-lv*.13,1.25,2.3)*st.cdMul*(evo?.9:1);
      for(let k=0;k<(evo?1.35:1);k++)
        G.novas.push({x:p.x,y:p.y,r:16-k*36,maxR:(155+16*lv)*(evo?1.18:1)*st.area,
          dmg:(14+7*lv)*(evo?1.35:1),freeze:0,slow:1.1,kb:evo?520:380,id:Math.random(),
          hit:new Set(),color:"#2ee6d6",sonic:true});
-     AudioSys.play("frost"); }
+     AudioSys.play("pulse"); }
    else if(id==="missile"){ const t=nearestEnemy(p.x,p.y,640); if(!t){w.cd=.2;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj;
      w.cd=clamp(1.7-lv*.09,.95,1.8)*st.cdMul*(evo?.9:1);
      for(let i=0;i<n;i++){ const a=-Math.PI/2+(i-(n-1)/2)*.5+rand(-.15,.15);
        G.projs.push({kind:"missile",x:p.x,y:p.y-20,vx:Math.cos(a)*330,vy:Math.sin(a)*330,r:evo?14:11,
          dmg:(26+11*lv)*(evo?1.35:1),aoe:(78+8*lv)*(evo?1.25:1)*st.area,t:0,ttl:2.2,burn:0}); }
-     AudioSys.play("shoot"); }
+     AudioSys.play("launch"); }
    else if(id==="blade"){ const t=nearestEnemy(p.x,p.y,600); if(!t){w.cd=.2;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj;
      w.cd=clamp(1.6-lv*.08,.9,1.7)*st.cdMul*(evo?.9:1);
@@ -1727,7 +1842,7 @@ function updateWeapons(dt){
      for(let i=0;i<n;i++){ const a=base+(i-(n-1)/2)*.42;
        G.projs.push({kind:"blade",x:p.x,y:p.y-12,vx:Math.cos(a)*560,vy:Math.sin(a)*560,
          r:(evo?24:19)*st.area,dmg:(18+8*lv)*(evo?1.35:1),t:0,ttl:1.7,hitSet:new Set(),spin:rand(0,9)}); }
-     AudioSys.play("dash"); }
+     AudioSys.play("zip"); }
    else if(id==="whip"){ const t=nearestEnemy(p.x,p.y,330); if(!t){w.cd=.16;continue;}
      w.cd=clamp(1.15-lv*.06,.62,1.2)*st.cdMul*(evo?.9:1);
      const ang=Math.atan2(t.y-p.y,t.x-p.x),range=(205+13*lv)*(evo?1.18:1)*st.area;
@@ -1739,7 +1854,7 @@ function updateWeapons(dt){
        while(da>Math.PI)da-=Math.PI*2; while(da<-Math.PI)da+=Math.PI*2;
        if(Math.abs(da)<arc/2)damageEnemy(e,(22+10*lv)*(evo?1.35:1),
          {kb:300,ang:Math.atan2(e.y-p.y,e.x-p.x),color:"#a3e635"}); }
-     AudioSys.play("dash"); }
+     AudioSys.play("swish"); }
    else if(id==="meteor"){ const n=(2+Math.floor(lv/2))+(evo?2:0);
      w.cd=clamp(2.6-lv*.15,1.5,2.7)*st.cdMul*(evo?.9:1);
      const near=G.enemies.filter(e=>!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<560);
@@ -1816,7 +1931,7 @@ function update(dt){
  updateWeapons(dt);
  // --- zones
  for(const z of G.zones){ if(z.delay>0){z.delay-=dt;
-     if((z.meteor||z.spike)&&z.delay<=0&&!z.boomed){ z.boomed=true; shake(6); AudioSys.play("explode");
+     if((z.meteor||z.spike)&&z.delay<=0&&!z.boomed){ z.boomed=true; shake(6); AudioSys.play(z.hostile?"explode":"meteor");
        burst(z.x,z.y,30,z.spike?(z.color||"#ffb03a"):"#ff8fc7",380,5.5); burst(z.x,z.y,14,"#ffd34d",260,6);
        if(z.spike)for(let i=0;i<16;i++)G.particles.push({x:z.x+rand(-z.r,z.r)*.7,y:z.y+rand(-10,10),
          vx:rand(-60,60),vy:rand(-430,-220),t:0,ttl:rand(.35,.6),color:z.color||"#ffb03a",size:rand(3,6),grav:0});
@@ -3550,6 +3665,35 @@ function renderShop(){
 }
 
 let equipFilter="all",equipPulse=null,enhanceArmId=null;
+const bulkOpt={rar:[true,true,false,false],keepPlus:true};
+function bulkTargets(){ return meta.inventory.filter(it=>(equipFilter==="all"||it.slot===equipFilter)&&bulkOpt.rar[it.rarity]
+  &&meta.equipped[it.slot]!==it.id&&!it.locked&&!(bulkOpt.keepPlus&&(it.plus||0)>0)); }
+function openBulkSell(){
+ let d=$("bulkdlg"); if(!d){ d=document.createElement("div"); d.id="bulkdlg"; document.body.appendChild(d);
+   d.addEventListener("click",e=>{ if(e.target===d)closeBulkSell(); }); }
+ const scope=equipFilter==="all"?"모든 부위":SLOTS[equipFilter].name+" 부위";
+ const pool=meta.inventory.filter(it=>(equipFilter==="all"||it.slot===equipFilter)&&meta.equipped[it.slot]!==it.id&&!it.locked);
+ const t=bulkTargets(),gold=t.reduce((a,it)=>a+sellPrice(it),0);
+ d.innerHTML='<div class="bd"><h3>장비 일괄 판매</h3>'
+  +'<p class="bdsub">'+scope+' 장비 중 고른 등급을 한 번에 팔아요. <b style="color:#fff">장착 중</b>이거나 <b style="color:var(--gold)">🔒 잠근</b> 장비는 팔지 않아요.</p>'
+  +'<div class="rarchips">'+RARITIES.map((r,i)=>'<button class="r-'+r.id+(bulkOpt.rar[i]?" on":"")+'" data-bulkrar="'+i+'">'
+     +'<span class="rarity-'+r.id+'">'+r.name+'</span><small>'+pool.filter(it=>it.rarity===i).length+'개</small></button>').join("")+"</div>"
+  +'<label><input type="checkbox" id="bulkkeep" '+(bulkOpt.keepPlus?"checked":"")+'> 강화한 장비(+1 이상)는 남기기</label>'
+  +'<div class="bdsum"><span>'+t.length+'개 판매</span><span>골드 <b>+'+gold.toLocaleString()+'</b></span></div>'
+  +'<div class="bdbtns"><button class="btn sub" id="bulkcancel">취소</button>'
+  +'<button class="btn" id="bulkgo" '+(t.length?"":"disabled")+'>'+(t.length?t.length+"개 판매하기":"팔 장비 없음")+'</button></div></div>';
+ d.classList.add("on");
+ d.querySelectorAll("[data-bulkrar]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.bulkrar; bulkOpt.rar[i]=!bulkOpt.rar[i];
+   AudioSys.play("click"); openBulkSell(); });
+ $("bulkkeep").onchange=e=>{ bulkOpt.keepPlus=e.target.checked; AudioSys.play("click"); openBulkSell(); };
+ $("bulkcancel").onclick=closeBulkSell;
+ $("bulkgo").onclick=()=>{ const list=bulkTargets(); if(!list.length)return;
+   let g=0; const ids=new Set(list.map(it=>it.id)); for(const it of list)g+=sellPrice(it);
+   meta.inventory=meta.inventory.filter(it=>!ids.has(it.id)); meta.gold+=g; enhanceArmId=null;
+   if(ids.has(forgeSel))forgeSel=null;
+   closeBulkSell(); AudioSys.play("sell"); toast(list.length+"개 판매! 골드 +"+g.toLocaleString()); saveStore(); renderMenu(); };
+}
+function closeBulkSell(){ const d=$("bulkdlg"); if(d)d.classList.remove("on"); window._overlayClosedAt=performance.now(); }
 function renderEquip(){
  const eq=equipStats(),ch=CHARS[sel.char],pulse=equipPulse; equipPulse=null;
  const eqItems={}; let power=0;
@@ -3587,7 +3731,8 @@ function renderEquip(){
  html+='<div class="equipfilters">'
   +'<button data-efilter="all" class="'+(equipFilter==="all"?"sel":"")+'">전체 '+counts.all+"</button>"
   +Object.keys(SLOTS).map(slot=>'<button data-efilter="'+slot+'" class="'+(equipFilter===slot?"sel":"")+'">'
-    +SLOTS[slot].name+" "+counts[slot]+"</button>").join("")+"</div>";
+    +SLOTS[slot].name+" "+counts[slot]+"</button>").join("")
+  +(meta.inventory.length?'<button class="bulkbtn" id="bulkopen">'+iconImg("goldpouch")+' 일괄 판매</button>':"")+"</div>";
  const shown=meta.inventory.filter(it=>equipFilter==="all"||it.slot===equipFilter);
  if(!meta.inventory.length){
    html+='<div class="howto">가방이 비어 있어요. 게임에서 <b>중간보스(왕관 몬스터)</b>나 <b>보스</b>를 잡으면 장비가 떨어져요. 도전 과제를 깨도 장비 보상을 받아요!</div>';
@@ -3605,9 +3750,9 @@ function renderEquip(){
        :(!equipped&&!cur?' <span class="cmp up">빈 부위!</span>':"");
      const enhBtn='<button class="btn sub" data-goforge="'+it.id+'">'+(plus>=9?"+9 MAX":"강화하러 가기")+"</button>";
      const enhInfo="";
-     return '<div class="itemcard r-'+rar.id+'"><div class="ic">'+iconImg(SLOTS[it.slot].icon,"")+"</div>"
+     return '<div class="itemcard r-'+rar.id+(it.locked?" locked":"")+'"><div class="ic">'+iconImg(SLOTS[it.slot].icon,"")+"</div>"
       +"<h4>"+(plus>0?'<span class="plusbadge">+'+plus+"</span> ":"")+esc(it.name)
-      +(equipped?'<span class="equippedmark">장착 중</span>':"")+"</h4>"
+      +(equipped?'<span class="equippedmark">장착 중</span>':"")+(it.locked?'<span class="lockmark">🔒</span>':"")+"</h4>"
       +'<div class="slot"><span class="rarity-'+rar.id+'">'+rar.name+" 등급</span> · "+SLOTS[it.slot].name
       +" · 전투력 "+pw+cmp+"</div>"
       +"<ul>"+itemStatLines(it).map(l=>"<li>"+l+"</li>").join("")+"</ul>"
@@ -3616,7 +3761,8 @@ function renderEquip(){
       +(equipped?'<button class="btn sub" data-unequip="'+it.slot+'">해제</button>'
                 :'<button class="btn" data-equip="'+it.id+'">장착</button>')
       +enhBtn
-      +'<button class="btn sub" data-sell="'+it.id+'" '+(equipped?"disabled":"")+">판매 "+iconImg("goldpouch")+sellPrice(it)+"</button>"
+      +'<button class="btn sub" data-sell="'+it.id+'" '+(equipped||it.locked?"disabled":"")+">판매 "+iconImg("goldpouch")+sellPrice(it)+"</button>"
+      +'<button class="btn sub lockbtn'+(it.locked?" on":"")+'" data-lock="'+it.id+'" title="잠그면 판매되지 않아요">'+(it.locked?"🔒":"🔓")+"</button>"
       +"</div></div>";}).join("")+"</div>";
  }
  $("tab-equip").innerHTML=html;
@@ -3628,7 +3774,11 @@ function renderEquip(){
  document.querySelectorAll("[data-equip]").forEach(el=>el.onclick=()=>{
    const it=meta.inventory.find(x=>x.id===+el.dataset.equip); if(!it)return;
    meta.equipped[it.slot]=it.id; equipPulse=it.slot; _pStatCache=null;
-   AudioSys.init();AudioSys.play("coin"); renderMenu(); });
+   AudioSys.init();AudioSys.play("equip"); renderMenu(); });
+ document.querySelectorAll("[data-lock]").forEach(el=>el.onclick=()=>{
+   const it=meta.inventory.find(x=>x.id===+el.dataset.lock); if(!it)return;
+   it.locked=!it.locked; AudioSys.play(it.locked?"equip":"click"); renderEquip(); });
+ if($("bulkopen"))$("bulkopen").onclick=()=>{ AudioSys.init(); AudioSys.play("click"); openBulkSell(); };
  document.querySelectorAll("[data-unequip]").forEach(el=>el.onclick=()=>{
    delete meta.equipped[el.dataset.unequip]; _pStatCache=null;
    AudioSys.play("click"); renderMenu(); });
@@ -3638,8 +3788,9 @@ function renderEquip(){
    const idx=meta.inventory.findIndex(x=>x.id===+el.dataset.sell); if(idx<0)return;
    const it=meta.inventory[idx];
    if(meta.equipped[it.slot]===it.id)return;
+   if(it.locked)return;
    meta.inventory.splice(idx,1); meta.gold+=sellPrice(it); enhanceArmId=null;
-   AudioSys.play("coin"); renderMenu(); });
+   AudioSys.play("sell"); renderMenu(); });
  document.querySelectorAll("[data-enhance]").forEach(el=>el.onclick=()=>{
    const it=meta.inventory.find(x=>x.id===+el.dataset.enhance); if(!it)return;
    const plus=it.plus||0; if(plus>=9)return;
@@ -3870,7 +4021,7 @@ function renderRecords(){
 document.querySelectorAll("#tabs button").forEach(el=>el.onclick=()=>{
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("sel",b===el));
  if(el.dataset.tab==="leaderboard")fetchLeaderboard(false);
- AudioSys.init();AudioSys.play("click");
+ AudioSys.init();AudioSys.play("tab");
  document.querySelectorAll(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+el.dataset.tab));
  if(el.dataset.tab==="mission"&&meta._retroNotice){meta._retroNotice=0;
    el.textContent="도전 과제";}
@@ -4533,37 +4684,136 @@ function doGacha(count){
    pulls.push({it,bonus,sold}); }
  scheduleSave(); renderMenu(); showGacha(pulls,count);
 }
+const GX_COL=["#cfe0ff","#3ea6ff","#a76bff","#ffcf3a"];
 function showGacha(pulls,count){
- const ov=$("gachaov"); const single=pulls.length===1;
- const best=Math.max(...pulls.map(p=>p.it.rarity));
- ov.innerHTML='<div class="gacha-show'+(single?" single":"")+'"><h2 id="gachatitle">두근두근…</h2>'
-  +'<div class="gcards">'+pulls.map((p,i)=>{ const r=RARITIES[p.it.rarity];
-    return '<div class="gcard hint-'+r.id+'" style="--d:'+(i*70)+'ms" data-gi="'+i+'"><div class="gc-in">'
-     +'<div class="gc-back"><img src="'+iconPath("gem")+'" alt=""></div>'
-     +'<div class="gc-front r-'+r.id+'">'+(p.bonus?'<span class="gc-bonus">보너스</span>':"")
-     +'<div class="gc-ic">'+iconImg(SLOTS[p.it.slot].icon,"")+"</div>"
-     +'<div class="gc-rar rarity-'+r.id+'">'+r.name+"</div><div class=\"gc-name\">"+esc(p.it.name)+"</div>"
-     +'<div class="gc-sub">'+SLOTS[p.it.slot].name+" · 전투력 "+itemPower(p.it)+"</div>"
-     +(p.sold?'<div class="gc-sold">가방 가득 → 골드 +'+p.sold+"</div>":"")
-     +"</div></div></div>"; }).join("")+"</div>"
-  +'<div class="rowbtns" id="gachabtns"><button class="btn sub" id="gachaskip">모두 열기</button></div></div>';
- ov.classList.add("on"); screen="gacha"; AudioSys.play("chest");
- const cards=[...ov.querySelectorAll(".gcard")]; let i=0,done=false,timer=null;
- const finish=()=>{ if(done)return; done=true; clearTimeout(timer); cards.forEach(c=>c.classList.add("flip"));
-   $("gachatitle").textContent=best===3?"전설 장비 획득!!":best===2?"영웅 장비 획득!":"뽑기 결과";
+ const ov=$("gachaov"),single=pulls.length===1,best=Math.max(...pulls.map(p=>p.it.rarity));
+ const cardHtml=(p,i)=>{ const r=RARITIES[p.it.rarity],rr=p.it.rarity;
+   return '<div class="gx-card r'+rr+'" data-gi="'+i+'" style="--hc:'+GX_COL[rr]+';--rc:'+GX_COL[rr]+'"><div class="gx-new"></div><div class="gx-in">'
+    +'<div class="gx-back"></div>'
+    +'<div class="gx-front r-'+r.id+'">'+(p.bonus?'<span class="gx-bonus">보너스</span>':"")
+    +'<div class="gx-ic">'+iconImg(SLOTS[p.it.slot].icon,"")+"</div>"
+    +'<div class="gx-stars">'+Array.from({length:rr+1},(_,k)=>'<i style="--k:'+k+'">★</i>').join("")+"</div>"
+    +'<div class="gx-rar rarity-'+r.id+'">'+r.name+'</div><div class="gx-name">'+esc(p.it.name)+"</div>"
+    +'<div class="gx-sub">'+SLOTS[p.it.slot].name+" · 전투력 "+itemPower(p.it)+"</div>"
+    +(p.sold?'<div class="gx-sold">가방 가득 → 골드 +'+p.sold+"</div>":"")
+    +"</div></div></div>"; };
+ ov.innerHTML='<canvas class="gx-cv"></canvas><div class="gx-stage"><h2 class="gx-title" id="gachatitle"></h2>'
+  +'<div class="gx-cards'+(single?" single":"")+'">'+pulls.map(cardHtml).join("")+'</div>'
+  +'<div class="gx-btns" id="gachabtns"></div></div><div class="gx-flash"></div>'
+  +'<button class="gx-skip" id="gachaskip">건너뛰기 ▶▶</button><div class="gx-hint" id="gxhint">화면을 누르면 빨리 진행돼요</div>';
+ ov.classList.add("on"); screen="gacha";
+ const cv=ov.querySelector(".gx-cv"),cx=cv.getContext("2d"),cards=[...ov.querySelectorAll(".gx-card")];
+ const dpr=Math.min(1.5,devicePixelRatio||1); let W=0,H=0;
+ const fit=()=>{ W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0); }; fit();
+ // --- summon state machine ---
+ const S={t:0,phase:"charge",col:best>=1?GX_COL[1]:GX_COL[0],tier:best>=1?1:0,inten:0,pillar:-1,parts:[],rays:0,raysCol:GX_COL[best],
+   ringBurst:[],done:false,speed:1,cut:null};
+ const flash=()=>{ const f=ov.querySelector(".gx-flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); };
+ const shake=()=>{ ov.classList.remove("shake"); void ov.offsetWidth; ov.classList.add("shake"); };
+ const centre=()=>({x:W/2,y:H*.56});
+ const upgrade=tier=>{ S.tier=tier; S.col=GX_COL[tier]; const c=centre(); S.ringBurst.push({r:20,a:1,col:S.col});
+   for(let k=0;k<60;k++){const a=Math.random()*6.283,v=200+Math.random()*420;S.parts.push({x:c.x,y:c.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.5,life:.9,t:0,col:S.col,sz:2+Math.random()*3});}
+   shake(); AudioSys.play("forgehit"); AudioSys.play(tier>=3?"epic":"rare"); };
+ AudioSys.play("summon");
+ let raf=0,last=performance.now(),timers=[];
+ const later=(fn,ms)=>{ const id=setTimeout(fn,ms/S.speed); timers.push(id); return id; };
+ // stage 2: pillar → cards
+ const revealCards=()=>{ S.phase="cards"; S.pillar=0; flash(); shake(); AudioSys.play("reveal");
+   const c=centre(),stg=ov.querySelector(".gx-cards").getBoundingClientRect();
+   cards.forEach((el,i)=>{ const r=el.getBoundingClientRect();
+     el.style.setProperty("--fx",(c.x-(r.left+r.width/2))+"px"); el.style.setProperty("--fy",(c.y-(r.top+r.height/2))+"px");
+     el.style.animationDelay=(single?0:i*55)+"ms"; el.classList.add("fly"); });
+   later(()=>AudioSys.play("flip"),single?380:200);
+   later(()=>{ S.phase="flip"; S.rays=single?1:.0; flipNext(); },single?900:700+cards.length*55); };
+ let fi=0;
+ const flipNext=()=>{ if(S.done)return; if(fi>=cards.length){finish();return;}
+   const el=cards[fi],p=pulls[fi],r=p.it.rarity; fi++;
+   if(r>=2&&!single){ el.classList.add("charge"); AudioSys.play("riser"); }
+   later(()=>{ el.classList.remove("charge"); el.classList.add("open");
+     AudioSys.play(r>=3?"legend":r>=2?"epic":r>=1?"rare":"flip");
+     if(r>=2){ flash(); shake(); S.rays=1; S.raysCol=GX_COL[r]; }
+     if(r>=2)later(()=>showCut(p,()=>later(flipNext,120)),420);
+     else later(flipNext,single?520:150); },(r>=2&&!single)?700:single?60:90); };
+ const showCut=(p,next)=>{ if(S.done){next();return;}
+   const r=p.it.rarity,rar=RARITIES[r],d=document.createElement("div"); d.className="gx-cut";
+   const cols=r>=3?["rgba(120,80,0,.92)","rgba(255,200,60,.95)","#ffe28a"]:["rgba(50,20,110,.92)","rgba(150,90,255,.95)","#d4b8ff"];
+   d.style.cssText="--b1:"+cols[0]+";--b2:"+cols[1]+";--bc:"+cols[2];
+   d.innerHTML='<div class="gx-band">'+iconImg(SLOTS[p.it.slot].icon,"")+'<div><div class="cs">'+"★".repeat(r+1)+'</div><div class="cr">'
+     +rar.name+'!</div><div class="cn">'+esc(p.it.name)+"</div></div></div>";
+   ov.appendChild(d); S.cut=d; AudioSys.play(r>=3?"bigkill":"chest");
+   let gone=false; const end=()=>{ if(gone)return; gone=true; d.remove(); S.cut=null; next(); };
+   d.onclick=e=>{e.stopPropagation();end();}; setTimeout(end,(r>=3?1500:1250)/Math.max(1,S.speed*.7)); };
+ const finish=()=>{ if(S.done)return; S.done=true; timers.forEach(clearTimeout);
+   if(S.cut){S.cut.remove();S.cut=null;}
+   if(S.phase==="charge"){ S.pillar=0; flash(); AudioSys.play("reveal"); }
+   S.phase="end"; S.col=GX_COL[best]; S.tier=best; S.rays=best>=2?1:.35; S.raysCol=GX_COL[best];
+   cards.forEach(el=>{ el.style.animationDelay="0ms"; el.classList.add("fly","open"); el.classList.remove("charge"); });
+   const t=$("gachatitle"); t.style.setProperty("--gc",GX_COL[best]);
+   t.textContent=best===3?"전설 장비 획득!!":best===2?"영웅 장비 획득!":"소환 결과"; t.classList.add("on");
+   $("gxhint").remove(); $("gachaskip").remove();
    $("gachabtns").innerHTML='<button class="btn" id="gachaok">확인</button>'
      +'<button class="btn sub" id="gachaagain" '+(meta.ruby<(count===10?20:2)?"disabled":"")+">한 번 더 "+rubyIcon()+(count===10?20:2)+"</button>";
+   $("gachabtns").classList.add("on");
    $("gachaok").onclick=closeGacha; $("gachaagain").onclick=()=>{closeGacha();doGacha(count);}; };
- const flipNext=()=>{ if(done)return; if(i>=cards.length){finish();return;}
-   const c=cards[i],r=pulls[i].it.rarity; i++;
-   c.classList.add("shake"); if(r>=2||single)AudioSys.play("riser");
-   timer=setTimeout(()=>{ c.classList.remove("shake"); c.classList.add("flip");
-     AudioSys.play(r>=3?"legend":r>=2?"epic":r>=1?"rare":"flip");
-     if(r>=3){ ov.classList.add("flash"); setTimeout(()=>ov.classList.remove("flash"),600); }
-     timer=setTimeout(flipNext,r>=3?650:r>=2?380:single?200:170); },single?1100:r>=2?520:260); };
- timer=setTimeout(flipNext,single?500:300+pulls.length*70);
- $("gachaskip").onclick=finish;
- gachaState={finish,isDone:()=>done};
+ // charge timeline: blue → (purple) → (gold) → pillar
+ later(()=>{ if(best>=2)upgrade(2); },1050);
+ later(()=>{ if(best>=3)upgrade(3); },1750);
+ later(revealCards,best>=3?2450:best>=2?2050:1650);
+ ov.onclick=e=>{ if(S.done||e.target.closest("button"))return;
+   if(S.phase==="charge"){ S.speed=3; timers.forEach(clearTimeout); timers=[]; if(best>=2&&S.tier<2)upgrade(Math.min(best,3)); else if(best>=3&&S.tier<3)upgrade(3); revealCards(); }
+   else S.speed=Math.min(4,S.speed+1); };
+ $("gachaskip").onclick=e=>{e.stopPropagation();finish();};
+ // --- canvas: magic circle, spiral particles, pillar, god-rays ---
+ const draw=now=>{ if(!$("gachaov").classList.contains("on")||!cv.isConnected)return;
+   const dt=Math.min(.05,(now-last)/1000); last=now; S.t+=dt;
+   if(cv.clientWidth!==W||cv.clientHeight!==H)fit();
+   const c=centre(),ch=S.phase==="charge";
+   S.inten+=((ch?Math.min(1,S.t/1.6):.55)-S.inten)*Math.min(1,dt*4);
+   const g=cx.createRadialGradient(c.x,c.y,10,c.x,c.y,Math.max(W,H)*.75);
+   g.addColorStop(0,"rgba(40,26,90,1)");g.addColorStop(1,"#04030c"); cx.fillStyle=g; cx.fillRect(0,0,W,H);
+   cx.save(); cx.globalCompositeOperation="lighter";
+   // god rays
+   if(S.rays>0){ const n=16,R=Math.max(W,H); cx.save(); cx.translate(W/2,H*.47); cx.rotate(S.t*.25);
+     for(let k=0;k<n;k++){ cx.rotate(6.283/n); const gr=cx.createLinearGradient(0,0,R,0);
+       gr.addColorStop(0,S.raysCol+"55");gr.addColorStop(1,"transparent"); cx.fillStyle=gr; cx.globalAlpha=.55*S.rays;
+       cx.beginPath();cx.moveTo(0,0);cx.lineTo(R,-R*.09);cx.lineTo(R,R*.09);cx.fill(); }
+     cx.restore(); cx.globalAlpha=1; }
+   // magic circle (perspective ellipse)
+   const R0=Math.min(W*.36,H*.42)*(.85+.15*S.inten);
+   cx.save(); cx.translate(c.x,c.y); cx.scale(1,.38);
+   const ring=(r,w,a,dash,rot)=>{ cx.save(); cx.rotate(rot); cx.strokeStyle=S.col; cx.globalAlpha=a; cx.lineWidth=w; if(dash)cx.setLineDash(dash);
+     cx.beginPath(); cx.arc(0,0,r,0,6.283); cx.stroke(); cx.restore(); };
+   const A=.35+.65*S.inten;
+   ring(R0,10,A*.18,null,0); ring(R0,2.5,A,null,0); ring(R0*.93,1.5,A*.8,[14,10],S.t*.6);
+   ring(R0*.78,3,A*.9,[4,16],-S.t*.9); ring(R0*.62,1.5,A,[40,12,6,12],S.t*1.3); ring(R0*.38,2,A,null,0); ring(R0*.38,12,A*.15,null,0);
+   for(const [sd,rot] of [[1,S.t*.5],[-1,-S.t*.5]]){ cx.save(); cx.rotate(rot); cx.strokeStyle=S.col; cx.globalAlpha=A*.85; cx.lineWidth=2;
+     cx.beginPath(); for(let k=0;k<4;k++){const a=k*6.283/3-Math.PI/2; const px=Math.cos(a)*R0*.78*sd,py=Math.sin(a)*R0*.78*sd; k?cx.lineTo(px,py):cx.moveTo(px,py);} cx.stroke(); cx.restore(); }
+   cx.save(); cx.rotate(-S.t*.4); cx.fillStyle=S.col; cx.globalAlpha=A;
+   for(let k=0;k<24;k++){ cx.rotate(6.283/24); cx.fillRect(R0*.84,-3,k%3?8:16,6); } cx.restore();
+   const cg=cx.createRadialGradient(0,0,0,0,0,R0*.5); cg.addColorStop(0,S.col);cg.addColorStop(1,"transparent");
+   cx.globalAlpha=.25+.55*S.inten*(ch?(.75+.25*Math.sin(S.t*18)):.6); cx.fillStyle=cg; cx.beginPath(); cx.arc(0,0,R0*.5,0,6.283); cx.fill();
+   for(const b of S.ringBurst){ b.r+=dt*R0*2.4; b.a-=dt*1.4; if(b.a>0){cx.globalAlpha=b.a;cx.strokeStyle=b.col;cx.lineWidth=8;cx.beginPath();cx.arc(0,0,b.r,0,6.283);cx.stroke();} }
+   S.ringBurst=S.ringBurst.filter(b=>b.a>0);
+   cx.restore();
+   // spiral-in particles while charging, embers afterwards
+   if(ch&&S.parts.length<260) for(let k=0;k<6;k++){ const a=Math.random()*6.283,d=R0*(1+Math.random()*.6);
+     S.parts.push({x:c.x+Math.cos(a)*d,y:c.y+Math.sin(a)*d*.38,a,d,spiral:true,t:0,life:1.2,col:S.col,sz:1.5+Math.random()*2.5}); }
+   if(!ch&&Math.random()<.5) S.parts.push({x:Math.random()*W,y:H+10,vx:(Math.random()-.5)*30,vy:-60-Math.random()*90,t:0,life:4,col:S.raysCol,sz:1+Math.random()*2.5});
+   for(const q of S.parts){ q.t+=dt;
+     if(q.spiral){ q.a+=dt*(2.4+S.inten*3); q.d=Math.max(0,q.d-dt*R0*(.9+S.inten)); q.x=c.x+Math.cos(q.a)*q.d; q.y=c.y+Math.sin(q.a)*q.d*.38-(1-q.d/R0)*30; if(q.d<8)q.t=q.life; }
+     else { q.x+=q.vx*dt; q.y+=q.vy*dt; q.vx*=.98; }
+     const al=Math.max(0,1-q.t/q.life); cx.globalAlpha=al; cx.fillStyle=q.col; cx.beginPath(); cx.arc(q.x,q.y,q.sz,0,6.283); cx.fill(); }
+   S.parts=S.parts.filter(q=>q.t<q.life);
+   // light pillar
+   if(S.pillar>=0){ S.pillar+=dt; const k=S.pillar, w=(k<.12?k/.12:Math.max(0,1-(k-.12)/.9))*Math.min(W*.22,170);
+     if(w>0){ const pg=cx.createLinearGradient(c.x-w,0,c.x+w,0); pg.addColorStop(0,"transparent");pg.addColorStop(.35,GX_COL[best]);
+       pg.addColorStop(.5,"#ffffff");pg.addColorStop(.65,GX_COL[best]);pg.addColorStop(1,"transparent");
+       cx.globalAlpha=1; cx.fillStyle=pg; cx.fillRect(c.x-w,0,w*2,c.y+20); } }
+   if(S.phase!=="charge")S.rays=Math.max(S.done?S.rays:0,S.rays-dt*.35);
+   cx.restore();
+   raf=requestAnimationFrame(draw); };
+ raf=requestAnimationFrame(draw);
+ gachaState={finish,isDone:()=>S.done};
 }
 function closeGacha(){ window._overlayClosedAt=performance.now(); $("gachaov").classList.remove("on"); $("gachaov").innerHTML=""; gachaState=null; screen="menu"; renderMenu(); }
 
