@@ -4749,60 +4749,85 @@ function submitLogin(){
  }
 }
 $("tab-login").onclick=()=>setLoginMode("login");
-/* ================= NEWS: notices · inbox · coupons ================= */
+/* ================= NEWS: notices · class messages · coupons ================= */
 /* built-in coupons: only SHA-256 fingerprints are in the code, never the codes themselves.
    With the online server the server decides (one use per account); without it, these are checked here. */
 const COUPON_FP={"169024228a65de9ed8bfd4fc076588f9e5e9eba7085252836cc163f82dc28dd3":20,"e7e87294241df286ec709123b93f2c987bd8a08b924154bb2a55582aa075c203":20,"6062a125a2f3e93ed5653f53c9f66677f7e754a96a0e383e978ca62682872ffa":20,"4788309de62040901eee8e20b645647b4939ae58ac8a61b1f899f6083eb4721d":40,"adf554db0b26da31148364d6895ec62ad4b5ec2384d9a43086ce067964a6258c":40,"97c43fec68f34b1065d6ca9dcb73b9affb6196dca9135c9bc9df9fa9a2038c85":40,"35cc614b45236c319f7ac6d7a903c4a34ed62ee7fe95b0b402b413d7f7c4f149":60,"975af6fc3676a7b03f5b62b8d644b6504159f6168ea0ac732b62110e3f68b1ee":60,"52e787b0b885da42f58cf47076011ed075e99ed849b197bf54f0d04d64046fe3":100,"b324db5fa8747df09e0811175d9af43041ae6128474ed5409e9b9c3be368bd32":100};
-const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,24);
+const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9가-힣]/g,"").slice(0,24); // must match normCode_ in Code.gs
 async function sha256Hex(str){ if(!(window.crypto&&crypto.subtle))return "";
  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
-const news={notices:[],messages:[],state:LB_URL?"idle":"off",busy:false,at:0};
+// offset: server clock minus this device's clock, so "time left" ignores a wrong tablet clock
+const news={notices:[],messages:[],state:LB_URL?"idle":"off",busy:false,at:0,offset:0};
 function api(body){ return fetch(LB_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json()); }
-const isOldServer=d=>d&&d.ok===false&&d.error==="missing name"; // server code from before this update
+const isOldServer=d=>d&&d.ok===false&&d.error==="missing name"; // server code from before the coupon update
+const serverNow=()=>Date.now()+news.offset;
+const msgLive=m=>Date.parse(m.ends)>serverNow();
 function fetchNews(force){
  if(!LB_URL||!currentProfile||news.busy)return;
- if(!force&&Date.now()-news.at<60000)return;
+ if(!force&&Date.now()-news.at<45000)return;
  news.busy=true;
  api({action:"feed",who:{cls:currentProfile.cls,name:currentProfile.name}})
   .then(d=>{ if(isOldServer(d)){ news.state="old"; return; } if(!d||!d.ok||!d.feed)throw new Error("bad");
-    news.notices=d.notices||[]; news.messages=d.messages||[]; news.state="ok"; })
+    if(d.now)news.offset=Date.parse(d.now)-Date.now();
+    news.notices=d.notices||[]; news.messages=(d.messages||[]).filter(m=>m.ends); news.state="ok"; })
   .catch(()=>{ news.state="error"; })
   .finally(()=>{ news.busy=false; news.at=Date.now(); updateNewsBadge(); if(screen==="menu"&&tabOpen("news"))renderNews(); });
 }
 const tabOpen=n=>{ const b=document.querySelector('#tabs [data-tab="'+n+'"]'); return !!(b&&b.classList.contains("sel")); };
 function newsRead(){ meta.newsRead=meta.newsRead||{n:{},m:{}}; return meta.newsRead; }
 function claimedHere(id){ return !!(meta.msgClaimed&&meta.msgClaimed[id]); }
+const hasGift=m=>m.ruby>0||m.gold>0;
+const giftWaiting=m=>hasGift(m)&&!m.claimed&&!claimedHere(m.id);
 function unreadCount(){ const r=newsRead();
- return news.notices.filter(n=>!r.n[n.id]).length+news.messages.filter(m=>!r.m[m.id]||(m.ruby>0&&!m.claimed&&!claimedHere(m.id))).length; }
+ return news.notices.filter(n=>!r.n[n.id]).length+news.messages.filter(m=>msgLive(m)&&(!r.m[m.id]||giftWaiting(m))).length; }
 function updateNewsBadge(){ const b=$("newsbadge"); if(!b)return; const n=currentProfile?unreadCount():0;
  b.hidden=!n; b.textContent=n>9?"9+":String(n); }
 const fmtDate=iso=>{ const d=new Date(iso); return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+function leftText(endsIso,now){ const ms=Date.parse(endsIso)-(now==null?serverNow():now); if(!(ms>0))return "끝남";
+ const min=Math.ceil(ms/60000); if(min<60)return min+"분 남음"; const h=Math.floor(min/60);
+ return h<24?h+"시간 "+(min%60?min%60+"분 ":"")+"남음":Math.floor(h/24)+"일 남음"; }
+const goldImg=()=>iconImg("goldpouch");
+function rewardText(ruby,gold){ const p=[]; if(ruby>0)p.push(rubyIcon()+" 루비 "+ruby+"개"); if(gold>0)p.push(goldImg()+" 골드 "+gold.toLocaleString()); return p.join(" · "); }
 function renderNews(){
  const el=$("tab-news"); if(!el)return; const r=newsRead();
+ const keep=$("couponin")?$("couponin").value:""; // re-renders must not wipe a half-typed code
  const stateMsg={off:"온라인 서버가 설정되지 않아 공지와 메시지를 받을 수 없어요. (쿠폰은 쓸 수 있어요)",
    old:"서버가 예전 버전이라 공지와 메시지를 받을 수 없어요. 선생님께 알려 주세요.",
    error:"소식을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",idle:"불러오는 중…"}[news.state];
  const st=stateMsg&&news.state!=="ok"?'<p class="newsstate">'+(news.busy?"불러오는 중…":stateMsg)+"</p>":"";
  const notices=news.notices.length?news.notices.map(n=>'<div class="newsitem'+(r.n[n.id]?"":" unread")+'"><h4>'+iconImg("notice")+esc(n.title)+"<small>"+fmtDate(n.at)+"</small></h4><p>"+esc(n.body)+"</p></div>").join("")
    :'<div class="newsempty">아직 공지가 없어요.</div>';
- const msgs=news.messages.length?news.messages.map(m=>{ const got=m.claimed||claimedHere(m.id);
-   return '<div class="newsitem'+(r.m[m.id]&&(got||!m.ruby)?"":" unread")+'"><h4>'+iconImg("mail")+esc(m.title)+"<small>선생님 · "+fmtDate(m.at)+"</small></h4><p>"+esc(m.body)+"</p>"
-     +(m.ruby>0?'<div class="reward">'+rubyIcon()+" 루비 "+m.ruby+"개 "+(got?"<span>· 받았어요</span>":'<button class="btn" data-claim="'+m.id+'">받기</button>')+"</div>":"")+"</div>"; }).join("")
-   :'<div class="newsempty">받은 메시지가 없어요.</div>';
+ const live=news.messages.filter(msgLive);
+ const msgs=live.length?live.map(m=>{ const got=m.claimed||claimedHere(m.id);
+   return '<div class="newsitem'+(r.m[m.id]&&!giftWaiting(m)?"":" unread")+'" data-ends="'+esc(m.ends)+'"><h4>'+iconImg("mail")+esc(m.title)+'<small>선생님 · <span class="msgleft">'+leftText(m.ends)+"</span></small></h4>"+(m.body?"<p>"+esc(m.body)+"</p>":"")
+     +(hasGift(m)?'<div class="reward">'+rewardText(m.ruby,m.gold)+" "+(got?"<span>· 받았어요</span>":'<button class="btn" data-claim="'+m.id+'">받기</button>')+"</div>":"")+"</div>"; }).join("")
+   :'<div class="newsempty">지금 받은 메시지가 없어요.<br>선생님 메시지는 수업 시간 동안만 보여요.</div>';
  el.innerHTML='<div class="pbox wide"><h2 class="sec">'+iconImg("coupon")+'쿠폰 입력</h2>'
-   +'<div class="couponrow"><input id="couponin" maxlength="24" autocomplete="off" spellcheck="false" placeholder="쿠폰 코드 (예: LAB-ABCD-1234)"><button class="btn" id="couponbtn">루비 받기</button></div>'
+   +'<div class="couponrow"><input id="couponin" maxlength="30" autocomplete="off" spellcheck="false" placeholder="쿠폰 코드 입력"><button class="btn" id="couponbtn">선물 받기</button></div>'
    +'<div class="couponmsg" id="couponmsg"></div></div>'
-   +'<div class="pbox"><h2 class="sec">'+iconImg("notice")+"공지사항</h2>"+st+notices+"</div>"
-   +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+"메시지함</h2>"+st+msgs+"</div>";
+   +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+"선생님 메시지</h2>"+st+msgs+"</div>"
+   +'<div class="pbox"><h2 class="sec">'+iconImg("notice")+"공지사항</h2>"+st+notices+"</div>";
+ $("couponin").value=keep;
  $("couponbtn").onclick=redeemCoupon;
  $("couponin").onkeydown=e=>{ if(e.key==="Enter")redeemCoupon(); };
  el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimMessage(+b.dataset.claim,b));
- // opening the tab marks everything as read (rewards stay highlighted until claimed)
- news.notices.forEach(n=>r.n[n.id]=1); news.messages.forEach(m=>r.m[m.id]=1); scheduleSave(); updateNewsBadge();
+ // opening the tab marks everything as read (gifts stay highlighted until claimed)
+ news.notices.forEach(n=>r.n[n.id]=1); live.forEach(m=>r.m[m.id]=1); scheduleSave(); updateNewsBadge();
 }
+// tick the "time left" labels; drop messages whose time is up
+setInterval(()=>{ if(!currentProfile)return;
+ let gone=false; document.querySelectorAll("#tab-news [data-ends]").forEach(it=>{ const t=leftText(it.dataset.ends);
+   if(t==="끝남"){ it.remove(); gone=true; } else { const s=it.querySelector(".msgleft"); if(s)s.textContent=t; } });
+ if(gone){ const box=document.querySelector("#tab-news .pbox:nth-child(2)"); if(box&&!box.querySelector(".newsitem"))renderNews(); }
+ updateNewsBadge();
+ document.querySelectorAll("#tab-admin [data-mends]").forEach(s=>{ s.textContent=leftText(s.dataset.mends,Date.now()+adminOffset); });
+},15000);
 function couponMsg(t,ok){ const m=$("couponmsg"); if(m){ m.textContent=t; m.className="couponmsg "+(ok?"ok":"err"); } }
-function giveRuby(n,why){ meta.ruby+=n; scheduleSave(); AudioSys.play("unlock"); toast(why+" 루비 +"+n); renderMenu(); }
+function giveReward(ruby,gold,why){ ruby=Math.max(0,ruby|0); gold=Math.max(0,gold|0);
+ meta.ruby+=ruby; meta.gold+=gold; scheduleSave(); AudioSys.play(ruby?"unlock":"coin");
+ toast(why+" "+[ruby?"루비 +"+ruby:"",gold?"골드 +"+gold.toLocaleString():""].filter(Boolean).join(", ")); renderMenu(); }
+const gotText=(ruby,gold)=>"선물을 받았어요! "+[ruby?"루비 "+ruby+"개":"",gold?"골드 "+gold.toLocaleString():""].filter(Boolean).join(" · ");
 const COUPON_ERR={invalid:"없는 쿠폰 코드예요. 다시 확인해 주세요.",used:"이미 사용한 쿠폰이에요.",expired:"사용 기간이 끝난 쿠폰이에요.",
  soldout:"선착순이 모두 끝난 쿠폰이에요.",login:"로그인한 뒤에 쓸 수 있어요."};
 let couponBusy=false;
@@ -4810,19 +4835,19 @@ async function redeemCoupon(){
  if(couponBusy)return; AudioSys.init();
  const code=normCode($("couponin").value);
  if(!currentProfile)return couponMsg(COUPON_ERR.login);
- if(code.length<4)return couponMsg("쿠폰 코드를 입력해 주세요.");
+ if(code.length<2)return couponMsg("쿠폰 코드를 입력해 주세요.");
  meta.coupons=meta.coupons||{};
  if(meta.coupons[code])return couponMsg(COUPON_ERR.used);
  couponBusy=true; $("couponbtn").disabled=true; couponMsg("확인하는 중…",true);
- const done=n=>{ meta.coupons[code]=1; giveRuby(n,"쿠폰 사용!"); couponMsg("루비 "+n+"개를 받았어요!",true); };
+ const done=(ruby,gold)=>{ meta.coupons[code]=1; giveReward(ruby,gold,"쿠폰 사용!"); couponMsg(gotText(ruby,gold),true); $("couponin").value=""; };
  try{
    let local=!LB_URL;
    if(LB_URL){ const d=await api({action:"redeem",who:{cls:currentProfile.cls,name:currentProfile.name},code});
      if(isOldServer(d))local=true;
-     else if(d&&d.ok)done(d.ruby);
+     else if(d&&d.ok)done(d.ruby||0,d.gold||0);
      else couponMsg(COUPON_ERR[d&&d.error]||"쿠폰을 확인하지 못했어요. 잠시 뒤 다시 해 주세요."); }
    if(local){ const fp=await sha256Hex("sd-survivor-coupon:"+code), n=COUPON_FP[fp];
-     if(n)done(n); else couponMsg(COUPON_ERR.invalid); }
+     if(n)done(n,0); else couponMsg(COUPON_ERR.invalid); }
  }catch(e){ couponMsg("인터넷 연결을 확인하고 다시 해 주세요."); }
  couponBusy=false; const b=$("couponbtn"); if(b)b.disabled=false;
 }
@@ -4830,67 +4855,87 @@ function claimMessage(id,btn){
  if(!currentProfile||!LB_URL)return; btn.disabled=true; AudioSys.init();
  api({action:"claim",who:{cls:currentProfile.cls,name:currentProfile.name},id})
   .then(d=>{ const m=news.messages.find(x=>x.id===id);
-    if(d&&d.ok){ meta.msgClaimed=meta.msgClaimed||{}; meta.msgClaimed[id]=1; if(m)m.claimed=true; giveRuby(d.ruby,"선생님 선물!"); }
+    if(d&&d.ok){ meta.msgClaimed=meta.msgClaimed||{}; meta.msgClaimed[id]=1; if(m)m.claimed=true; giveReward(d.ruby||0,d.gold||0,"선생님 선물!"); }
     else if(d&&d.error==="used"){ if(m)m.claimed=true; toast("이미 받은 선물이에요."); }
+    else if(d&&(d.error==="ended"||d.error==="gone")){ news.messages=news.messages.filter(x=>x.id!==id); toast("메시지 시간이 끝났어요."); }
     else toast("선물을 받지 못했어요. 잠시 뒤 다시 해 주세요.");
     renderNews(); })
   .catch(()=>{ btn.disabled=false; toast("인터넷 연결을 확인해 주세요."); });
 }
-setInterval(()=>{ if(screen==="menu")fetchNews(false); },120000);
+setInterval(()=>{ if(screen==="menu")fetchNews(false); },60000);
 
 /* ================= OPERATOR TAB (master account only) ================= */
-let adminPass="", adminData=null, adminBusy=false, adminErr="", adminRuby=20;
+let adminPass="", adminData=null, adminBusy=false, adminErr="", adminOffset=0;
+const adminForm={ruby:20,gold:0,mruby:0,mgold:0,dur:40,custom:""}; // remembered between re-renders
 const ADMIN_ERR={nopass:"Apps Script에 운영 비밀번호(ADMIN_PASSWORD)가 아직 없어요. README의 설정 방법을 따라 한 번만 정해 주세요.",
  badpass:"운영 비밀번호가 달라요.",old:"서버 코드가 예전 버전이에요. README대로 새 Code.gs를 붙여넣고 \"새 버전\"으로 다시 배포해 주세요.",
- off:"config.js에 서버 주소가 없어서 운영 기능을 쓸 수 없어요.",net:"서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."};
+ off:"config.js에 서버 주소가 없어서 운영 기능을 쓸 수 없어요.",net:"서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
+ unknownop:"서버 코드가 예전 버전이에요. README대로 새 Code.gs를 붙여넣고 \"새 버전\"으로 다시 배포해 주세요."};
 function adminCall(op,extra){
  if(!LB_URL){ adminErr=ADMIN_ERR.off; renderAdmin(); return Promise.resolve(); }
  adminBusy=true; adminErr=""; renderAdmin();
  return api(Object.assign({action:"admin",pass:adminPass,op},extra||{}))
-  .then(d=>{ if(isOldServer(d))adminErr=ADMIN_ERR.old; else if(d&&d.ok&&d.admin){ adminData=d; if(op!=="list")toast("저장했어요"); }
-    else { adminErr=ADMIN_ERR[d&&d.error]||(d&&d.error)||"요청을 처리하지 못했어요."; if(d&&(d.error==="badpass"||d.error==="nopass"))adminData=null; } })
+  .then(d=>{ if(isOldServer(d))adminErr=ADMIN_ERR.old;
+    else if(d&&d.ok&&d.admin){ adminData=d; if(d.now)adminOffset=Date.parse(d.now)-Date.now();
+      if(!d.now||(d.messages[0]&&!d.messages[0].ends))adminErr=ADMIN_ERR.old;
+      else if(op!=="list")toast("저장했어요"); return true; }
+    else { adminErr=d&&d.error==="unknown op"?ADMIN_ERR.unknownop:ADMIN_ERR[d&&d.error]||(d&&d.error)||"요청을 처리하지 못했어요.";
+      if(d&&(d.error==="badpass"||d.error==="nopass"))adminData=null; } })
   .catch(()=>{ adminErr=ADMIN_ERR.net; })
   .finally(()=>{ adminBusy=false; renderAdmin(); });
 }
 function randomCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=new Uint32Array(8); crypto.getRandomValues(r);
  const p=i=>Array.from(r.slice(i,i+4)).map(v=>A[v%A.length]).join(""); return "LAB-"+p(0)+"-"+p(4); }
+function msgEndsAt(){ const now=Date.now()+adminOffset, d=adminForm.dur;
+ if(d==="today"){ const e=new Date(); e.setHours(23,59,0,0); return e.getTime()+adminOffset>now?new Date(e.getTime()+adminOffset).toISOString():null; }
+ const min=d==="custom"?Math.floor(+adminForm.custom||0):d; if(!(min>0))return null;
+ return new Date(now+Math.min(min,7*24*60)*60000).toISOString(); }
+function pickRow(name,vals,cur,fmt){ return '<div class="rubypick">'+vals.map(v=>'<button type="button" data-pick="'+name+'" data-v="'+v+'"'+(cur===v?' class="sel"':"")+">"+fmt(v)+"</button>").join("")+"</div>"; }
 function renderAdmin(){
  const el=$("tab-admin"); if(!el||!isMaster())return;
  const err=adminErr?'<p class="couponmsg err">'+esc(adminErr)+"</p>":"";
  if(!adminData){
    el.innerHTML='<div class="pbox wide"><h2 class="sec">'+iconImg("admin")+'운영자 연결</h2><div class="admform">'
-     +'<p class="admnote">쿠폰 만들기 · 공지 · 메시지 보내기는 온라인 서버(구글 시트)에 저장돼서 모든 학생 기기에 보여요.<br>Apps Script에 정해 둔 운영 비밀번호(ADMIN_PASSWORD)를 넣어 주세요.</p>'
+     +'<p class="admnote">쿠폰 만들기 · 공지 · 수업 메시지는 온라인 서버(구글 시트)에 저장돼서 모든 학생 기기에 보여요.<br>Apps Script에 정해 둔 운영 비밀번호(ADMIN_PASSWORD)를 넣어 주세요.</p>'
      +'<div class="couponrow"><input id="admpass" type="password" placeholder="운영 비밀번호" style="text-transform:none;letter-spacing:0" value="'+esc(adminPass)+'"><button class="btn" id="admgo"'+(adminBusy?" disabled":"")+">"+(adminBusy?"연결 중…":"연결")+"</button></div>"+err+"</div></div>";
    $("admgo").onclick=()=>{ adminPass=$("admpass").value; adminCall("list"); };
    $("admpass").onkeydown=e=>{ if(e.key==="Enter"){ adminPass=e.target.value; adminCall("list"); } };
    return; }
- const D=adminData, dis=adminBusy?" disabled":"";
- const coupons=D.coupons.length?D.coupons.map(c=>'<div class="admrow'+(c.active?"":" off")+'"><b>'+esc(c.code)+"</b><span>"+rubyIcon()+c.ruby+'</span><span class="grow">'
+ const D=adminData, dis=adminBusy?" disabled":"", now=Date.now()+adminOffset, F=adminForm;
+ const reward=(r,g)=>[r?rubyIcon()+r:"",g?goldImg()+g.toLocaleString():""].filter(Boolean).join(" ");
+ const coupons=D.coupons.length?D.coupons.map(c=>'<div class="admrow'+(c.active?"":" off")+'"><b>'+esc(c.code)+"</b><span>"+reward(c.ruby,c.gold)+'</span><span class="grow">'
    +c.used+(c.max?"/"+c.max:"")+"명 사용"+(c.expires?" · ~"+esc(c.expires.slice(0,10)):"")+(c.memo?" · "+esc(c.memo):"")+'</span><button data-ctog="'+esc(c.code)+'" data-on="'+(c.active?0:1)+'"'+dis+">"+(c.active?"사용 중지":"다시 사용")+"</button></div>").join("")
    :'<div class="newsempty">만든 쿠폰이 없어요.</div>';
- const recent=D.recent.length?D.recent.map(u=>'<div class="admrow"><span class="grow">'+esc(u.cls)+" "+esc(u.name)+" · <b>"+esc(u.code)+"</b></span><span>"+rubyIcon()+u.ruby+"</span><small>"+fmtDate(u.at)+"</small></div>").join("")
+ const recent=D.recent.length?D.recent.map(u=>'<div class="admrow"><span class="grow">'+esc(u.cls)+" "+esc(u.name)+" · <b>"+esc(u.code)+"</b></span><span>"+reward(u.ruby,u.gold)+"</span><small>"+fmtDate(u.at)+"</small></div>").join("")
    :'<div class="newsempty">아직 쿠폰을 쓴 학생이 없어요.</div>';
  const notices=D.notices.length?D.notices.map(n=>'<div class="admrow"><span class="grow"><b>'+esc(n.title)+"</b> · "+esc(n.body)+"</span><small>"+fmtDate(n.at)+'</small><button data-ndel="'+n.id+'"'+dis+">삭제</button></div>").join("")
    :'<div class="newsempty">올린 공지가 없어요.</div>';
- const msgs=D.messages.length?D.messages.map(m=>'<div class="admrow"><span class="grow">→ '+esc(m.toCls)+" "+esc(m.toName)+" · <b>"+esc(m.title)+"</b>"+(m.ruby?" · "+rubyIcon()+m.ruby+" ("+m.claims+"명 받음)":"")+"</span><small>"+fmtDate(m.at)+'</small><button data-mdel="'+m.id+'"'+dis+">삭제</button></div>").join("")
+ const msgs=D.messages.length?D.messages.map(m=>{ const live=Date.parse(m.ends)>now;
+   return '<div class="admrow'+(live?"":" off")+'"><span class="grow"><b>'+esc(m.title)+"</b>"+(hasGift(m)?" · "+reward(m.ruby,m.gold)+" ("+m.claims+"명 받음)":"")+"</span>"
+     +'<small data-mends="'+esc(m.ends)+'">'+leftText(m.ends,now)+"</small>"
+     +(live?'<button data-mend="'+m.id+'"'+dis+">지금 종료</button>":"")+'<button data-mdel="'+m.id+'"'+dis+">삭제</button></div>"; }).join("")
    :'<div class="newsempty">보낸 메시지가 없어요.</div>';
- const picks=[20,40,60,100].map(v=>'<button data-rp="'+v+'"'+(adminRuby===v?' class="sel"':"")+">"+v+"</button>").join("");
+ const durs=[[40,"40분"],[80,"80분"],["today","오늘까지"],["custom","직접(분)"]];
  el.innerHTML=(err?'<div class="pbox wide">'+err+"</div>":"")
+  +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+'수업 메시지 보내기</h2><div class="admform">'
+  +'<p class="admnote">보내는 순간부터 정한 시간 동안만 모든 학생의 소식 탭에 보여요. 시간이 끝나면 사라져서 다음 반 학생은 볼 수도, 선물을 받을 수도 없어요.</p>'
+  +'<label>보이는 시간<div class="rubypick">'+durs.map(([v,t])=>'<button type="button" data-dur="'+v+'"'+(F.dur===v?' class="sel"':"")+">"+t+"</button>").join("")
+  +'<input id="am-min" type="number" min="1" max="10080" placeholder="분" value="'+esc(F.custom)+'" style="width:80px'+(F.dur==="custom"?"":";display:none")+'"></div></label>'
+  +'<label>제목<input id="am-title" maxlength="60" placeholder="예: 오늘 수업 최고였어요!"></label>'
+  +'<label>내용<textarea id="am-body" maxlength="1000"></textarea></label>'
+  +'<div class="two"><label>선물 루비 (0 = 없음)<input id="am-ruby" type="number" min="0" max="10000" value="'+F.mruby+'"></label><label>선물 골드 (0 = 없음)<input id="am-gold" type="number" min="0" max="1000000" value="'+F.mgold+'"></label></div>'
+  +'<button class="btn" id="am-go"'+dis+'>메시지 보내기</button></div><div class="admlist">'+msgs+"</div></div>"
   +'<div class="pbox"><h2 class="sec">'+iconImg("coupon")+'쿠폰 만들기</h2><div class="admform">'
-  +'<label>쿠폰 코드<div class="couponrow"><input id="ac-code" maxlength="24" value="'+randomCode()+'"><button class="btn sub" id="ac-rand" type="button">새 코드</button></div></label>'
-  +'<label>루비<div class="rubypick">'+picks+'<input id="ac-ruby" type="number" min="1" max="10000" value="'+adminRuby+'" style="width:90px"></div></label>'
+  +'<label>쿠폰 코드 (영문·숫자·한글, 예: ILOVEYOU)<div class="couponrow"><input id="ac-code" maxlength="24" value="'+randomCode()+'"><button class="btn sub" id="ac-rand" type="button">새 코드</button></div></label>'
+  +'<label>루비'+pickRow("ruby",[0,20,40,60,100],F.ruby,v=>v||"없음")+'</label><input id="ac-ruby" type="number" min="0" max="10000" value="'+F.ruby+'" style="width:110px">'
+  +'<label>골드'+pickRow("gold",[0,300,500,1000,3000],F.gold,v=>v?v.toLocaleString():"없음")+'</label><input id="ac-gold" type="number" min="0" max="1000000" value="'+F.gold+'" style="width:110px">'
   +'<div class="two"><label>최대 사용 인원 (빈칸 = 무제한)<input id="ac-max" type="number" min="0" placeholder="무제한"></label><label>마감일 (선택)<input id="ac-exp" type="date"></label></div>'
   +'<label>메모 (학생에게 안 보여요)<input id="ac-memo" maxlength="60" placeholder="예: 3월 청소 잘한 날"></label>'
   +'<button class="btn" id="ac-go"'+dis+'>쿠폰 만들기</button>'
-  +'<p class="admnote">학생 한 명은 같은 쿠폰을 한 번만 쓸 수 있어요. 처음에 드린 기본 쿠폰 10개는 목록 파일에 있고 여기에는 보이지 않아요.</p></div>'
+  +'<p class="admnote">학생 한 명은 같은 쿠폰을 한 번만 쓸 수 있어요. 영문은 대소문자·띄어쓰기를 구분하지 않아요. 처음에 드린 기본 쿠폰 10개는 목록 파일에 있고 여기에는 보이지 않아요.</p></div>'
   +'<div class="admlist">'+coupons+"</div></div>"
-  +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+'메시지 보내기</h2><div class="admform">'
-  +'<div class="two"><label>받는 반 (빈칸 = 모든 반)<input id="am-cls" maxlength="20" placeholder="전체"></label><label>받는 이름 (빈칸 = 반 전체)<input id="am-name" maxlength="20" placeholder="전체"></label></div>'
-  +'<label>제목<input id="am-title" maxlength="60" placeholder="예: 오늘 수업 최고였어요!"></label>'
-  +'<label>내용<textarea id="am-body" maxlength="1000"></textarea></label>'
-  +'<label>선물 루비 (0 = 선물 없음)<input id="am-ruby" type="number" min="0" max="10000" value="0"></label>'
-  +'<button class="btn" id="am-go"'+dis+'>메시지 보내기</button></div><div class="admlist">'+msgs+"</div></div>"
   +'<div class="pbox"><h2 class="sec">'+iconImg("notice")+'공지 쓰기</h2><div class="admform">'
+  +'<p class="admnote">공지는 지울 때까지 모든 학생에게 계속 보여요.</p>'
   +'<label>제목<input id="an-title" maxlength="60" placeholder="예: 다음 주 대회 안내"></label>'
   +'<label>내용<textarea id="an-body" maxlength="1000"></textarea></label>'
   +'<button class="btn" id="an-go"'+dis+'>공지 올리기</button></div><div class="admlist">'+notices+"</div></div>"
@@ -4898,15 +4943,24 @@ function renderAdmin(){
   +'<p class="admnote">구글 시트의 \'쿠폰 사용\' 탭에서 전체 기록을 볼 수 있어요.</p><button class="btn sub" id="adm-refresh"'+dis+'>새로고침</button></div>';
  const v=id=>$(id).value.trim();
  $("ac-rand").onclick=()=>{ $("ac-code").value=randomCode(); };
- el.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{ adminRuby=+b.dataset.rp; $("ac-ruby").value=adminRuby;
-   el.querySelectorAll("[data-rp]").forEach(x=>x.classList.toggle("sel",x===b)); });
- $("ac-go").onclick=()=>{ adminRuby=+v("ac-ruby")||adminRuby; adminCall("addCoupon",{code:v("ac-code"),ruby:adminRuby,max:v("ac-max"),expires:v("ac-exp"),memo:v("ac-memo")}); };
+ el.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ const k=b.dataset.pick; F[k]=+b.dataset.v; $("ac-"+k).value=F[k];
+   el.querySelectorAll('[data-pick="'+k+'"]').forEach(x=>x.classList.toggle("sel",x===b)); });
+ ["ruby","gold"].forEach(k=>$("ac-"+k).oninput=e=>{ F[k]=Math.max(0,+e.target.value||0); el.querySelectorAll('[data-pick="'+k+'"]').forEach(x=>x.classList.toggle("sel",+x.dataset.v===F[k])); });
+ el.querySelectorAll("[data-dur]").forEach(b=>b.onclick=()=>{ const d=b.dataset.dur; F.dur=isNaN(+d)?d:+d;
+   el.querySelectorAll("[data-dur]").forEach(x=>x.classList.toggle("sel",x===b)); $("am-min").style.display=F.dur==="custom"?"":"none"; if(F.dur==="custom")$("am-min").focus(); });
+ $("am-min").oninput=e=>{ F.custom=e.target.value; };
+ $("am-ruby").oninput=e=>{ F.mruby=Math.max(0,+e.target.value||0); };
+ $("am-gold").oninput=e=>{ F.mgold=Math.max(0,+e.target.value||0); };
+ $("ac-go").onclick=()=>{ if(!F.ruby&&!F.gold)return toast("루비나 골드를 정해 주세요");
+   adminCall("addCoupon",{code:v("ac-code"),ruby:F.ruby,gold:F.gold,max:v("ac-max"),expires:v("ac-exp"),memo:v("ac-memo")}); };
  $("am-go").onclick=()=>{ if(!v("am-title"))return toast("제목을 써 주세요");
-   adminCall("addMessage",{toCls:v("am-cls"),toName:v("am-name"),title:v("am-title"),body:$("am-body").value,ruby:v("am-ruby")}); };
+   const endsAt=msgEndsAt(); if(!endsAt)return toast(F.dur==="today"?"오늘이 거의 끝났어요. 다른 시간을 골라 주세요":"보이는 시간(분)을 정해 주세요");
+   adminCall("addMessage",{title:v("am-title"),body:$("am-body").value,ruby:F.mruby,gold:F.mgold,endsAt}); };
  $("an-go").onclick=()=>{ if(!v("an-title"))return toast("제목을 써 주세요"); adminCall("addNotice",{title:v("an-title"),body:$("an-body").value}); };
  el.querySelectorAll("[data-ctog]").forEach(b=>b.onclick=()=>adminCall("setCoupon",{code:b.dataset.ctog,active:b.dataset.on==="1"}));
  el.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>{ if(confirm("이 공지를 지울까요? (학생 화면에서 사라져요)"))adminCall("delNotice",{id:+b.dataset.ndel}); });
- el.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ if(confirm("이 메시지를 지울까요? (학생 메시지함에서 사라져요)"))adminCall("delMessage",{id:+b.dataset.mdel}); });
+ el.querySelectorAll("[data-mend]").forEach(b=>b.onclick=()=>adminCall("endMessage",{id:+b.dataset.mend}));
+ el.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ if(confirm("이 메시지를 목록에서 지울까요?"))adminCall("delMessage",{id:+b.dataset.mdel}); });
  $("adm-refresh").onclick=()=>adminCall("list");
 }
 $("profilechip").onclick=()=>{ goTab("info"); const b=document.querySelector('[data-infosub="save"]'); if(b)b.click(); };
