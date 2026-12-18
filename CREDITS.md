@@ -15,5 +15,11 @@
 - `battle.mp3` — **"Battle Theme A" by cynicmusic** — https://opengameart.org/content/battle-theme-a , CC0 1.0
 - `menu.mp3` (타이틀·메뉴·소환 화면) — **"Town Theme RPG" by cynicmusic** — https://opengameart.org/content/town-theme-rpg , CC0 1.0
 
-## 그 밖의 그림
-캐릭터·몬스터·보스·맵·아이콘 그림은 이 프로젝트용으로 제작된 이미지입니다.
+## 글꼴
+- **Galmuri (갈무리)** by Lee Minseo (quiple) — https://github.com/quiple/galmuri , SIL Open Font License 1.1
+  제목·버튼에 쓰는 한글 픽셀 글꼴. jsDelivr CDN(`galmuri@2.40.3`)에서 불러옵니다.
+- Pretendard, Black Han Sans, Jua — 본문 글꼴과 예비 글꼴 (SIL OFL 1.1)
+
+## 그림 (도트 그래픽)
+영웅·몬스터·보스·맵·장애물·드롭템·투사체·아이콘·타이틀 배경은 모두 이 프로젝트를 위해 **코드로 직접 그린 도트**입니다
+(`px/` 폴더). 이미지 파일 없이 게임이 시작될 때 그려지며, 같은 팔레트·외곽선·빛 방향 규칙을 공유해요.

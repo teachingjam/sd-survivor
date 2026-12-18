@@ -1,0 +1,89 @@
+/* SD 서바이버 · 드롭템 · 투사체 · 숫자 폰트 도트 */
+(function(){
+"use strict";
+const PX=window.PX, R=PX.R, OUT=PX.OUT, W="#ffffff", Spr=PX.Spr;
+const fin=s=>PX.toCanvas(s.outline());
+
+/* ---------- XP gems (3 sizes) ---------- */
+function gem(ramp,w,h,shine){ const s=new Spr(w,h), cx=(w-1)/2;
+ s.poly([[cx+.5,0],[w,h*.45],[cx+.5,h],[0,h*.45]],(x,y)=>x<cx?(y<h*.45?ramp[4]:ramp[3]):(y<h*.45?ramp[3]:ramp[2]));
+ s.set(Math.floor(cx)-1,Math.floor(h*.3),ramp[5]); if(shine)s.set(Math.floor(cx),1,W);
+ return fin(s.pad()); }
+const GEMS={
+ s:[0,1].map(f=>gem(R.cyan,5,7,f)),
+ m:[0,1].map(f=>gem(["#1a3a1a","#22503f","#357a47","#5aa84f","#93d36a","#e0ffd0"],7,9,f)),
+ l:[0,1].map(f=>gem(R.gold,9,11,f)),
+};
+PX.gem=(val,f)=>(val>=8?GEMS.l:val>=3?GEMS.m:GEMS.s)[f&1];
+
+/* ---------- pickups ---------- */
+function heart(f){ const s=new Spr(11,10), P=["#5a1a2a","#a8323a","#d9475a","#ef5a6a","#ff9aa2"];
+ s.oval(3,3,3,3,"#ef5a6a"); s.oval(7,3,3,3,"#ef5a6a"); s.poly([[0,3.5],[11,3.5],[5.5,10]],"#ef5a6a");
+ for(const i in s.p){ if(!s.p[i])continue; const x=i%11, y=i/11|0; s.p[i]=y>6||x>8?P[1]:(x+y<5?P[4]:P[3]); }
+ s.set(2,2,W); if(f)s.set(3,2,W); return fin(s); }
+function pouch(){ const s=new Spr(12,12), G=R.gold, B=R.wood;
+ s.ball(6,7.5,5,4.2,B.slice(1),{bias:.2}); s.rect(4,2,4,2,B[3]); s.rect(3,4,6,1,B[1]);
+ s.rect(5,6,3,3,G[3]); s.set(5,6,G[4]); s.set(7,8,G[2]); s.set(2,5,W); return fin(s); }
+function magnet(){ const s=new Spr(12,12);
+ for(let a=0;a<=Math.PI;a+=.05){ for(let r=3;r<=5.4;r+=.5){ const x=6+Math.cos(a)*r, y=5-Math.sin(a)*r*-1;
+   s.set(x,y+1,r<4.2?"#a8323a":"#ef5a6a"); } }
+ s.rect(0,1,3,4,"#ef5a6a"); s.rect(9,1,3,4,"#ef5a6a"); s.rect(0,0,3,2,"#d6dee9"); s.rect(9,0,3,2,"#d6dee9");
+ s.set(1,0,W); s.set(10,0,W); return fin(s); }
+function bomb(f){ const s=new Spr(12,13);
+ s.ball(6,8,5,5,["#1c1626","#2e2440","#4a3a5e","#6a5a80"],{bias:.25}); s.set(4,6,"#9a8ab0");
+ s.rect(5,2,3,2,"#5a5670"); s.line(7,2,9,0,"#d6a46a");
+ s.set(10,0,f?"#fff2a8":"#f08f4f"); s.set(11,1,f?"#f5d65a":"#d9573b"); if(f)s.set(9,0,W);
+ return fin(s); }
+function chest(f){ const s=new Spr(16,14), Wd=R.wood, G=R.gold;
+ s.rect(1,6,14,7,Wd[2]); s.rect(1,6,14,1,Wd[1]);
+ s.rect(1,1,14,5,Wd[3]); s.rect(1,1,14,1,Wd[4]); s.rect(2,0,12,1,Wd[3]);
+ [1,7,13].forEach(x=>{ s.rect(x,0,2,13,G[2]); s.rect(x,0,1,13,G[3]); });
+ s.rect(6,5,4,4,G[3]); s.rect(7,6,2,2,"#3a2420"); s.set(6,5,G[5]);
+ if(f){ s.set(3,1,W); s.set(12,3,W); } return fin(s); }
+function equip(slot){ const s=new Spr(12,12), M=R.metal, G=R.gold;
+ if(slot==="weapon"){ s.line(2,9,9,2,M[5]); s.line(3,9,9,3,M[3]); s.line(1,8,4,11,G[3]); s.set(2,10,"#5c3a2c"); s.set(1,11,"#5c3a2c"); s.set(9,2,W); }
+ else if(slot==="armor"){ s.poly([[1,1],[11,1],[10,7],[6,11],[2,7]],(x,y)=>x<6?M[4]:M[3]); s.line(6,2,6,9,G[3]); s.rect(3,3,6,1,G[3]); }
+ else if(slot==="boots"){ s.rect(2,1,4,8,"#87573a"); s.rect(2,8,8,3,"#5c3a2c"); s.rect(2,1,4,1,"#d6a46a"); s.rect(2,5,4,1,G[3]); s.set(9,9,"#b07a4c"); }
+ else if(slot==="amulet"){ s.line(2,0,6,5,G[2]); s.line(10,0,6,5,G[2]); s.ball(6,7.5,3.4,3.4,R.crystal.slice(2),{bias:.3}); s.set(5,6,W); }
+ else { s.oval(6,7,4,4,(x,y,nx,ny)=>Math.hypot(nx,ny)>.55?(nx<0?G[4]:G[2]):null); s.ball(6,3,2.2,2,["#8f2238","#c4304a","#ef5a6a","#ff9aa2"],{bias:.3}); s.set(5,2,W); }
+ return fin(s); }
+const PICK={heart:[0,1].map(heart),coin:[pouch(),pouch()],magnet:[magnet(),magnet()],bomb:[0,1].map(bomb),chest:[0,1].map(chest)};
+const EQUIP={}; ["weapon","armor","boots","amulet","ring"].forEach(k=>EQUIP[k]=equip(k));
+PX.pickup=(kind,f)=>(PICK[kind]||PICK.coin)[f&1];
+PX.equipIcon=slot=>EQUIP[slot]||EQUIP.ring;
+
+/* ---------- projectiles ---------- */
+function orb(ramp,r,size){ const s=new Spr(size,size), c=(size-1)/2+.5;
+ s.ball(c,c,r,r,ramp,{bias:.4}); s.set(Math.round(c-r*.4),Math.round(c-r*.4),W); return s; }
+const PROJ={
+ fire:[0,1,2].map(f=>{ const s=orb(R.fire.slice(1),3.6+f*.4,11); return PX.toCanvas(s.outline("#5a1a2a")); }),
+ enemy:[0,1].map(f=>{ const s=orb(["#5a0a1a","#a8142e","#e8304a","#ff7a8a","#ffd0d6"],2.6+f*.3,8); return PX.toCanvas(s.outline("#2a0008")); }),
+ enemyBig:[0,1].map(f=>{ const s=orb(["#5a0a1a","#a8142e","#e8304a","#ff7a8a","#ffd0d6"],4.4+f*.4,13); return PX.toCanvas(s.outline("#2a0008")); }),
+ gravity:[0,1].map(f=>{ const s=orb(R.purple.slice(1),4,12); s.line(0,6+f,11,5-f,"#c8a0e6"); return PX.toCanvas(s.outline()); }),
+ orbit:[0,1].map(f=>{ const s=orb(R.crystal.slice(1),3.4+f*.3,10); return PX.toCanvas(s.outline("#1f2a4f")); }),
+ missile:(()=>{ const s=new Spr(13,7), M=R.metal;
+   s.rect(2,2,8,3,M[4]); s.rect(2,4,8,1,M[3]); s.poly([[10,1.5],[13,3.5],[10,5.5]],"#ef5a6a");
+   s.poly([[1,0],[4,2],[2,2]],"#f08f4f"); s.poly([[1,7],[4,5],[2,5]],"#f08f4f"); s.set(6,3,"#1c1626");
+   return fin(s); })(),
+ blade:(()=>{ const s=new Spr(15,15), G=["#2a4a1a","#447a2a","#74b04a","#a8e06a","#e0ffc0"];
+   for(let i=0;i<3;i++){ const a=i/3*Math.PI*2; const tx=7+Math.cos(a)*7, ty=7+Math.sin(a)*7, sx=7+Math.cos(a+.9)*4, sy=7+Math.sin(a+.9)*4;
+     s.poly([[7,7],[tx,ty],[sx,sy]],(x,y)=>Math.hypot(x-7,y-7)>4.5?G[4]:G[2]); }
+   s.ball(7.5,7.5,2,2,["#a8782a","#d8a83a","#f5d65a"]); return fin(s); })(),
+};
+PX.proj=(k,f)=>{ const p=PROJ[k]; return Array.isArray(p)?p[(f|0)%p.length]:p; };
+
+/* ---------- 3x5 pixel digits ---------- */
+const FONT={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001",
+ "5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",
+ "-":"000000111000000","+":"000010111010000","!":"010010010000010","x":"000101010101000"};
+const glyphCache={};
+PX.glyph=function(ch,color){ const k=ch+color; if(glyphCache[k])return glyphCache[k];
+ const bits=FONT[ch]; if(!bits)return null;
+ const s=new Spr(5,7); for(let i=0;i<15;i++)if(bits[i]==="1")s.set(1+i%3,1+(i/3|0),color);
+ // shade the bottom row for depth
+ return glyphCache[k]=PX.toCanvas(s.outline("#140e1e")); };
+
+PX.fxGallery=()=>[["gems",[...GEMS.s,...GEMS.m,...GEMS.l]],["pickups",[...PICK.heart,PICK.coin[0],PICK.magnet[0],...PICK.bomb,...PICK.chest]],
+ ["equip",Object.values(EQUIP)],["proj",[...PROJ.fire,...PROJ.enemy,...PROJ.enemyBig,...PROJ.gravity,...PROJ.orbit,PROJ.missile,PROJ.blade]],
+ ["font",[..."0123456789-+"].map(c=>PX.glyph(c,"#ffffff"))]];
+})();

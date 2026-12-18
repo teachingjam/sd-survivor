@@ -6,7 +6,7 @@
 ## 플레이 방법
 
 `index.html`을 브라우저로 열면 바로 플레이할 수 있습니다.
-`index.html`, `config.js`, `assets/` 폴더를 **함께** 두세요.
+`index.html`, `config.js`, `px/`, `assets/` 폴더를 **함께** 두세요.
 
 - 이동: WASD / 방향키 · 태블릿은 왼쪽 아래 반투명 조이스틱 (화면 왼쪽 어디를 눌러도 따라옴)
 - 구르기: Space / Shift · 태블릿은 오른쪽 아래 구르기 버튼
