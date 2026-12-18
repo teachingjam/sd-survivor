@@ -61,6 +61,9 @@ const PROJ={
  enemyBig:[0,1].map(f=>{ const s=orb(["#5a0a1a","#a8142e","#e8304a","#ff7a8a","#ffd0d6"],4.4+f*.4,13); return PX.toCanvas(s.outline("#2a0008")); }),
  gravity:[0,1].map(f=>{ const s=orb(R.purple.slice(1),4,12); s.line(0,6+f,11,5-f,"#c8a0e6"); return PX.toCanvas(s.outline()); }),
  orbit:[0,1].map(f=>{ const s=orb(R.crystal.slice(1),3.4+f*.3,10); return PX.toCanvas(s.outline("#1f2a4f")); }),
+ acid:[0,1].map(f=>{ const s=new Spr(9,12), A=R.slime;
+   s.ball(4,7,3.4,3.6,A.slice(1),{bias:.4}); s.poly([[4.5,0],[7.4,5.5],[1.6,5.5]],(x,y)=>x<4.5?A[4]:A[3]);
+   s.set(3,5,W); if(f)s.set(2,7,A[5]); return PX.toCanvas(s.outline("#0f2414")); }),
  missile:(()=>{ const s=new Spr(13,7), M=R.metal;
    s.rect(2,2,8,3,M[4]); s.rect(2,4,8,1,M[3]); s.poly([[10,1.5],[13,3.5],[10,5.5]],"#ef5a6a");
    s.poly([[1,0],[4,2],[2,2]],"#f08f4f"); s.poly([[1,7],[4,5],[2,5]],"#f08f4f"); s.set(6,3,"#1c1626");
@@ -71,6 +74,32 @@ const PROJ={
    s.ball(7.5,7.5,2,2,["#a8782a","#d8a83a","#f5d65a"]); return fin(s); })(),
 };
 PX.proj=(k,f)=>{ const p=PROJ[k]; return Array.isArray(p)?p[(f|0)%p.length]:p; };
+
+/* ---------- puddles: acid weapon pools / enemy toxic pools ----------
+   rArt = radius in art pixels. 4 frames of bubbles rising and popping. */
+const PUD={acid:{ramp:["#10261a","#1d4f2a","#2c7d38","#46b046","#86e066","#dcffb0"],rim:"#0b1d12"},
+ toxic:{ramp:["#26081c","#521036","#861c4a","#bc2c5a","#ec5a7a","#ffc6d2"],rim:"#16040e"}};
+const pudCache={};
+PX.puddle=function(kind,rArt,f){
+ rArt=Math.max(6,Math.round(rArt/2)*2); f&=3; const key=kind+rArt+"/"+f; if(pudCache[key])return pudCache[key];
+ const P=PUD[kind]||PUD.acid, C=P.ramp, n=rArt*2+3, c=(n-1)/2, s=new Spr(n,n), rnd=PX.rng(rArt*7+(kind==="acid"?1:2));
+ const l0=rnd()*6.28, l1=rnd()*6.28;
+ const edge=a=>rArt*(.93+.035*Math.sin(a*3+l0)+.025*Math.sin(a*5+l1));
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), e=edge(Math.atan2(dy,dx)); if(d>e)continue;
+   const t=d/e; let col;
+   const ripple=Math.sin(d*.9-Math.atan2(dy,dx)*2+l0);
+   if(t>.9)col=C[1];
+   else if(t>.8)col=((x+y)&1)?C[1]:C[2];
+   else col=ripple>.75&&((x+y)&1)?C[3]:C[2];
+   s.set(x,y,col); }
+ for(let i=0;i<rArt;i++){ const a=rnd()*6.28, r=rnd()*rArt*.75; s.set(Math.round(c+Math.cos(a)*r),Math.round(c+Math.sin(a)*r),C[3]); }
+ for(let i=0;i<7;i++){ const a=rnd()*6.28, r=rnd()*rArt*.62, bx=Math.round(c+Math.cos(a)*r), by=Math.round(c+Math.sin(a)*r), ph=(i+f)%4;
+   if(ph===0)s.set(bx,by,C[4]);
+   else if(ph===1){ s.set(bx,by,C[5]); s.set(bx+1,by,C[4]); s.set(bx,by+1,C[4]); s.set(bx+1,by+1,C[4]); }
+   else if(ph===2){ s.set(bx,by-1,C[5]); s.set(bx-1,by,C[4]); s.set(bx+1,by,C[4]); s.set(bx,by+1,C[4]); s.set(bx,by,C[2]); }
+   else { s.set(bx-1,by-1,C[4]); s.set(bx+1,by-1,C[4]); s.set(bx-1,by+1,C[3]); s.set(bx+1,by+1,C[3]); } }
+ return pudCache[key]=PX.toCanvas(s.outline(P.rim));
+};
 
 /* ---------- 3x5 pixel digits ---------- */
 const FONT={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001",
@@ -84,6 +113,7 @@ PX.glyph=function(ch,color){ const k=ch+color; if(glyphCache[k])return glyphCach
  return glyphCache[k]=PX.toCanvas(s.outline("#140e1e")); };
 
 PX.fxGallery=()=>[["gems",[...GEMS.s,...GEMS.m,...GEMS.l]],["pickups",[...PICK.heart,PICK.coin[0],PICK.magnet[0],...PICK.bomb,...PICK.chest]],
- ["equip",Object.values(EQUIP)],["proj",[...PROJ.fire,...PROJ.enemy,...PROJ.enemyBig,...PROJ.gravity,...PROJ.orbit,PROJ.missile,PROJ.blade]],
+ ["equip",Object.values(EQUIP)],["proj",[...PROJ.fire,...PROJ.enemy,...PROJ.enemyBig,...PROJ.gravity,...PROJ.orbit,...PROJ.acid,PROJ.missile,PROJ.blade]],
+ ["puddle",[0,1,2,3].map(f=>PX.puddle("acid",24,f)).concat([0,1].map(f=>PX.puddle("toxic",20,f)))],
  ["font",[..."0123456789-+"].map(c=>PX.glyph(c,"#ffffff"))]];
 })();

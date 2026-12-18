@@ -105,6 +105,16 @@ const DEF={
  whip(){ const s=S();
    for(let t=0;t<=1;t+=.02){ const x=1+t*14, y=13-Math.sin(t*Math.PI)*9+t*-2; s.set(x,y,t<.3?Wd[3]:Gr[3]); s.set(x,y+1,t<.3?Wd[2]:Gr[2]); }
    [[6,4],[10,3],[13,5]].forEach(([x,y])=>{ s.set(x,y,Gr[5]); s.set(x+1,y,Gr[4]); s.set(x,y-1,Gr[4]); }); s.rect(0,12,3,3,Wd[2]); return s; },
+ mail(){ const s=S(); s.rect(0,3,16,11,Wh[4]); s.rect(0,12,16,2,Wh[2]); s.rect(14,3,2,11,Wh[2]);
+   for(let i=0;i<8;i++){ s.set(i,3+i*.75,Wh[1]); s.set(15-i,3+i*.75,Wh[1]); } s.rect(0,3,16,1,Wh[5]);
+   s.ball(12.5,4,3,3,Rd.slice(2),{bias:.3}); s.set(11,3,W); return s; },
+ notice(){ const s=S(); s.poly([[1,6],[5,6],[13,1],[13,14],[5,10],[1,10]],(x,y)=>x<5?Wh[3]:y<6?G[4]:G[3]);
+   s.rect(1,6,4,4,Wh[4]); s.rect(13,1,2,14,G[2]); s.rect(3,10,3,5,Wh[2]); s.set(7,5,W); s.set(9,4,G[5]); return s; },
+ coupon(){ const s=S(); s.poly([[0,3],[16,3],[16,6],[14,8],[16,10],[16,13],[0,13],[0,10],[2,8],[0,6]],(x,y)=>x<6?P[4]:P[3]);
+   for(let y=4;y<13;y+=2)s.set(6,y,P[1]); s.rect(8,6,6,1,W); s.rect(8,9,4,1,P[5]); s.ball(3,8,1.4,1.4,[G[3],G[4],G[5]]); return s; },
+ admin(){ const s=S(); ring(s,8,8,7.4,2.4,(x,y)=>x+y<15?M[4]:M[3]);
+   for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; s.rect(Math.round(8+Math.cos(a)*7)-1,Math.round(8+Math.sin(a)*7)-1,2,2,M[3]); }
+   s.ball(8,8,3.2,3.2,G.slice(2),{bias:.3}); s.set(7,7,W); return s; },
  xp(){ const s=S(); star(s,8,8.5,7.6,3.4,(x,y)=>x+y<14?C[5]:C[3]); s.ball(8,8.5,2,2,[C[4],C[5],W]); return s; },
 };
 const cache={};
@@ -115,7 +125,7 @@ PX.iconNames=Object.keys(DEF);
 /* 타이틀·메뉴 배경: 실험실 바닥 위에 영웅 3명과 몬스터 무리 (240x135 도트) */
 (function(){
 const PX=window.PX;
-PX.keyArt=function(){ return PX.cache("keyart",()=>{
+PX.keyArt=function(withHeroes=true){ return PX.cache("keyart"+(withHeroes?"":"-noheroes"),()=>{
  const W=240,H=135, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.imageSmoothingEnabled=false;
  const fl=PX.floor(0); g.drawImage(fl.canvas,fl.size/2-W/2-40,fl.size/2-H/2+10,W,H,0,0,W,H);
  const put=(cv,x,y,flip)=>{ if(!cv)return; g.save(); if(flip){ g.translate(x+cv.width/2,0); g.scale(-1,1); g.drawImage(cv,-cv.width/2|0,y-cv.height|0); } else g.drawImage(cv,x-cv.width/2|0,y-cv.height|0); g.restore(); };
@@ -126,11 +136,11 @@ PX.keyArt=function(){ return PX.cache("keyart",()=>{
  const mons=[["slime",70,74],["slime",168,80],["bat",88,44],["bat",156,40],["drone",196,64],["mini",58,94],["brute",182,108],["spitter",52,116],["runner",210,90],["slime",100,90],["mini",146,92],["ghost",34,70]];
  mons.forEach(([t,x,y],i)=>{ const m=PX.mon(t); const fly=t==="bat"||t==="drone"||t==="ghost"; shadow(x,y,10); put(m.move[i%4],x,y-(fly?6:0),x>120); });
  const heroes=[["bolt",100,124],["hangyeol",120,128],["lumi",140,124]];
- heroes.forEach(([id,x,y],i)=>{ shadow(x,y,14); put(PX.hero(id).run[i*2%6],x,y,x>120); });
+ if(withHeroes)heroes.forEach(([id,x,y],i)=>{ shadow(x,y,14); put(PX.hero(id).run[i*2%6],x,y,x>120); });
  // vignette
  const v=g.getImageData(0,0,W,H), d=v.data;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const dx=(x-W/2)/(W/2), dy=(y-H/2)/(H/2), k=Math.max(0,Math.hypot(dx*.9,dy)-.55); const f=1-Math.min(.6,k*.9); const i=(y*W+x)*4; d[i]*=f; d[i+1]*=f; d[i+2]*=f; }
  g.putImageData(v,0,0);
  return c; }); };
-PX.keyArtUrl=()=>PX.url("keyart",PX.keyArt(),4);
+PX.keyArtUrl=(withHeroes=true)=>withHeroes?PX.url("keyart",PX.keyArt(),4):PX.url("keyart-noheroes",PX.keyArt(false),4);
 })();

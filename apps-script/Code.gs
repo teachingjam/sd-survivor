@@ -1,9 +1,16 @@
 /**
- * SD 서바이버 온라인 리더보드 (구글 시트 + Apps Script)
+ * SD 서바이버 온라인 서버 (구글 시트 + Apps Script)
  *
- * 시트 탭 2개를 자동으로 만들어요.
+ * 시트 탭을 자동으로 만들어요.
  *   - 기록 : 학생이 한 판을 끝낼 때마다 한 줄씩 쌓이는 전체 기록 (선생님 확인용)
  *   - 순위 : 학생 한 명당 한 줄, 최고 기록만 남겨 두는 표 (게임 리더보드가 읽는 곳)
+ *   - 쿠폰 / 쿠폰 사용 : 운영 탭에서 만든 쿠폰과, 누가 언제 썼는지
+ *   - 공지 / 메시지 / 메시지 보상 : 운영 탭에서 쓴 공지·메시지와 루비 수령 기록
+ *
+ * 운영 기능(쿠폰 만들기·공지·메시지)을 쓰려면 비밀번호를 한 번 정해 두세요.
+ *   Apps Script 편집기 → 왼쪽 톱니바퀴(프로젝트 설정) → 맨 아래 "스크립트 속성"
+ *   → 속성 추가: 이름 ADMIN_PASSWORD, 값 = 운영자 비밀번호 → 저장.
+ *   (비밀번호는 이 코드에 적지 않아요. 깃허브에 코드가 공개돼도 안전해요.)
  *
  * 설정 방법은 README의 "온라인 리더보드" 부분을 보세요.
  * 기록을 지우고 싶으면 시트에서 해당 줄을 지우면 돼요. (순위 탭 줄을 지우면 리더보드에서 빠져요)
@@ -20,6 +27,8 @@ var DIFFS = ['쉬움', '보통', '어려움', '매우 어려움'];
 var CACHE_KEY = 'board-v1';
 
 function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'feed') return json_(JSON.stringify(feed_(str_(p.cls), str_(p.name))));
   var cache = CacheService.getScriptCache();
   var hit = cache.get(CACHE_KEY);
   if (hit) return json_(hit);
@@ -31,6 +40,7 @@ function doGet(e) {
 function doPost(e) {
   var data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return json_(JSON.stringify({ ok: false, error: 'bad json' })); }
+  if (data.action) return json_(JSON.stringify(action_(data)));
   var cls = str_(data.cls), name = str_(data.name);
   if (!cls || !name) return json_(JSON.stringify({ ok: false, error: 'missing name' }));
   var lock = LockService.getScriptLock();
@@ -59,7 +69,8 @@ function sheet_(ss, name, head) {
   if (!sh) {
     sh = ss.insertSheet(name);
     // 반·이름 칸은 글자로 고정 ("5-1" 같은 반 이름이 날짜로 바뀌지 않게)
-    sh.getRange(name === RUN_SHEET ? 'B:C' : 'A:B').setNumberFormat('@');
+    var textCols = { '기록': 'B:C', '순위': 'A:B', '쿠폰': 'A:A', '쿠폰 사용': 'B:D', '공지': 'C:D', '메시지': 'C:F', '메시지 보상': 'C:D' };
+    sh.getRange(textCols[name] || 'A:B').setNumberFormat('@');
     sh.appendRow(head);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#dbeafe');
@@ -137,4 +148,191 @@ function readBoard_() {
     rows.push(rowToObj_(values[i]));
   }
   return rows;
+}
+
+/* =====================================================================
+ * 쿠폰 · 공지 · 메시지함 · 운영
+ * ===================================================================== */
+var COUPON_SHEET = '쿠폰', REDEEM_SHEET = '쿠폰 사용', NOTICE_SHEET = '공지', MSG_SHEET = '메시지', CLAIM_SHEET = '메시지 보상';
+var COUPON_HEAD = ['코드', '루비', '최대 사용 횟수(빈칸=무제한)', '사용 횟수', '마감일(빈칸=없음)', '메모', '만든 시각', '사용 중(O/X)'];
+var REDEEM_HEAD = ['시각', '코드', '반', '이름', '루비'];
+var NOTICE_HEAD = ['번호', '시각', '제목', '내용', '표시(O/X)'];
+var MSG_HEAD = ['번호', '시각', '받는 반(전체=모두)', '받는 이름(전체=모두)', '제목', '내용', '첨부 루비', '표시(O/X)'];
+var CLAIM_HEAD = ['시각', '메시지 번호', '반', '이름', '루비'];
+var ALL = '전체';
+
+/* 기본 쿠폰: 코드 원문 대신 지문(SHA-256)만 적어 둬서, 이 코드를 읽어도 쿠폰을 알 수 없어요.
+   코드 원문은 선생님만 가진 쿠폰 목록 파일에 있어요. 한 계정은 같은 쿠폰을 한 번만 쓸 수 있어요. */
+var BUILTIN_COUPONS = {
+  '169024228a65de9ed8bfd4fc076588f9e5e9eba7085252836cc163f82dc28dd3': 20,
+  'e7e87294241df286ec709123b93f2c987bd8a08b924154bb2a55582aa075c203': 20,
+  '6062a125a2f3e93ed5653f53c9f66677f7e754a96a0e383e978ca62682872ffa': 20,
+  '4788309de62040901eee8e20b645647b4939ae58ac8a61b1f899f6083eb4721d': 40,
+  'adf554db0b26da31148364d6895ec62ad4b5ec2384d9a43086ce067964a6258c': 40,
+  '97c43fec68f34b1065d6ca9dcb73b9affb6196dca9135c9bc9df9fa9a2038c85': 40,
+  '35cc614b45236c319f7ac6d7a903c4a34ed62ee7fe95b0b402b413d7f7c4f149': 60,
+  '975af6fc3676a7b03f5b62b8d644b6504159f6168ea0ac732b62110e3f68b1ee': 60,
+  '52e787b0b885da42f58cf47076011ed075e99ed849b197bf54f0d04d64046fe3': 100,
+  'b324db5fa8747df09e0811175d9af43041ae6128474ed5409e9b9c3be368bd32': 100
+};
+
+function action_(d) {
+  var a = String(d.action);
+  try {
+    if (a === 'feed') { var w = who_(d); return feed_(w.cls, w.name); }
+    if (a === 'redeem') return redeem_(d);
+    if (a === 'claim') return claim_(d);
+    if (a === 'admin') return admin_(d);
+  } catch (err) {
+    return { ok: false, error: 'server', detail: String(err) };
+  }
+  return { ok: false, error: 'unknown action' };
+}
+
+function text_(v, max) { return String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max || 200); }
+function normCode_(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24); }
+function hashCode_(code) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'sd-survivor-coupon:' + code, Utilities.Charset.UTF_8);
+  return raw.map(function (b) { var v = (b + 256) % 256; return (v < 16 ? '0' : '') + v.toString(16); }).join('');
+}
+function who_(d) { var w = d.who || {}; return { cls: str_(w.cls), name: str_(w.name) }; }
+function rows_(name, head) { var sh = sheet_(SpreadsheetApp.getActiveSpreadsheet(), name, head); return { sh: sh, v: sh.getDataRange().getValues() }; }
+function on_(v) { return String(v).trim().toUpperCase() !== 'X'; }
+function iso_(v) { return v instanceof Date ? v.toISOString() : String(v || ''); }
+function nextId_(values) { var m = 0; for (var i = 1; i < values.length; i++) m = Math.max(m, Number(values[i][0]) || 0); return m + 1; }
+
+/* 학생 화면: 공지 + 나에게 온 메시지 */
+function feed_(cls, name) {
+  var n = rows_(NOTICE_SHEET, NOTICE_HEAD).v, notices = [];
+  for (var i = n.length - 1; i >= 1 && notices.length < 20; i--) {
+    if (!on_(n[i][4]) || !String(n[i][2]).trim()) continue;
+    notices.push({ id: Number(n[i][0]) || i, at: iso_(n[i][1]), title: String(n[i][2]), body: String(n[i][3]) });
+  }
+  var messages = [];
+  if (cls && name) {
+    var claimed = {}, c = rows_(CLAIM_SHEET, CLAIM_HEAD).v;
+    for (var j = 1; j < c.length; j++) if (String(c[j][2]).trim() === cls && String(c[j][3]).trim() === name) claimed[String(c[j][1])] = true;
+    var m = rows_(MSG_SHEET, MSG_HEAD).v;
+    for (var k = m.length - 1; k >= 1 && messages.length < 30; k--) {
+      var r = m[k], toC = String(r[2]).trim() || ALL, toN = String(r[3]).trim() || ALL;
+      if (!on_(r[7]) || (toC !== ALL && toC !== cls) || (toN !== ALL && toN !== name)) continue;
+      messages.push({ id: Number(r[0]) || k, at: iso_(r[1]), title: String(r[4]), body: String(r[5]),
+        ruby: Math.max(0, Math.floor(Number(r[6]) || 0)), claimed: !!claimed[String(Number(r[0]) || k)] });
+    }
+  }
+  return { ok: true, feed: true, notices: notices, messages: messages };
+}
+
+/* 쿠폰 사용: 계정(반+이름)마다 같은 쿠폰은 한 번만 */
+function redeem_(d) {
+  var u = who_(d), code = normCode_(d.code);
+  if (!u.cls || !u.name) return { ok: false, error: 'login' };
+  if (code.length < 4) return { ok: false, error: 'invalid' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var cs = rows_(COUPON_SHEET, COUPON_HEAD), row = -1, ruby = 0;
+    for (var i = 1; i < cs.v.length; i++) if (normCode_(cs.v[i][0]) === code) { row = i; break; }
+    if (row > 0) {
+      var r = cs.v[row];
+      if (!on_(r[7])) return { ok: false, error: 'invalid' };
+      if (r[4] instanceof Date && new Date() > endOfDay_(r[4])) return { ok: false, error: 'expired' };
+      var max = Number(r[2]) || 0, used = Number(r[3]) || 0;
+      if (max > 0 && used >= max) return { ok: false, error: 'soldout' };
+      ruby = Math.max(0, Math.floor(Number(r[1]) || 0));
+    } else {
+      ruby = BUILTIN_COUPONS[hashCode_(code)] || 0;
+      if (!ruby) return { ok: false, error: 'invalid' };
+    }
+    var rd = rows_(REDEEM_SHEET, REDEEM_HEAD);
+    for (var j = 1; j < rd.v.length; j++)
+      if (normCode_(rd.v[j][1]) === code && String(rd.v[j][2]).trim() === u.cls && String(rd.v[j][3]).trim() === u.name) return { ok: false, error: 'used' };
+    rd.sh.appendRow([new Date(), code, u.cls, u.name, ruby]);
+    if (row > 0) cs.sh.getRange(row + 1, 4).setValue((Number(cs.v[row][3]) || 0) + 1);
+    return { ok: true, ruby: ruby };
+  } finally { lock.releaseLock(); }
+}
+function endOfDay_(dt) { var e = new Date(dt); e.setHours(23, 59, 59, 999); return e; }
+
+/* 메시지에 붙은 루비 받기 */
+function claim_(d) {
+  var u = who_(d), id = String(Math.floor(Number(d.id) || 0));
+  if (!u.cls || !u.name) return { ok: false, error: 'login' };
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var m = rows_(MSG_SHEET, MSG_HEAD).v, msg = null;
+    for (var i = 1; i < m.length; i++) if (String(Number(m[i][0]) || i) === id) { msg = m[i]; break; }
+    if (!msg || !on_(msg[7])) return { ok: false, error: 'gone' };
+    var toC = String(msg[2]).trim() || ALL, toN = String(msg[3]).trim() || ALL;
+    if ((toC !== ALL && toC !== u.cls) || (toN !== ALL && toN !== u.name)) return { ok: false, error: 'gone' };
+    var ruby = Math.max(0, Math.floor(Number(msg[6]) || 0));
+    if (!ruby) return { ok: false, error: 'noreward' };
+    var c = rows_(CLAIM_SHEET, CLAIM_HEAD);
+    for (var j = 1; j < c.v.length; j++)
+      if (String(c.v[j][1]) === id && String(c.v[j][2]).trim() === u.cls && String(c.v[j][3]).trim() === u.name) return { ok: false, error: 'used' };
+    c.sh.appendRow([new Date(), Number(id), u.cls, u.name, ruby]);
+    return { ok: true, ruby: ruby };
+  } finally { lock.releaseLock(); }
+}
+
+/* 운영 탭: 비밀번호는 스크립트 속성 ADMIN_PASSWORD 와 비교해요 */
+function admin_(d) {
+  var want = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  if (!want) return { ok: false, error: 'nopass' };
+  if (String(d.pass || '') !== want) { Utilities.sleep(800); return { ok: false, error: 'badpass' }; }
+  var op = String(d.op || 'list');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    if (op === 'addCoupon') {
+      var code = normCode_(d.code), ruby = Math.floor(Number(d.ruby) || 0);
+      if (code.length < 4) return { ok: false, error: '쿠폰 코드는 영문·숫자 4글자 이상이어야 해요.' };
+      if (ruby < 1 || ruby > 10000) return { ok: false, error: '루비는 1~10000 사이로 정해 주세요.' };
+      if (BUILTIN_COUPONS[hashCode_(code)]) return { ok: false, error: '기본 쿠폰과 같은 코드예요. 다른 코드를 쓰세요.' };
+      var cs = rows_(COUPON_SHEET, COUPON_HEAD);
+      for (var i = 1; i < cs.v.length; i++) if (normCode_(cs.v[i][0]) === code) return { ok: false, error: '이미 있는 쿠폰 코드예요.' };
+      var exp = d.expires ? new Date(String(d.expires) + 'T00:00:00') : '';
+      cs.sh.appendRow([code, ruby, Math.max(0, Math.floor(Number(d.max) || 0)) || '', 0, exp && !isNaN(exp) ? exp : '', text_(d.memo, 60), new Date(), 'O']);
+    } else if (op === 'setCoupon') {
+      var cs2 = rows_(COUPON_SHEET, COUPON_HEAD), c2 = normCode_(d.code);
+      for (var k = 1; k < cs2.v.length; k++) if (normCode_(cs2.v[k][0]) === c2) cs2.sh.getRange(k + 1, 8).setValue(d.active ? 'O' : 'X');
+    } else if (op === 'addNotice') {
+      var title = text_(d.title, 60), body = text_(d.body, 1000);
+      if (!title) return { ok: false, error: '제목을 써 주세요.' };
+      var ns = rows_(NOTICE_SHEET, NOTICE_HEAD);
+      ns.sh.appendRow([nextId_(ns.v), new Date(), title, body, 'O']);
+    } else if (op === 'delNotice') {
+      hide_(NOTICE_SHEET, NOTICE_HEAD, d.id, 5);
+    } else if (op === 'addMessage') {
+      var mt = text_(d.title, 60), mb = text_(d.body, 1000), mr = Math.max(0, Math.min(10000, Math.floor(Number(d.ruby) || 0)));
+      if (!mt) return { ok: false, error: '제목을 써 주세요.' };
+      var ms = rows_(MSG_SHEET, MSG_HEAD);
+      ms.sh.appendRow([nextId_(ms.v), new Date(), str_(d.toCls) || ALL, str_(d.toName) || ALL, mt, mb, mr || '', 'O']);
+    } else if (op === 'delMessage') {
+      hide_(MSG_SHEET, MSG_HEAD, d.id, 8);
+    } else if (op !== 'list') {
+      return { ok: false, error: 'unknown op' };
+    }
+    return adminList_();
+  } finally { lock.releaseLock(); }
+}
+function hide_(name, head, id, col) {
+  var t = rows_(name, head), want = String(Math.floor(Number(id) || 0));
+  for (var i = 1; i < t.v.length; i++) if (String(Number(t.v[i][0]) || i) === want) t.sh.getRange(i + 1, col).setValue('X');
+}
+function adminList_() {
+  var cs = rows_(COUPON_SHEET, COUPON_HEAD).v, coupons = [];
+  for (var i = cs.length - 1; i >= 1; i--) if (String(cs[i][0]).trim())
+    coupons.push({ code: String(cs[i][0]), ruby: Number(cs[i][1]) || 0, max: Number(cs[i][2]) || 0, used: Number(cs[i][3]) || 0,
+      expires: iso_(cs[i][4]), memo: String(cs[i][5]), active: on_(cs[i][7]) });
+  var rd = rows_(REDEEM_SHEET, REDEEM_HEAD).v, recent = [];
+  for (var r = rd.length - 1; r >= 1 && recent.length < 30; r--)
+    recent.push({ at: iso_(rd[r][0]), code: String(rd[r][1]), cls: String(rd[r][2]), name: String(rd[r][3]), ruby: Number(rd[r][4]) || 0 });
+  var ns = rows_(NOTICE_SHEET, NOTICE_HEAD).v, notices = [];
+  for (var n = ns.length - 1; n >= 1; n--) if (on_(ns[n][4]) && String(ns[n][2]).trim())
+    notices.push({ id: Number(ns[n][0]) || n, at: iso_(ns[n][1]), title: String(ns[n][2]), body: String(ns[n][3]) });
+  var ms = rows_(MSG_SHEET, MSG_HEAD).v, messages = [], cl = rows_(CLAIM_SHEET, CLAIM_HEAD).v, claims = {};
+  for (var c = 1; c < cl.length; c++) { var key = String(cl[c][1]); claims[key] = (claims[key] || 0) + 1; }
+  for (var m = ms.length - 1; m >= 1; m--) if (on_(ms[m][7]) && String(ms[m][4]).trim())
+    messages.push({ id: Number(ms[m][0]) || m, at: iso_(ms[m][1]), toCls: String(ms[m][2]) || ALL, toName: String(ms[m][3]) || ALL,
+      title: String(ms[m][4]), body: String(ms[m][5]), ruby: Number(ms[m][6]) || 0, claims: claims[String(Number(ms[m][0]) || m)] || 0 });
+  return { ok: true, admin: true, coupons: coupons, recent: recent, notices: notices, messages: messages };
 }

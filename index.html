@@ -858,10 +858,29 @@ body.cine #joy,body.cine #dashbtn{display:none!important}
  linear-gradient(90deg,rgba(5,10,24,.15),rgba(5,10,24,.25) 55%,rgba(5,10,24,.82))}
 .fxcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .title-heroes{position:fixed;left:2vw;bottom:0;z-index:1;height:min(58vh,520px);width:min(56vw,760px);pointer-events:none}
-.title-heroes .th{position:absolute;bottom:-2%;height:78%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.7)) drop-shadow(0 0 22px rgba(46,230,214,.25));animation:herobob 3.2s ease-in-out infinite}
-.th-1{left:28%;height:100%!important;z-index:3;animation-delay:-.4s!important}
-.th-2{left:0;z-index:2;animation-delay:-1.4s!important}
-.th-3{left:58%;z-index:2;animation-delay:-2.1s!important}
+.title-heroes .th{position:absolute;bottom:6%;--s:6}
+.th-1{left:33%;z-index:3;--s:7!important;bottom:3%!important}
+.th-2{left:6%;z-index:2}
+.th-3{left:62%;z-index:2}
+.th-2 .pxhero{animation-delay:-.3s}.th-3 .pxhero{animation-delay:-.6s}
+/* menu heroes: crisp whole-number pixel scale, 4-frame idle loop, standing on a lab pedestal */
+.pxstage{--s:5;position:relative;display:block;flex:none;margin:0 auto;width:calc(var(--pw)*var(--s)*1px);height:calc((var(--fh) + 6)*var(--s)*1px);
+ background-repeat:no-repeat;background-position:50% 100%;background-size:calc(var(--pw)*var(--s)*1px) calc(var(--ph)*var(--s)*1px);image-rendering:pixelated}
+.pxhero{position:absolute;left:50%;top:0;width:calc(var(--fw)*var(--s)*1px);height:calc(var(--fh)*var(--s)*1px);margin-left:calc(var(--fw)*var(--s)*-.5px);
+ background-repeat:no-repeat;background-size:calc(var(--fw)*var(--s)*4px) 100%;image-rendering:pixelated;animation:pxidle .9s steps(4) infinite}
+@keyframes pxidle{to{background-position:calc(var(--fw)*var(--s)*-4px) 0}}
+.herocard:not(.sel) .pxhero{animation-play-state:paused;filter:saturate(.75) brightness(.85)}
+.herocard .pxstage{margin:6px auto 4px}
+.dollstage{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);--s:6;z-index:1}
+@media (min-width:1200px) and (min-height:820px){.herocard .pxstage{--s:6}.dollstage{--s:7}}
+@media (max-width:520px){.herocard .pxstage{--s:4}.dollstage{--s:5}}
+@media (max-width:440px){
+ .mtop{gap:6px}.mtop-right{gap:4px}
+ .mtop .profilechip,.mtop .goldpill{padding:4px 7px;font-size:14px;gap:4px;min-height:38px}
+ .mtop .goldpill img{width:18px;height:18px}
+ .mtop .profilechip small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pxhero{animation:none}}
 .title-logo{position:relative;z-index:2;align-self:start;margin-top:4vh;justify-self:start;text-align:center}
 .logo{display:flex;align-items:flex-end;justify-content:center;gap:.12em;line-height:.9}
 .logo-sd{font-family:Galmuri11,"Black Han Sans",sans-serif;font-size:clamp(42px,6vw,84px);transform:rotate(-8deg) translateY(-.35em);
@@ -906,6 +925,7 @@ body.cine #joy,body.cine #dashbtn{display:none!important}
  .title-logo{justify-self:center;margin-top:1vh}
  #login .loginpanel{grid-column:1;grid-row:2;max-width:460px;justify-self:center}
  .title-heroes{height:30vh;width:90vw;left:5vw;opacity:.9}
+ .title-heroes .th{--s:4}.th-1{--s:5!important}
  .title-foot{grid-row:4}
 }
 /* ================= MENU CHROME ================= */
@@ -962,6 +982,64 @@ img{image-rendering:pixelated}
 .mlogo,.mlogo .accent{-webkit-text-stroke:0;filter:none}
 .mlogo{text-shadow:2px 0px 0 #04122a,-2px 0px 0 #04122a,0px 2px 0 #04122a,0px -2px 0 #04122a,2px 2px 0 #04122a,-2px 2px 0 #04122a,2px -2px 0 #04122a,-2px -2px 0 #04122a,0 4px 0 #020a18}
 .mlogo .accent{background:none;color:#5ff0e2}
+/* ---- pixel UI v2: flat colours, hard edges, hard drop shadows (no blur, no gradients) ---- */
+.btn,.btn.big{background:#ffc53d;color:#2a1300;border-radius:2px;text-shadow:none;
+ box-shadow:inset 0 -4px 0 #e08a14,inset 0 3px 0 #ffe98a,0 0 0 3px #3a1d04,0 6px 0 3px #160a02}
+.btn:active,.btn.big:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 #e08a14,inset 0 3px 0 #ffe98a,0 0 0 3px #3a1d04,0 3px 0 3px #160a02}
+.btn.big::after{display:none}
+.btn.sub{background:#1a2a5a;color:var(--ink);border:none;box-shadow:inset 0 -4px 0 #101a3e,inset 0 3px 0 #2c4488,0 0 0 3px #060b1c,0 6px 0 3px #03060f}
+.btn.sub:active{box-shadow:inset 0 -2px 0 #101a3e,inset 0 3px 0 #2c4488,0 0 0 3px #060b1c,0 3px 0 3px #03060f}
+.btn.danger{background:#ff5470;color:#2b0710;box-shadow:inset 0 -4px 0 #b92c48,inset 0 3px 0 #ff9aae,0 0 0 3px #3a0612,0 6px 0 3px #1a0208}
+.btn.gold10{background:#ff5fa2;box-shadow:inset 0 -4px 0 #b8306c,inset 0 3px 0 #ffa6cc,0 0 0 3px #3a0a20,0 6px 0 3px #1a040e}
+#login .loginpanel{background:#0e1630;border:3px solid #2ee6d6;border-radius:2px;backdrop-filter:none;-webkit-backdrop-filter:none;
+ box-shadow:0 0 0 3px #050a18,9px 9px 0 3px rgba(0,0,0,.55),inset 0 0 0 3px #16224a}
+#login .loginpanel::before,#login .loginpanel::after{background:#ffc53d;border:3px solid #3a1d04;box-shadow:none}
+#login .logintabs{background:#070d22;border:3px solid #16224a;border-radius:2px}
+#login .logintabs button{border-radius:2px}
+#login .logintabs button.sel{background:#2ee6d6;color:#032925;box-shadow:inset 0 -3px 0 #16a89c,inset 0 3px 0 #8ffaf0}
+#login .field input{background:#070d22;border:3px solid #24366e;border-radius:2px;box-shadow:none}
+#login .field input:focus{border-color:#5ff5e8;box-shadow:none}
+.logo-ribbon{background:#e0284a;box-shadow:inset 0 3px 0 #ff6a84,inset 0 -3px 0 #9a0f2a;filter:none;text-shadow:2px 2px 0 #5a0718}
+/* ---- news (notices · inbox · coupons) and operator tab ---- */
+.tabs button{position:relative}
+.tabs button[hidden],.navbadge[hidden]{display:none!important}
+.navbadge{position:absolute;top:3px;right:4px;min-width:18px;height:18px;padding:0 4px;background:#ff3c5a;color:#fff;font:700 11px/18px Galmuri11,sans-serif;text-align:center;border-radius:2px;box-shadow:0 0 0 2px #2a0610}
+#tab-news.on,#tab-admin.on{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+#tab-news .wide,#tab-admin .wide{grid-column:1/-1}
+#tab-news .pbox>*,#tab-admin .pbox>*{flex:none}
+#tab-news.on,#tab-admin.on{grid-auto-rows:max-content}
+#tab-news .pbox,#tab-admin .pbox{min-height:auto}
+#tab-news.on,#tab-admin.on{padding-bottom:12px}
+@media (max-width:760px){#tab-news.on,#tab-admin.on{grid-template-columns:1fr}}
+.couponrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.couponrow input,.admform input,.admform textarea,.admform select{background:#070d22;border:3px solid #24366e;border-radius:2px;color:var(--ink);font:700 16px Galmuri11,"Jua",sans-serif;padding:9px 10px;min-width:0}
+.couponrow input{flex:1;letter-spacing:.08em;text-transform:uppercase}
+.couponrow input:focus,.admform input:focus,.admform textarea:focus{outline:none;border-color:#5ff5e8}
+.couponmsg{min-height:20px;margin-top:6px;font-size:14px;font-weight:700}
+.couponmsg.ok{color:#7dffb0}.couponmsg.err{color:#ff8fa5}
+.newsitem{background:#0b1430;border:2px solid #1d2c5e;border-radius:2px;padding:10px 12px;margin-bottom:8px}
+.newsitem.unread{border-color:#ffd34d;box-shadow:inset 3px 0 0 #ffd34d}
+.newsitem h4{margin:0 0 4px;font:700 16px Galmuri11,"Jua",sans-serif;display:flex;gap:8px;align-items:center}
+.newsitem h4 small{margin-left:auto;color:var(--dim);font-size:12px;font-weight:400}
+.newsitem p{margin:0;white-space:pre-wrap;color:#c8d7fa;font-size:14px;line-height:1.5}
+.newsitem .reward{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;color:#ff9ec4}
+.newsitem .reward .btn{font-size:15px;padding:7px 14px}
+.newsempty{color:var(--dim);font-size:14px;padding:6px 2px}
+.newsstate{font-size:13px;color:var(--dim);margin:0 0 8px}
+.admform{display:grid;gap:8px}
+.admform .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admform textarea{min-height:90px;resize:vertical;font-size:14px;font-weight:400}
+.admform label{font-size:12.5px;color:#9fb6e8;display:grid;gap:4px}
+.rubypick{display:flex;gap:6px;flex-wrap:wrap}
+.rubypick button{background:#1a2a5a;color:var(--ink);border:2px solid #2c4488;border-radius:2px;padding:6px 12px;font:700 15px Galmuri11,sans-serif}
+.rubypick button.sel{background:#ff5fa2;border-color:#ff9ec4;color:#2a0614}
+.admlist{display:grid;gap:6px;margin-top:10px;max-height:320px;overflow-y:auto}
+.admrow{display:flex;gap:8px;align-items:center;background:#0b1430;border:2px solid #1d2c5e;border-radius:2px;padding:7px 9px;font-size:13.5px}
+.admrow b{font-family:Galmuri11,monospace;letter-spacing:.05em}
+.admrow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admrow.off{opacity:.5}
+.admrow button{background:#1a2a5a;color:var(--ink);border:2px solid #2c4488;border-radius:2px;padding:4px 9px;font:700 12.5px Galmuri11,sans-serif;flex:none}
+.admnote{font-size:12.5px;color:var(--dim);line-height:1.5}
 h1.title{text-shadow:4px 0px 0 #0a1a3a,-4px 0px 0 #0a1a3a,0px 4px 0 #0a1a3a,0px -4px 0 #0a1a3a,4px 4px 0 #0a1a3a,-4px 4px 0 #0a1a3a,4px -4px 0 #0a1a3a,-4px -4px 0 #0a1a3a,0 9px 0 #06102a}
 </style>
 </head>
@@ -1015,7 +1093,9 @@ h1.title{text-shadow:4px 0px 0 #0a1a3a,-4px 0px 0 #0a1a3a,0px 4px 0 #0a1a3a,0px 
     <button data-tab="codex"><img src="assets/icon-xp.webp" alt=""><span>도감</span></button>
     <button data-tab="mission"><img src="assets/icon-evo.webp" alt=""><span>도전 과제</span></button>
     <button data-tab="leaderboard"><img src="assets/icon-crit.webp" alt=""><span>리더보드</span></button>
+    <button data-tab="news"><img data-pxicon="mail" alt=""><span>소식</span><b class="navbadge" id="newsbadge" hidden></b></button>
     <button data-tab="info"><img src="assets/icon-luck.webp" alt=""><span>내 정보</span></button>
+    <button data-tab="admin" id="admintab" hidden><img data-pxicon="admin" alt=""><span>운영</span></button>
   </nav>
   <main class="mbody">
     <section class="tabpage on" id="tab-play">
@@ -1037,6 +1117,8 @@ h1.title{text-shadow:4px 0px 0 #0a1a3a,-4px 0px 0 #0a1a3a,0px 4px 0 #0a1a3a,0px 
     <section class="tabpage" id="tab-forge"></section>
     <section class="tabpage" id="tab-gacha"></section>
     <section class="tabpage" id="tab-codex"></section>
+    <section class="tabpage" id="tab-news"></section>
+    <section class="tabpage" id="tab-admin"></section>
     <section class="tabpage" id="tab-info">
       <div class="subtabs">
         <button data-infosub="record" class="sel">기록</button>
@@ -1079,7 +1161,7 @@ h1.title{text-shadow:4px 0px 0 #0a1a3a,-4px 0px 0 #0a1a3a,0px 4px 0 #0a1a3a,0px 
 <div id="login" class="on">
   <div class="title-bg"><img class="kenburns" src="assets/key-art.webp" alt=""><div class="title-shade"></div><canvas class="fxcanvas" id="fx-login"></canvas></div>
   <div class="title-heroes" aria-hidden="true">
-    <img class="th th-2" src="assets/hero-bolt.webp" alt=""><img class="th th-3" src="assets/hero-lumi.webp" alt=""><img class="th th-1" src="assets/hero-hangyeol.webp" alt="">
+    <span class="th th-2" data-hero="bolt"></span><span class="th th-3" data-hero="lumi"></span><span class="th th-1" data-hero="hangyeol"></span>
   </div>
   <div class="title-logo">
     <div class="logo"><span class="logo-sd">SD</span><span class="logo-main" data-text="서바이버">서바이버</span></div>
@@ -1393,11 +1475,16 @@ const pxImg={
 };
 document.documentElement.style.setProperty("--keyart","url("+PX.keyArtUrl()+")");
 function pixelizeStaticImages(){
+ document.querySelectorAll('img[data-pxicon]').forEach(im=>{ const u=PX.iconUrl(im.dataset.pxicon); if(u)im.src=u; }); // icons that only exist as pixel art
  document.querySelectorAll('img[src^="assets/icon-"]').forEach(im=>{ const k=im.getAttribute("src").slice(12,-5), u=PX.iconUrl(k); if(u)im.src=u; });
  document.querySelectorAll('img[src^="assets/hero-"]').forEach(im=>{ const id=im.getAttribute("src").slice(12,-5); im.src=pxImg.hero(id); });
- document.querySelectorAll('img[src="assets/key-art.webp"]').forEach(im=>{ im.src=PX.keyArtUrl(); });
+ document.querySelectorAll('img[src="assets/key-art.webp"]').forEach(im=>{ im.src=PX.keyArtUrl(!im.closest("#login")); }); // login has its own heroes in front
 }
 CHARS.forEach(ch=>ch.img=pxImg.hero(ch.id));
+function pxHeroHtml(id,cls,label){ const sh=PX.heroSheet(id), pd=PX.pedestal();
+ return '<span class="pxstage '+(cls||"")+'"'+(label?' role="img" aria-label="'+label+'"':"")+' style="--fw:'+(sh.width/4)+';--fh:'+sh.height+';--pw:'+pd.width+';--ph:'+pd.height
+   +';background-image:url('+PX.url("pedestal",pd,1)+')"><span class="pxhero" style="background-image:url('+PX.url("heroSheet:"+id,sh,1)+')"></span></span>'; }
+document.querySelectorAll(".title-heroes [data-hero]").forEach(el=>{ el.outerHTML=pxHeroHtml(el.dataset.hero,el.className); });
 pixelizeStaticImages();
 const iconImg=(k,cls)=>'<img class="'+(cls||"miniicon")+'" src="'+iconPath(k)+'" alt="">';
 
@@ -1839,7 +1926,9 @@ function killEnemy(e){
  }
 }
 function dropGem(x,y,val){
- if(G.gems.length>300){ const g=pick(G.gems); g.val+=val; return; }
+ if(G.gems.length>=180){ // merge into the nearest gem so the floor never holds hundreds of sprites
+   let best=G.gems[0],bd=1e18; for(const g of G.gems){ const d=(g.x-x)*(g.x-x)+(g.y-y)*(g.y-y); if(d<bd){bd=d;best=g;} }
+   best.val+=val; return; }
  G.gems.push({x:x+rand(-8,8),y:y+rand(-8,8),vx:rand(-40,40),vy:rand(-40,40),val,t:rand(0,9),mag:false});
 }
 function burst(x,y,n,color,speed,size){
@@ -2154,7 +2243,7 @@ function update(dt){
  // fx
  for(const pt of G.particles){pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=.92;pt.vy*=.92;}
  G.particles=G.particles.filter(pt=>pt.t<pt.ttl);
- if(G.particles.length>520)G.particles.splice(0,G.particles.length-520);
+ if(G.particles.length>320)G.particles.splice(0,G.particles.length-320);
  for(const f of G.floaters){f.t+=dt;f.y+=f.vy*dt;f.vy*=.9;}
  G.floaters=G.floaters.filter(f=>f.t<f.ttl);
  for(const b of G.beams)b.t+=dt;
@@ -2482,7 +2571,7 @@ function bossAI(b,dt,ang,d){
      if(z.tick<=0){z.tick=.7;hurtPlayer(z.dmg*.55,0);} } } }
 }
 /* ================= RENDER ================= */
-const cv=$("game"),ctx=cv.getContext("2d");
+const cv=$("game"),ctxMain=cv.getContext("2d"); let ctx=ctxMain;
 let VW=0,VH=0,DPR=1;
 /* Adaptive quality: if frames stay slow, step the render resolution down.
    shadowBlur-heavy effects were the main lag source; glows are sprites now. */
@@ -2517,9 +2606,25 @@ function glowSprite(color){
  glowCache[color]=c;return c;
 }
 function drawGlow(c,color,x,y,r,alpha){
- c.save();if(alpha!=null)c.globalAlpha=alpha;
- c.drawImage(glowSprite(color),x-r,y-r,r*2,r*2);c.restore();
+ const a0=c.globalAlpha; if(alpha!=null)c.globalAlpha=a0*alpha;
+ dImg(c,glowSprite(color),x-r,y-r,r*2,r*2); c.globalAlpha=a0;
 }
+/* Sprite atlas: every small sprite canvas is copied into a few big canvases the
+   first time it is drawn. The GPU draws hundreds of sprites from one big
+   texture about 3x faster than from hundreds of tiny canvases, which is what
+   made late-game waves (200+ monsters, 300 gems) stutter. */
+const ATLAS={pages:[],map:new WeakMap(),S:2048};
+function atlasPage(){ const cv=document.createElement("canvas"); cv.width=cv.height=ATLAS.S;
+  const p={cv,g:cv.getContext("2d"),x:1,y:1,rowH:0}; ATLAS.pages.push(p); return p; }
+function atl(src){ let e=ATLAS.map.get(src); if(e)return e;
+  const w=src.width,h=src.height;
+  if(w>256||h>256||!w||!h){ e={cv:src,x:0,y:0,w,h}; ATLAS.map.set(src,e); return e; }
+  let p=ATLAS.pages[ATLAS.pages.length-1]||atlasPage();
+  if(p.x+w+2>ATLAS.S){ p.x=1; p.y+=p.rowH+2; p.rowH=0; }
+  if(p.y+h+2>ATLAS.S){ if(ATLAS.pages.length>=4){ e={cv:src,x:0,y:0,w,h}; ATLAS.map.set(src,e); return e; } p=atlasPage(); }
+  p.g.drawImage(src,p.x,p.y); e={cv:p.cv,x:p.x,y:p.y,w,h}; p.x+=w+2; p.rowH=Math.max(p.rowH,h);
+  ATLAS.map.set(src,e); return e; }
+function dImg(c,src,dx,dy,dw,dh){ const e=atl(src); c.drawImage(e.cv,e.x,e.y,e.w,e.h,dx,dy,dw,dh); }
 /* Pre-render the whole arena floor once per stage. The map art is a small-
    scale floor texture made seamless offline (grout-aligned crops for tiled
    floors, edge crossfade for organic ones, lighting flattened), so it tiles
@@ -2543,7 +2648,7 @@ function drawIconAt(c,key,cx,cy,size,alpha){
  const ic=PX.icon(key); if(!ic)return false;
  const ps=Math.max(1,Math.round(size/ic.width/PXS))*PXS, w=ic.width*ps; // whole art pixels only
  c.save();if(alpha!=null)c.globalAlpha=alpha;
- c.drawImage(ic,Math.round((cx-w/2)/PXS)*PXS,Math.round((cy-w/2)/PXS)*PXS,w,w);c.restore();return true;
+ dImg(c,ic,Math.round((cx-w/2)/PXS)*PXS,Math.round((cy-w/2)/PXS)*PXS,w,w);c.restore();return true;
 }
 /* ===== pixel-art drawing (art from px/*.js · 1 art pixel = 3 world px) ===== */
 const PXS=3;
@@ -2556,10 +2661,22 @@ function blitPx(c,cv,x,y,flip,alpha,k){
  if(!cv)return 0; const ps=PXS*(k||1), w=cv.width*ps, h=cv.height*ps;
  const dx=Math.round(x/PXS)*PXS-Math.floor(cv.width/2)*ps, dy=Math.round(y/PXS)*PXS-h;
  const a0=c.globalAlpha; if(alpha!=null)c.globalAlpha=a0*alpha;
- c.drawImage(flip?flipped(cv):cv,dx,dy,w,h);
+ dImg(c,flip?flipped(cv):cv,dx,dy,w,h);
  if(alpha!=null)c.globalAlpha=a0;
  return h;
 }
+/* Effect layers: rings, beams, slashes and warning shapes are drawn on a small
+   canvas where 1 pixel = 1 art pixel, then scaled up 3x with no smoothing, so
+   every effect has the same chunky pixels as the sprites around it. */
+const fxUnder={cv:document.createElement("canvas")}, fxOver={cv:document.createElement("canvas")};
+fxUnder.g=fxUnder.cv.getContext("2d"); fxOver.g=fxOver.cv.getContext("2d");
+function fxBegin(L,camX,camY,viewW,viewH){
+ const ox=Math.floor(camX/PXS)*PXS-PXS, oy=Math.floor(camY/PXS)*PXS-PXS, w=Math.ceil(viewW/PXS)+4, h=Math.ceil(viewH/PXS)+4;
+ if(L.cv.width!==w||L.cv.height!==h){ L.cv.width=w; L.cv.height=h; }
+ else { L.g.setTransform(1,0,0,1,0,0); L.g.clearRect(0,0,w,h); }
+ L.g.setTransform(1/PXS,0,0,1/PXS,-ox/PXS,-oy/PXS); L.g.imageSmoothingEnabled=false; L.g.globalAlpha=1;
+ L.ox=ox; L.oy=oy; ctx=L.g; return L.g; }
+function fxEnd(L){ ctx=ctxMain; ctxMain.drawImage(L.cv,0,0,L.cv.width,L.cv.height,L.ox,L.oy,L.cv.width*PXS,L.cv.height*PXS); }
 const shadowCache={};
 function pxShadow(c,x,y,wArt,alpha){
  wArt=Math.max(3,Math.round(wArt)); const k=wArt+"";
@@ -2569,7 +2686,7 @@ function pxShadow(c,x,y,wArt,alpha){
    for(let j=0;j<hA;j++){ const ny=(j+.5)/hA*2-1, half=Math.round(wArt/2*Math.sqrt(1-ny*ny)); g.fillRect(Math.round(wArt/2-half),j,half*2,1); }
    shadowCache[k]=cv; }
  const a0=c.globalAlpha; c.globalAlpha=a0*(alpha==null?.38:alpha);
- c.drawImage(cv,Math.round(x/PXS)*PXS-Math.floor(cv.width/2)*PXS,Math.round(y/PXS)*PXS-Math.floor(cv.height/2)*PXS,cv.width*PXS,cv.height*PXS);
+ dImg(c,cv,Math.round(x/PXS)*PXS-Math.floor(cv.width/2)*PXS,Math.round(y/PXS)*PXS-Math.floor(cv.height/2)*PXS,cv.width*PXS,cv.height*PXS);
  c.globalAlpha=a0;
 }
 /* Hero: new pixel heroes (px/heroes.js). idle 4 · run 6 (driven by distance, so feet
@@ -2811,6 +2928,7 @@ function drawBoss(c,e,col,col2,t){
  drawFace(c,e,1.46);
 }
 function render(){
+ ctx=ctxMain; // in case a previous frame threw while an effect layer was active
  ctx.setTransform(DPR,0,0,DPR,0,0);
  if(!G){ // menu backdrop (covered by menu mostly)
    ctx.fillStyle="#0a1230";ctx.fillRect(0,0,VW,VH);return; }
@@ -2832,6 +2950,11 @@ function render(){
  { const o=-FL.size/2*PXS, sx=clamp(Math.floor((camX-o)/PXS)-1,0,FL.size), sy=clamp(Math.floor((camY-o)/PXS)-1,0,FL.size);
    const sw=Math.min(FL.size-sx,Math.ceil(viewW/PXS)+3), sh=Math.min(FL.size-sy,Math.ceil(viewH/PXS)+3);
    if(sw>0&&sh>0)ctx.drawImage(FL.canvas,sx,sy,sw,sh,o+sx*PXS,o+sy*PXS,sw*PXS,sh*PXS); }
+ // effect layer under the sprites: warnings, rings, pools
+ const tNow=performance.now()/1000;
+ fxBegin(fxUnder,camX,camY,viewW,viewH);
+ if(!G.dying){ ctx.strokeStyle="rgba(46,230,214,.16)";ctx.lineWidth=3; // magnet range hint
+   ctx.beginPath();ctx.arc(p.x,p.y,pStat().magnet,0,7);ctx.stroke(); }
  // telegraphs
  const b=G.boss;
  if(b&&!b.dead){
@@ -2900,6 +3023,9 @@ function render(){
        ctx.beginPath();ctx.arc(z.x,z.y,z.r*k,0,7);ctx.fill();
        ctx.strokeStyle="#ff5470";ctx.lineWidth=3.4;
        ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.stroke(); }
+     if(!z.hostile&&!z.meteor&&!z.spike&&!z.warn){ // acid flask falling onto its target
+       const k=clamp(1-z.delay/(z.delayMax||.5),0,1), fr=PX.proj("acid",Math.floor(tNow*8));
+       pxShadow(ctx,z.x,z.y,4+k*6,.35); blitPx(ctx,fr,z.x,z.y-230*(1-k)*(1-k)); }
      if(z.meteor){ // falling star with trail
        const k=clamp(1-z.delay/(z.delayMax||.75),0,1),mx=z.x-190*(1-k),my=z.y-300*(1-k);
        const zf=z.hostile?FX.enemyFill:FX.allyFill, zs=z.hostile?FX.enemy:FX.ally;
@@ -2928,6 +3054,11 @@ function render(){
      ctx.strokeStyle="#e9d5ff";ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(z.x,z.y,17,0,7);ctx.stroke();
      ctx.restore(); continue; }
    const a=clamp(1-z.t/z.ttl,0,1);
+   if(!z.meteor&&!z.spike){ // pooled liquid: pixel puddle (acid = green, enemy pools = red)
+     const grow=Math.min(1,z.t/.14), fade=Math.min(1,(z.ttl-z.t)/.45);
+     const fr=PX.puddle(z.hostile?"toxic":"acid",z.r/PXS*(.55+.45*grow),Math.floor(tNow*5+z.x*.01));
+     blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,.7*fade);
+     continue; }
    const zg=ctx.createRadialGradient(z.x,z.y,6,z.x,z.y,z.r);
    if(z.hostile){zg.addColorStop(0,"rgba(255,84,112,"+(.5*a)+")");zg.addColorStop(1,"rgba(255,84,112,0)");}
    else{zg.addColorStop(0,"rgba(84,224,138,"+(.55*a)+")");zg.addColorStop(.75,"rgba(31,157,85,"+(.4*a)+")");zg.addColorStop(1,"rgba(31,157,85,0)");}
@@ -2942,8 +3073,8 @@ function render(){
    ctx.beginPath();ctx.arc(sw.x,sw.y,sw.r,0,7);ctx.stroke();
    ctx.strokeStyle="#ffffff";ctx.lineWidth=5;
    ctx.beginPath();ctx.arc(sw.x,sw.y,sw.r,0,7);ctx.stroke();ctx.restore(); }
+ fxEnd(fxUnder);
  // gems (pixel crystals, 2-frame glint)
- const tNow=performance.now()/1000;
  for(const g of G.gems){
    if(g.x<camX-40||g.x>camX+viewW+40||g.y<camY-40||g.y>camY+viewH+40)continue;
    const bob=Math.round(Math.sin(g.t*5)*1.2)*PXS, fr=PX.gem(g.val,Math.floor(g.t*3+g.x*.01)%5===0?1:0);
@@ -2985,9 +3116,6 @@ function render(){
        drawHero(ctx,G.ch,p.x,p.y,1.06,p.face,false,d.t<.6&&Math.floor(d.t*14)%2===0,p); ctx.restore(); }
      else if(!(p.iframe>0&&p.dashT<=0&&Math.floor(performance.now()/70)%2===0))
        drawHero(ctx,G.ch,p.x,p.y,1.06,p.face,p.moving,p.hurtFlash>0,p);
-     // magnet range hint (faint)
-     ctx.save();ctx.strokeStyle="rgba(46,230,214,.1)";ctx.lineWidth=2;
-     ctx.beginPath();ctx.arc(p.x,p.y,pStat().magnet,0,7);ctx.stroke();ctx.restore();
    } else if(it.pr){ const pr=it.pr, fr=pr.frames[Math.floor(tNow*4+pr.seed)%pr.frames.length];
      pxShadow(ctx,pr.x,pr.y+pr.r*.45-2,fr.width*.85,.34);
      blitPx(ctx,fr,pr.x,pr.y+pr.r*.45+PXS,pr.flip);
@@ -3006,6 +3134,8 @@ function render(){
    blitPx(ctx,fr,o.x,o.y+fr.height*PXS/2);
    if(Math.random()<.5)G.particles.push({x:o.x,y:o.y,vx:rand(-25,25),vy:rand(-25,25),t:0,ttl:.3,color:"#7cc7ff",size:3,grav:0});
  }
+ // effect layer over the sprites: beams, whip slashes, rings
+ fxBegin(fxOver,camX,camY,viewW,viewH);
  // beams
  for(const bm of G.beams){
    const a=1-bm.t/bm.ttl;
@@ -3072,6 +3202,7 @@ function render(){
      ctx.beginPath();ctx.arc(nv.x,nv.y,Math.max(1,nv.r*.62),0,7);ctx.stroke();}
    ctx.restore();
  }
+ fxEnd(fxOver);
  // projectiles (pixel sprites)
  for(const pr of G.projs){
    if(pr.kind==="blade"){
@@ -3079,12 +3210,12 @@ function render(){
      const fr=PX.proj("blade"), k=pr.r>34?2:1, w=fr.width*PXS*k;
      ctx.save();ctx.translate(Math.round(pr.x/PXS)*PXS,Math.round(pr.y/PXS)*PXS);
      ctx.rotate(Math.round(pr.spin/(Math.PI/4))*(Math.PI/4)); // 8-step rotation keeps it crisp
-     ctx.drawImage(fr,-w/2,-w/2,w,w);ctx.restore();
+     dImg(ctx,fr,-w/2,-w/2,w,w);ctx.restore();
    } else if(pr.kind==="missile"){
      drawGlow(ctx,"#ffb03a",pr.x,pr.y,34,.6);
      const fr=PX.proj("missile"), ang=Math.round(Math.atan2(pr.vy,pr.vx)/(Math.PI/8))*(Math.PI/8);
      ctx.save();ctx.translate(Math.round(pr.x/PXS)*PXS,Math.round(pr.y/PXS)*PXS);ctx.rotate(ang);
-     ctx.drawImage(fr,-fr.width*PXS/2,-fr.height*PXS/2,fr.width*PXS,fr.height*PXS);
+     dImg(ctx,fr,-fr.width*PXS/2,-fr.height*PXS/2,fr.width*PXS,fr.height*PXS);
      const fl=(2+Math.floor(Math.random()*3))*PXS; ctx.fillStyle="#ffd34d";ctx.fillRect(-fr.width*PXS/2-fl,-PXS,fl,PXS*2);
      ctx.fillStyle="#fff";ctx.fillRect(-fr.width*PXS/2-PXS,-PXS/2,PXS,PXS);
      ctx.restore();
@@ -3116,7 +3247,7 @@ function render(){
    ctx.globalAlpha=Math.min(1,a*1.6);
    const hop=f.t<.12?Math.round((0.12-f.t)*60)*PXS:0;
    let x=Math.round((f.x-(f.txt.length*gw)/2)/PXS)*PXS; const y=Math.round(f.y/PXS)*PXS-7*ps-hop;
-   for(const ch of f.txt){ const g=PX.glyph(ch,f.color); if(g)ctx.drawImage(g,x,y,5*ps,7*ps); x+=gw; }
+   for(const ch of f.txt){ const g=PX.glyph(ch,f.color); if(g)dImg(ctx,g,x,y,5*ps,7*ps); x+=gw; }
  }
  ctx.globalAlpha=1;
  ctx.restore(); // camera
@@ -3173,7 +3304,8 @@ function updateHud(){
  $("hpfill").style.width=frac*100+"%";
  $("hpfill").className=frac<.3?"low":""; $("hpfill").id="hpfill";
  const hpStr=Math.ceil(p.hp)+" / "+p.maxhp;
- if($("hptext")._t!==hpStr){$("hptext")._t=hpStr;$("hptext").innerHTML=iconImg("heart")+" "+hpStr;}
+ const hpEl=$("hptext"); if(hpEl._t!==hpStr){ if(!hpEl._span){ hpEl.innerHTML=iconImg("heart")+' <span></span>'; hpEl._span=hpEl.querySelector("span"); }
+   hpEl._t=hpStr; hpEl._span.textContent=hpStr; }
  $("dashfill").style.width=(100-clamp(p.dashCd/pStat().dashCdMax,0,1)*100)+"%";
  $("lowhp").style.opacity=(frac<.3&&screen==="playing")?(.45+Math.sin(performance.now()/220)*.3):0;
  const comboEl=$("combo");
@@ -3211,7 +3343,7 @@ function renderMenu(){
  // characters
  $("chargrid").innerHTML=CHARS.map((ch,i)=>
   '<button class="herocard'+(sel.char===i?" sel":"")+'" data-char="'+i+'">'
-  +'<img class="heroimg" src="'+ch.img+'" alt="'+ch.name+' 일러스트">'
+  +pxHeroHtml(ch.id,"",ch.name)
   +'<div class="herotext"><h3>'+ch.name+"</h3><div class='role'>"+iconImg(ch.weapon)+ch.role+"</div>"
   +"<div class='stats'>"+ch.stat+"</div></div></button>").join("");
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>{
@@ -3336,7 +3468,7 @@ function renderEquip(){
  html+='<div class="equipwrap"><div class="doll" style="background-image:url('+pxImg.map(sel.stage)+')">'
   +'<div class="dollname">'+ch.name+'<small>'+ch.role+" · "+STAGES[sel.stage].short+"</small></div>"
   +'<div class="dollpedestal"></div>'
-  +'<img class="dollhero" src="'+ch.img+'" alt="'+ch.name+'">'
+  +pxHeroHtml(ch.id,"dollstage",ch.name)
   +slotBox("amulet")+slotBox("armor")+slotBox("weapon")+slotBox("ring")+slotBox("boots")
   +'</div><div class="dollstats"><h3>장착 중인 장비</h3>'
   +'<div class="power">전투력 '+power+'</div>'
@@ -3643,6 +3775,8 @@ function renderRecords(){
 document.querySelectorAll("#tabs button").forEach(el=>el.onclick=()=>{
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("sel",b===el));
  if(el.dataset.tab==="leaderboard")fetchLeaderboard(false);
+ if(el.dataset.tab==="news"){ renderNews(); fetchNews(false); }
+ if(el.dataset.tab==="admin")renderAdmin();
  AudioSys.init();AudioSys.play("tab");
  document.querySelectorAll(".tabpage").forEach(pg=>pg.classList.toggle("on",pg.id==="tab-"+el.dataset.tab));
  if(el.dataset.tab==="mission"&&meta._retroNotice){meta._retroNotice=0;
@@ -4547,8 +4681,12 @@ function activateProfile(rec){
    if(granted)meta._retroNotice=granted; }
  $("login").classList.remove("on");
  screen="menu"; $("menu").style.display="block"; $("hud").classList.remove("on");
+ // operator tab only for the master account; news is per account, so reset it on every login
+ $("admintab").hidden=!isMaster(); adminData=null; adminErr="";
+ if(!isMaster()&&tabOpen("admin"))goTab("play");
+ news.notices=[]; news.messages=[]; news.at=0; news.state=LB_URL?"idle":"off"; updateNewsBadge();
  renderMenu();
- uploadRecord(null); fetchLeaderboard(true);
+ uploadRecord(null); fetchLeaderboard(true); fetchNews(true);
 }
 function showLogin(){ saveStore(); screen="login"; $("in-pass").value=""; $("login").classList.add("on"); }
 function logout(){ saveStore(); currentProfile=null; showLogin(); }
@@ -4611,6 +4749,166 @@ function submitLogin(){
  }
 }
 $("tab-login").onclick=()=>setLoginMode("login");
+/* ================= NEWS: notices · inbox · coupons ================= */
+/* built-in coupons: only SHA-256 fingerprints are in the code, never the codes themselves.
+   With the online server the server decides (one use per account); without it, these are checked here. */
+const COUPON_FP={"169024228a65de9ed8bfd4fc076588f9e5e9eba7085252836cc163f82dc28dd3":20,"e7e87294241df286ec709123b93f2c987bd8a08b924154bb2a55582aa075c203":20,"6062a125a2f3e93ed5653f53c9f66677f7e754a96a0e383e978ca62682872ffa":20,"4788309de62040901eee8e20b645647b4939ae58ac8a61b1f899f6083eb4721d":40,"adf554db0b26da31148364d6895ec62ad4b5ec2384d9a43086ce067964a6258c":40,"97c43fec68f34b1065d6ca9dcb73b9affb6196dca9135c9bc9df9fa9a2038c85":40,"35cc614b45236c319f7ac6d7a903c4a34ed62ee7fe95b0b402b413d7f7c4f149":60,"975af6fc3676a7b03f5b62b8d644b6504159f6168ea0ac732b62110e3f68b1ee":60,"52e787b0b885da42f58cf47076011ed075e99ed849b197bf54f0d04d64046fe3":100,"b324db5fa8747df09e0811175d9af43041ae6128474ed5409e9b9c3be368bd32":100};
+const normCode=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,24);
+async function sha256Hex(str){ if(!(window.crypto&&crypto.subtle))return "";
+ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+ return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""); }
+const news={notices:[],messages:[],state:LB_URL?"idle":"off",busy:false,at:0};
+function api(body){ return fetch(LB_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(r=>r.json()); }
+const isOldServer=d=>d&&d.ok===false&&d.error==="missing name"; // server code from before this update
+function fetchNews(force){
+ if(!LB_URL||!currentProfile||news.busy)return;
+ if(!force&&Date.now()-news.at<60000)return;
+ news.busy=true;
+ api({action:"feed",who:{cls:currentProfile.cls,name:currentProfile.name}})
+  .then(d=>{ if(isOldServer(d)){ news.state="old"; return; } if(!d||!d.ok||!d.feed)throw new Error("bad");
+    news.notices=d.notices||[]; news.messages=d.messages||[]; news.state="ok"; })
+  .catch(()=>{ news.state="error"; })
+  .finally(()=>{ news.busy=false; news.at=Date.now(); updateNewsBadge(); if(screen==="menu"&&tabOpen("news"))renderNews(); });
+}
+const tabOpen=n=>{ const b=document.querySelector('#tabs [data-tab="'+n+'"]'); return !!(b&&b.classList.contains("sel")); };
+function newsRead(){ meta.newsRead=meta.newsRead||{n:{},m:{}}; return meta.newsRead; }
+function claimedHere(id){ return !!(meta.msgClaimed&&meta.msgClaimed[id]); }
+function unreadCount(){ const r=newsRead();
+ return news.notices.filter(n=>!r.n[n.id]).length+news.messages.filter(m=>!r.m[m.id]||(m.ruby>0&&!m.claimed&&!claimedHere(m.id))).length; }
+function updateNewsBadge(){ const b=$("newsbadge"); if(!b)return; const n=currentProfile?unreadCount():0;
+ b.hidden=!n; b.textContent=n>9?"9+":String(n); }
+const fmtDate=iso=>{ const d=new Date(iso); return isNaN(d)?"":(d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); };
+function renderNews(){
+ const el=$("tab-news"); if(!el)return; const r=newsRead();
+ const stateMsg={off:"온라인 서버가 설정되지 않아 공지와 메시지를 받을 수 없어요. (쿠폰은 쓸 수 있어요)",
+   old:"서버가 예전 버전이라 공지와 메시지를 받을 수 없어요. 선생님께 알려 주세요.",
+   error:"소식을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.",idle:"불러오는 중…"}[news.state];
+ const st=stateMsg&&news.state!=="ok"?'<p class="newsstate">'+(news.busy?"불러오는 중…":stateMsg)+"</p>":"";
+ const notices=news.notices.length?news.notices.map(n=>'<div class="newsitem'+(r.n[n.id]?"":" unread")+'"><h4>'+iconImg("notice")+esc(n.title)+"<small>"+fmtDate(n.at)+"</small></h4><p>"+esc(n.body)+"</p></div>").join("")
+   :'<div class="newsempty">아직 공지가 없어요.</div>';
+ const msgs=news.messages.length?news.messages.map(m=>{ const got=m.claimed||claimedHere(m.id);
+   return '<div class="newsitem'+(r.m[m.id]&&(got||!m.ruby)?"":" unread")+'"><h4>'+iconImg("mail")+esc(m.title)+"<small>선생님 · "+fmtDate(m.at)+"</small></h4><p>"+esc(m.body)+"</p>"
+     +(m.ruby>0?'<div class="reward">'+rubyIcon()+" 루비 "+m.ruby+"개 "+(got?"<span>· 받았어요</span>":'<button class="btn" data-claim="'+m.id+'">받기</button>')+"</div>":"")+"</div>"; }).join("")
+   :'<div class="newsempty">받은 메시지가 없어요.</div>';
+ el.innerHTML='<div class="pbox wide"><h2 class="sec">'+iconImg("coupon")+'쿠폰 입력</h2>'
+   +'<div class="couponrow"><input id="couponin" maxlength="24" autocomplete="off" spellcheck="false" placeholder="쿠폰 코드 (예: LAB-ABCD-1234)"><button class="btn" id="couponbtn">루비 받기</button></div>'
+   +'<div class="couponmsg" id="couponmsg"></div></div>'
+   +'<div class="pbox"><h2 class="sec">'+iconImg("notice")+"공지사항</h2>"+st+notices+"</div>"
+   +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+"메시지함</h2>"+st+msgs+"</div>";
+ $("couponbtn").onclick=redeemCoupon;
+ $("couponin").onkeydown=e=>{ if(e.key==="Enter")redeemCoupon(); };
+ el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>claimMessage(+b.dataset.claim,b));
+ // opening the tab marks everything as read (rewards stay highlighted until claimed)
+ news.notices.forEach(n=>r.n[n.id]=1); news.messages.forEach(m=>r.m[m.id]=1); scheduleSave(); updateNewsBadge();
+}
+function couponMsg(t,ok){ const m=$("couponmsg"); if(m){ m.textContent=t; m.className="couponmsg "+(ok?"ok":"err"); } }
+function giveRuby(n,why){ meta.ruby+=n; scheduleSave(); AudioSys.play("unlock"); toast(why+" 루비 +"+n); renderMenu(); }
+const COUPON_ERR={invalid:"없는 쿠폰 코드예요. 다시 확인해 주세요.",used:"이미 사용한 쿠폰이에요.",expired:"사용 기간이 끝난 쿠폰이에요.",
+ soldout:"선착순이 모두 끝난 쿠폰이에요.",login:"로그인한 뒤에 쓸 수 있어요."};
+let couponBusy=false;
+async function redeemCoupon(){
+ if(couponBusy)return; AudioSys.init();
+ const code=normCode($("couponin").value);
+ if(!currentProfile)return couponMsg(COUPON_ERR.login);
+ if(code.length<4)return couponMsg("쿠폰 코드를 입력해 주세요.");
+ meta.coupons=meta.coupons||{};
+ if(meta.coupons[code])return couponMsg(COUPON_ERR.used);
+ couponBusy=true; $("couponbtn").disabled=true; couponMsg("확인하는 중…",true);
+ const done=n=>{ meta.coupons[code]=1; giveRuby(n,"쿠폰 사용!"); couponMsg("루비 "+n+"개를 받았어요!",true); };
+ try{
+   let local=!LB_URL;
+   if(LB_URL){ const d=await api({action:"redeem",who:{cls:currentProfile.cls,name:currentProfile.name},code});
+     if(isOldServer(d))local=true;
+     else if(d&&d.ok)done(d.ruby);
+     else couponMsg(COUPON_ERR[d&&d.error]||"쿠폰을 확인하지 못했어요. 잠시 뒤 다시 해 주세요."); }
+   if(local){ const fp=await sha256Hex("sd-survivor-coupon:"+code), n=COUPON_FP[fp];
+     if(n)done(n); else couponMsg(COUPON_ERR.invalid); }
+ }catch(e){ couponMsg("인터넷 연결을 확인하고 다시 해 주세요."); }
+ couponBusy=false; const b=$("couponbtn"); if(b)b.disabled=false;
+}
+function claimMessage(id,btn){
+ if(!currentProfile||!LB_URL)return; btn.disabled=true; AudioSys.init();
+ api({action:"claim",who:{cls:currentProfile.cls,name:currentProfile.name},id})
+  .then(d=>{ const m=news.messages.find(x=>x.id===id);
+    if(d&&d.ok){ meta.msgClaimed=meta.msgClaimed||{}; meta.msgClaimed[id]=1; if(m)m.claimed=true; giveRuby(d.ruby,"선생님 선물!"); }
+    else if(d&&d.error==="used"){ if(m)m.claimed=true; toast("이미 받은 선물이에요."); }
+    else toast("선물을 받지 못했어요. 잠시 뒤 다시 해 주세요.");
+    renderNews(); })
+  .catch(()=>{ btn.disabled=false; toast("인터넷 연결을 확인해 주세요."); });
+}
+setInterval(()=>{ if(screen==="menu")fetchNews(false); },120000);
+
+/* ================= OPERATOR TAB (master account only) ================= */
+let adminPass="", adminData=null, adminBusy=false, adminErr="", adminRuby=20;
+const ADMIN_ERR={nopass:"Apps Script에 운영 비밀번호(ADMIN_PASSWORD)가 아직 없어요. README의 설정 방법을 따라 한 번만 정해 주세요.",
+ badpass:"운영 비밀번호가 달라요.",old:"서버 코드가 예전 버전이에요. README대로 새 Code.gs를 붙여넣고 \"새 버전\"으로 다시 배포해 주세요.",
+ off:"config.js에 서버 주소가 없어서 운영 기능을 쓸 수 없어요.",net:"서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."};
+function adminCall(op,extra){
+ if(!LB_URL){ adminErr=ADMIN_ERR.off; renderAdmin(); return Promise.resolve(); }
+ adminBusy=true; adminErr=""; renderAdmin();
+ return api(Object.assign({action:"admin",pass:adminPass,op},extra||{}))
+  .then(d=>{ if(isOldServer(d))adminErr=ADMIN_ERR.old; else if(d&&d.ok&&d.admin){ adminData=d; if(op!=="list")toast("저장했어요"); }
+    else { adminErr=ADMIN_ERR[d&&d.error]||(d&&d.error)||"요청을 처리하지 못했어요."; if(d&&(d.error==="badpass"||d.error==="nopass"))adminData=null; } })
+  .catch(()=>{ adminErr=ADMIN_ERR.net; })
+  .finally(()=>{ adminBusy=false; renderAdmin(); });
+}
+function randomCode(){ const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r=new Uint32Array(8); crypto.getRandomValues(r);
+ const p=i=>Array.from(r.slice(i,i+4)).map(v=>A[v%A.length]).join(""); return "LAB-"+p(0)+"-"+p(4); }
+function renderAdmin(){
+ const el=$("tab-admin"); if(!el||!isMaster())return;
+ const err=adminErr?'<p class="couponmsg err">'+esc(adminErr)+"</p>":"";
+ if(!adminData){
+   el.innerHTML='<div class="pbox wide"><h2 class="sec">'+iconImg("admin")+'운영자 연결</h2><div class="admform">'
+     +'<p class="admnote">쿠폰 만들기 · 공지 · 메시지 보내기는 온라인 서버(구글 시트)에 저장돼서 모든 학생 기기에 보여요.<br>Apps Script에 정해 둔 운영 비밀번호(ADMIN_PASSWORD)를 넣어 주세요.</p>'
+     +'<div class="couponrow"><input id="admpass" type="password" placeholder="운영 비밀번호" style="text-transform:none;letter-spacing:0" value="'+esc(adminPass)+'"><button class="btn" id="admgo"'+(adminBusy?" disabled":"")+">"+(adminBusy?"연결 중…":"연결")+"</button></div>"+err+"</div></div>";
+   $("admgo").onclick=()=>{ adminPass=$("admpass").value; adminCall("list"); };
+   $("admpass").onkeydown=e=>{ if(e.key==="Enter"){ adminPass=e.target.value; adminCall("list"); } };
+   return; }
+ const D=adminData, dis=adminBusy?" disabled":"";
+ const coupons=D.coupons.length?D.coupons.map(c=>'<div class="admrow'+(c.active?"":" off")+'"><b>'+esc(c.code)+"</b><span>"+rubyIcon()+c.ruby+'</span><span class="grow">'
+   +c.used+(c.max?"/"+c.max:"")+"명 사용"+(c.expires?" · ~"+esc(c.expires.slice(0,10)):"")+(c.memo?" · "+esc(c.memo):"")+'</span><button data-ctog="'+esc(c.code)+'" data-on="'+(c.active?0:1)+'"'+dis+">"+(c.active?"사용 중지":"다시 사용")+"</button></div>").join("")
+   :'<div class="newsempty">만든 쿠폰이 없어요.</div>';
+ const recent=D.recent.length?D.recent.map(u=>'<div class="admrow"><span class="grow">'+esc(u.cls)+" "+esc(u.name)+" · <b>"+esc(u.code)+"</b></span><span>"+rubyIcon()+u.ruby+"</span><small>"+fmtDate(u.at)+"</small></div>").join("")
+   :'<div class="newsempty">아직 쿠폰을 쓴 학생이 없어요.</div>';
+ const notices=D.notices.length?D.notices.map(n=>'<div class="admrow"><span class="grow"><b>'+esc(n.title)+"</b> · "+esc(n.body)+"</span><small>"+fmtDate(n.at)+'</small><button data-ndel="'+n.id+'"'+dis+">삭제</button></div>").join("")
+   :'<div class="newsempty">올린 공지가 없어요.</div>';
+ const msgs=D.messages.length?D.messages.map(m=>'<div class="admrow"><span class="grow">→ '+esc(m.toCls)+" "+esc(m.toName)+" · <b>"+esc(m.title)+"</b>"+(m.ruby?" · "+rubyIcon()+m.ruby+" ("+m.claims+"명 받음)":"")+"</span><small>"+fmtDate(m.at)+'</small><button data-mdel="'+m.id+'"'+dis+">삭제</button></div>").join("")
+   :'<div class="newsempty">보낸 메시지가 없어요.</div>';
+ const picks=[20,40,60,100].map(v=>'<button data-rp="'+v+'"'+(adminRuby===v?' class="sel"':"")+">"+v+"</button>").join("");
+ el.innerHTML=(err?'<div class="pbox wide">'+err+"</div>":"")
+  +'<div class="pbox"><h2 class="sec">'+iconImg("coupon")+'쿠폰 만들기</h2><div class="admform">'
+  +'<label>쿠폰 코드<div class="couponrow"><input id="ac-code" maxlength="24" value="'+randomCode()+'"><button class="btn sub" id="ac-rand" type="button">새 코드</button></div></label>'
+  +'<label>루비<div class="rubypick">'+picks+'<input id="ac-ruby" type="number" min="1" max="10000" value="'+adminRuby+'" style="width:90px"></div></label>'
+  +'<div class="two"><label>최대 사용 인원 (빈칸 = 무제한)<input id="ac-max" type="number" min="0" placeholder="무제한"></label><label>마감일 (선택)<input id="ac-exp" type="date"></label></div>'
+  +'<label>메모 (학생에게 안 보여요)<input id="ac-memo" maxlength="60" placeholder="예: 3월 청소 잘한 날"></label>'
+  +'<button class="btn" id="ac-go"'+dis+'>쿠폰 만들기</button>'
+  +'<p class="admnote">학생 한 명은 같은 쿠폰을 한 번만 쓸 수 있어요. 처음에 드린 기본 쿠폰 10개는 목록 파일에 있고 여기에는 보이지 않아요.</p></div>'
+  +'<div class="admlist">'+coupons+"</div></div>"
+  +'<div class="pbox"><h2 class="sec">'+iconImg("mail")+'메시지 보내기</h2><div class="admform">'
+  +'<div class="two"><label>받는 반 (빈칸 = 모든 반)<input id="am-cls" maxlength="20" placeholder="전체"></label><label>받는 이름 (빈칸 = 반 전체)<input id="am-name" maxlength="20" placeholder="전체"></label></div>'
+  +'<label>제목<input id="am-title" maxlength="60" placeholder="예: 오늘 수업 최고였어요!"></label>'
+  +'<label>내용<textarea id="am-body" maxlength="1000"></textarea></label>'
+  +'<label>선물 루비 (0 = 선물 없음)<input id="am-ruby" type="number" min="0" max="10000" value="0"></label>'
+  +'<button class="btn" id="am-go"'+dis+'>메시지 보내기</button></div><div class="admlist">'+msgs+"</div></div>"
+  +'<div class="pbox"><h2 class="sec">'+iconImg("notice")+'공지 쓰기</h2><div class="admform">'
+  +'<label>제목<input id="an-title" maxlength="60" placeholder="예: 다음 주 대회 안내"></label>'
+  +'<label>내용<textarea id="an-body" maxlength="1000"></textarea></label>'
+  +'<button class="btn" id="an-go"'+dis+'>공지 올리기</button></div><div class="admlist">'+notices+"</div></div>"
+  +'<div class="pbox"><h2 class="sec">'+iconImg("skull")+'최근 쿠폰 사용</h2><div class="admlist">'+recent+'</div>'
+  +'<p class="admnote">구글 시트의 \'쿠폰 사용\' 탭에서 전체 기록을 볼 수 있어요.</p><button class="btn sub" id="adm-refresh"'+dis+'>새로고침</button></div>';
+ const v=id=>$(id).value.trim();
+ $("ac-rand").onclick=()=>{ $("ac-code").value=randomCode(); };
+ el.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{ adminRuby=+b.dataset.rp; $("ac-ruby").value=adminRuby;
+   el.querySelectorAll("[data-rp]").forEach(x=>x.classList.toggle("sel",x===b)); });
+ $("ac-go").onclick=()=>{ adminRuby=+v("ac-ruby")||adminRuby; adminCall("addCoupon",{code:v("ac-code"),ruby:adminRuby,max:v("ac-max"),expires:v("ac-exp"),memo:v("ac-memo")}); };
+ $("am-go").onclick=()=>{ if(!v("am-title"))return toast("제목을 써 주세요");
+   adminCall("addMessage",{toCls:v("am-cls"),toName:v("am-name"),title:v("am-title"),body:$("am-body").value,ruby:v("am-ruby")}); };
+ $("an-go").onclick=()=>{ if(!v("an-title"))return toast("제목을 써 주세요"); adminCall("addNotice",{title:v("an-title"),body:$("an-body").value}); };
+ el.querySelectorAll("[data-ctog]").forEach(b=>b.onclick=()=>adminCall("setCoupon",{code:b.dataset.ctog,active:b.dataset.on==="1"}));
+ el.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=()=>{ if(confirm("이 공지를 지울까요? (학생 화면에서 사라져요)"))adminCall("delNotice",{id:+b.dataset.ndel}); });
+ el.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=()=>{ if(confirm("이 메시지를 지울까요? (학생 메시지함에서 사라져요)"))adminCall("delMessage",{id:+b.dataset.mdel}); });
+ $("adm-refresh").onclick=()=>adminCall("list");
+}
 $("profilechip").onclick=()=>{ goTab("info"); const b=document.querySelector('[data-infosub="save"]'); if(b)b.click(); };
 $("tab-register").onclick=()=>setLoginMode("register");
 $("loginbtn").onclick=submitLogin;
@@ -4707,7 +5005,7 @@ function loop(now){
  let dt=Math.min(.05,frameMs/1000); lastT=now;
  if(screen==="playing"&&G&&G.time>4&&frameMs<250){
    quality.ema=quality.ema*.95+frameMs*.05; quality.cool-=frameMs;
-   if(quality.ema>27&&quality.level<2&&quality.cool<=0){
+   if(quality.ema>22&&quality.level<2&&quality.cool<=0){
      quality.level++;quality.cool=4000;quality.ema=16;resize();
      toast("부드러운 플레이를 위해 화질을 자동으로 조정했어요"); }
  }

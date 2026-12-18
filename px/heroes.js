@@ -170,4 +170,19 @@ PX.hero=function(id){
    return {idle,run,roll,hurt,portrait};
  });
 };
+/* menu: a horizontal strip of the 4 idle frames (CSS steps through it) */
+PX.heroSheet=function(id){
+ return PX.cache("heroSheet:"+id,()=>{ const fr=PX.hero(id).idle, w=fr[0].width, h=fr[0].height;
+   const c=document.createElement("canvas"); c.width=w*fr.length; c.height=h; const g=c.getContext("2d");
+   fr.forEach((f,i)=>g.drawImage(f,i*w,0)); return c; });
+};
+/* menu: small lab pedestal the heroes stand on */
+PX.pedestal=function(){
+ return PX.cache("pedestal",()=>{ const R=PX.R, M=R.metal, C=R.cyan, s=new PX.Spr(30,11);
+   s.oval(15,6.2,13.6,3.6,(x,y,nx,ny)=>ny>0?M[1]:M[2]);
+   s.rect(1,4,28,3,M[1]); s.oval(15,3.8,13.6,3.4,(x,y,nx,ny)=>{ const d=Math.hypot(nx,ny);
+     return d>.84?((x&1)?C[4]:C[3]):d>.62?M[2]:(ny<-.1&&nx<.2?M[4]:M[3]); });
+   for(let x=3;x<28;x+=4)s.set(x,7,C[4]);
+   return PX.toCanvas(s.outline()); });
+};
 })();
