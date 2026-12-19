@@ -394,9 +394,9 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .tabpage{display:none;position:absolute;inset:0;margin:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tabpage.on{display:block}
 /* play tab */
-#tab-play.on{overflow:hidden}
+#tab-play.on{overflow-x:hidden;overflow-y:auto}
 .play{height:100%;display:grid;gap:10px;grid-template-columns:minmax(250px,.85fr) 2.5fr;
- grid-template-rows:auto minmax(0,1fr) minmax(0,1.05fr) auto;
+ grid-template-rows:max-content minmax(max-content,1fr) minmax(max-content,1.05fr) auto;
  grid-template-areas:"mode heroes" "diff heroes" "stages stages" "start start"}
 .pbox{background:rgba(16,26,54,.72);border:2px solid var(--line);border-radius:6px;padding:10px 12px;min-height:0;min-width:0;
  display:flex;flex-direction:column}
@@ -424,7 +424,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .herotext h3{font-family:Galmuri11,"Jua",sans-serif;font-weight:700;font-size:20px;margin:2px 0 0;text-align:center}
 .herotext .role{font-size:12.5px;color:var(--cyan);text-align:center;font-weight:800}
 .herotext .stats{font-size:12px;color:#c8d7fa;text-align:center;line-height:1.45;margin-top:2px}
-.stagegrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.stagegrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(60px,1fr));gap:8px}
 .stagetile{position:relative;overflow:hidden;padding:0;color:#fff;min-height:60px;border:2.5px solid var(--line);border-radius:5px;
  background-color:#0b1533;background-size:220px;background-position:center}
 .stagetile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,13,31,.55),rgba(7,13,31,.05) 45%,rgba(7,13,31,.8))}
@@ -489,10 +489,16 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
  .modecard{min-height:0}}
 @media (min-width:900px) and (max-height:860px){.modegrid{gap:5px}.modecard{padding:1px 10px}.modecard .modeicon img{width:30px;height:30px}.modecard h3{font-size:16px;line-height:1.25}.modecard .stats{font-size:12px;line-height:1.3}
  .pmode h2.sec,.pdiff h2.sec,.pstages h2.sec{margin-bottom:5px}.pmode,.pdiff,.pstages{padding:7px 12px 9px}
- #tab-play .play:not(.quizmode){grid-template-rows:auto auto minmax(0,1fr) auto}#diffseg{gap:6px}#diffseg button{padding:4px 6px;min-height:42px}}
+ #tab-play .play:not(.quizmode){grid-template-rows:max-content max-content minmax(max-content,1fr) auto}#diffseg{gap:6px}#diffseg button{padding:4px 6px;min-height:42px}}
 @media (max-width:899px),(max-aspect-ratio:1/1){.play.quizmode{grid-template-areas:"heroes heroes" "mode mode" "stages stages" "start start"}}
 @media (max-width:560px){.play.quizmode{grid-template-areas:"heroes" "mode" "stages" "start"}}
 @media (max-width:760px){.qz-opts{grid-template-columns:1fr}.qz-opts.ox{grid-template-columns:1fr 1fr}.qz-opt{min-height:50px}.quizinfo{grid-template-columns:1fr}.qz-ex{flex-direction:column;align-items:stretch}.qz-top{gap:7px;font-size:13px}.qz-count b{font-size:18px}.qz-gain{gap:3px}#qzquit{font-size:12px;padding:6px 8px;white-space:nowrap}.qz-lives{gap:2px}.qz-lives img{width:22px;height:22px}.qz-stage canvas{max-height:24vh}}
+@media (min-width:761px) and (max-height:767px){
+ #quiz{padding-top:6px;padding-bottom:calc(6px + var(--bottom))}.qz{gap:6px}.qz-lives img{width:24px;height:24px}.qz-count b{font-size:20px}#qzquit{padding:4px 10px}
+ .qz-stage{width:min(100%,104vh);align-self:center}.qz-stage canvas{max-height:26vh}.qz-body{min-height:0}.qz-q{padding:8px 16px 11px}.qz-opts{gap:6px;margin-top:6px}.qz-opt{min-height:50px;padding:5px 12px}
+ .qz-opts.ox .qz-opt{min-height:66px;font-size:36px}.qz-ex{margin-top:6px;padding:7px 12px;min-height:72px}.qz-ex p{font-size:15px;line-height:1.45}.qz-ex .btn{padding-top:9px;padding-bottom:9px}
+ .overlay{padding:8px 14px}.panel{padding:14px 22px}.choice{padding:12px 12px}
+}
 /* "new version" bar */
 #updatebar{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--bottom));display:flex;align-items:center;gap:8px;max-width:92vw;
  background:#10284a;color:#dffcf8;border:2px solid var(--cyan);border-radius:3px;box-shadow:0 4px 0 #050a1c;padding:8px 14px;font:700 14px Galmuri11,"Jua",sans-serif}
@@ -559,15 +565,42 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
  .stagegrid{grid-template-columns:repeat(3,1fr)}
  .startbar{flex-direction:column;align-items:stretch}
 }
+/* landscape tablets: the browser's bars leave only 450-740px of height, so put the stages beside the heroes */
+@media (min-width:900px) and (max-height:767px) and (min-aspect-ratio:1/1){
+ .mshell{gap:6px;padding-top:6px;padding-bottom:calc(6px + var(--bottom))}
+ .mtop .profilechip,.mtop .goldpill{min-height:36px;padding:3px 12px}
+ .tabs button{min-height:42px;padding-top:4px;padding-bottom:4px}
+ #tab-play .play:not(.quizmode){gap:8px;grid-template-columns:minmax(212px,.8fr) 2fr 1.55fr;
+  grid-template-rows:max-content minmax(max-content,1fr) auto;grid-template-areas:"mode heroes stages" "diff heroes stages" "start start start"}
+ #tab-play .play:not(.quizmode) .stagegrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(54px,1fr));gap:6px}
+ .play.quizmode{gap:8px;grid-template-columns:minmax(212px,.8fr) 2fr 1.55fr;grid-template-rows:minmax(max-content,1fr) auto;grid-template-areas:"mode heroes stages" "start start start"}
+ .quizinfo{grid-template-columns:1fr;gap:7px}.quizinfo div{padding:7px 12px;font-size:13px;line-height:1.5}.quizinfo h4{font-size:15px;margin-bottom:2px}
+ .pheroes .grid3{gap:7px}.pheroes{padding:7px 10px 9px}.pheroes h2.sec{margin-bottom:5px}
+ .herocard{padding:4px 4px 8px;justify-content:center}
+ .herocard .pxstage{--s:3}
+ .herotext h3{font-size:18px}.herotext .stats{font-size:11.5px;word-break:keep-all}
+ .startbar{padding:6px 8px 6px 14px}.startbar .btn.big{font-size:21px;padding:10px 24px}
+ .startinfo p{-webkit-line-clamp:1}
+ #diffseg{grid-template-columns:repeat(2,minmax(0,1fr))}.pdiff .seg button small{font-size:10.5px;letter-spacing:-.03em}.pdiff .seg button{font-size:15px}
+ .startbar{position:sticky;bottom:0;z-index:4}
+}
+@media (min-width:900px) and (max-height:540px){
+ .mtop .profilechip,.mtop .goldpill{min-height:32px;padding:1px 10px}.mlogo{font-size:26px}
+ .tabs button{min-height:38px}
+ .startinfo p:not(:last-child){display:none}.startbar .btn.big{padding:7px 22px}
+ .modecard .stats,#diffseg button small{display:none}.modecard{min-height:30px;padding:0 10px}.modecard .modeicon img{width:26px;height:26px}
+ #tab-play .play:not(.quizmode) #diffseg button{min-height:30px;padding:2px 4px}.pmode,.pdiff,.pstages,.pheroes{padding:5px 10px 7px}#tab-play .play:not(.quizmode) .stagegrid{grid-template-rows:repeat(4,minmax(50px,1fr))}
+}
+@media (min-width:1080px) and (min-height:560px) and (max-height:767px) and (min-aspect-ratio:1/1){.herocard .pxstage{--s:4}}
 /* touch controls: translucent joystick always shown during play on touch devices */
-#joy{left:0;bottom:0;width:50%;height:72%}
+#joy{left:0;bottom:0;width:50%;height:72%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #joybase,#joyknob{display:block;left:min(130px,30%);top:calc(100% - min(150px,30%));pointer-events:none}
 #joybase{width:136px;height:136px;opacity:.5;border:3px solid rgba(255,255,255,.45);
  background:radial-gradient(circle,rgba(46,230,214,.14),rgba(10,18,44,.38) 70%);transition:opacity .15s}
 #joyknob{width:60px;height:60px;opacity:.6;background:rgba(46,230,214,.7);border:3px solid rgba(223,252,248,.9);
  box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #joy.active #joybase{opacity:.9}#joy.active #joyknob{opacity:1}
-#dashbtn{opacity:.82;touch-action:none;user-select:none;-webkit-user-select:none}
+#dashbtn{opacity:.82;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #dashbtn:active{opacity:1;transform:scale(.94)}
 .pdiff .seg button{white-space:nowrap;font-size:16px}
 #tab-equip .itemcard{padding:10px 12px}
@@ -901,7 +934,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 }
 [data-tab="gacha"] img{filter:hue-rotate(160deg) saturate(1.6) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .gm-ruby .rubyicon{animation:none}
-body.cine #joy,body.cine #dashbtn{display:none!important}
+body.cine #joy,body.cine #dashbtn{opacity:0!important;pointer-events:none}
 
 /* ================= TITLE SCREEN ================= */
 #login{background:#050a18;padding:0}
@@ -942,7 +975,7 @@ body.cine #joy,body.cine #dashbtn{display:none!important}
 .logo-sd{font-family:Galmuri11,"Black Han Sans",sans-serif;font-size:clamp(42px,6vw,84px);transform:rotate(-8deg) translateY(-.35em);
  background:linear-gradient(180deg,#fff6c9 0%,#ffd34d 45%,#ff9b1f 70%,#b5530a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
  -webkit-text-stroke:2.5px #4a2203;filter:drop-shadow(0 5px 0 #2a1300) drop-shadow(0 0 18px rgba(255,180,60,.5));font-weight:700}
-.logo-main{position:relative;font-family:Galmuri11,"Black Han Sans",sans-serif;font-size:clamp(66px,9.4vw,150px);white-space:nowrap;letter-spacing:-.02em;
+.logo-main{position:relative;font-family:Galmuri11,"Black Han Sans",sans-serif;font-size:clamp(66px,min(9.4vw,17vh),150px);white-space:nowrap;word-break:keep-all;letter-spacing:-.02em;
  background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 60%) -150% 0/250% 100% no-repeat,
   linear-gradient(180deg,#ffffff 0%,#d6fffb 30%,#2ee6d6 58%,#0b8f86 82%,#055a55 100%);
  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #021e2a;
@@ -984,6 +1017,16 @@ body.cine #joy,body.cine #dashbtn{display:none!important}
  .title-heroes .th{--s:4}.th-1{--s:5!important}
  .title-foot{grid-row:4}
 }
+@media (max-height:767px) and (min-width:900px) and (min-aspect-ratio:1/1){
+ #login.on{grid-template-rows:minmax(min-content,1fr) auto;padding-top:14px;padding-bottom:calc(4px + var(--bottom))}
+ #login .loginpanel{padding:14px 22px 12px}.lp-title{font-size:24px!important;margin-bottom:8px!important}
+ #login .logintabs{margin-bottom:8px}#login .field{margin-bottom:7px}#login .field input{padding-top:8px;padding-bottom:8px}
+ #login .loginpanel .btn.big{padding:10px 18px;font-size:21px}#login .loginpanel>p{margin-top:8px!important;font-size:12px!important;line-height:1.45!important}
+ #login .importbox{margin-top:8px;padding-top:8px}
+ .title-logo{margin-top:1vh}.title-foot{font-size:11px}
+ .title-heroes .th{--s:5}.th-1{--s:6!important}
+}
+@media (max-height:540px) and (min-width:900px){ .title-heroes .th{--s:4}.th-1{--s:5!important} }
 /* ================= MENU CHROME ================= */
 .mlogo{display:flex;align-items:flex-end;gap:.1em}
 .mlogo .accent{background:linear-gradient(180deg,#fff,#bff8f2 35%,#2ee6d6 60%,#0b8f86);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -1436,7 +1479,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="1.4";
+const APP_VERSION="1.4.1";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -4306,7 +4349,7 @@ function stageClear(){
 const DEATH_LEN=3.1;
 function gameOver(){
  if(G.over)return; G.over=true;
- const p=G.player; G.keys={}; G.joy.active=false;
+ const p=G.player; G.keys={}; joyRelease();
  G.dying={t:0,dir:p.face<0?-1:1,stats:fmtTime(G.time)+" 생존 · "+G.kills.toLocaleString()+"마리 처치"};
  $("levelup").classList.remove("on"); $("chest").classList.remove("on");
  screen="dying"; shake(28); G.flash=1; G.hitstop=.22; AudioSys.play("over");
@@ -4346,7 +4389,7 @@ function drawDeathOverlay(ctx,VW,VH){
 }
 function startRun(stageIdx,mode){
  if(!currentProfile){showLogin();return;}
- AudioSys.init(); AudioSys.startMusic(); AudioSys.play("start"); document.body.classList.remove("cine");
+ AudioSys.init(); AudioSys.startMusic(); AudioSys.play("start"); document.body.classList.remove("cine"); joyRelease();
  banked=false; recordsDone=false; _pStatCache=null; newRun(stageIdx,mode||sel.mode);
  G.unlockSnap=unlockedWeaponIds(); G.rubyGain=0;
  G.cam.x=G.player.x;G.cam.y=G.player.y;
@@ -5302,27 +5345,38 @@ const isTouchDevice=()=>("ontouchstart" in window)||navigator.maxTouchPoints>0||
 if(isTouchDevice())document.body.classList.add("touch");
 window.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch"||e.pointerType==="pen")document.body.classList.add("touch"); },true);
 const joyEl=$("joy"),joyBase=$("joybase"),joyKnob=$("joyknob");
-let joyId=null,joyCx=0,joyCy=0;
+let joyId=null,joyTouch=false,joyCx=0,joyCy=0;
 const JOY_MAX=56;
 function joyRest(){ // resting spot comes from CSS
   joyBase.style.left=joyKnob.style.left=joyBase.style.top=joyKnob.style.top="";
   joyEl.classList.remove("active"); }
 function joyLocal(e){ const r=joyEl.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; }
-joyEl.addEventListener("pointerdown",e=>{ if(joyId!==null)return; e.preventDefault(); AudioSys.init();
-  joyId=e.pointerId; try{joyEl.setPointerCapture(e.pointerId);}catch(_){}
+// A finger-up can get lost (system gestures, long-press, a screen change under the finger), so the stick must
+// never wait for one: a new touch always takes over, and a release is also noticed on the whole window.
+function joyRelease(){ joyId=null; joyTouch=false; joyRest();
+  if(G){G.joy.active=false;G.joy.dx=0;G.joy.dy=0;} }
+joyEl.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button!==0)return; e.preventDefault(); AudioSys.init();
+  joyId=e.pointerId; joyTouch=e.pointerType==="touch"; try{joyEl.setPointerCapture(e.pointerId);}catch(_){}
   const p=joyLocal(e); joyCx=p.x; joyCy=p.y;
   joyBase.style.left=joyKnob.style.left=joyCx+"px"; joyBase.style.top=joyKnob.style.top=joyCy+"px";
   joyEl.classList.add("active");
   if(G){G.joy.active=true;G.joy.dx=0;G.joy.dy=0;} });
-joyEl.addEventListener("pointermove",e=>{ if(e.pointerId!==joyId)return; e.preventDefault();
+window.addEventListener("pointermove",e=>{ if(joyId===null||e.pointerId!==joyId)return;
+  if(e.pointerType==="mouse"&&!e.buttons){joyRelease();return;}
   const p=joyLocal(e); let dx=p.x-joyCx,dy=p.y-joyCy; const d=Math.hypot(dx,dy);
   if(d>JOY_MAX){dx*=JOY_MAX/d;dy*=JOY_MAX/d;}
   joyKnob.style.left=(joyCx+dx)+"px"; joyKnob.style.top=(joyCy+dy)+"px";
-  if(G){G.joy.dx=dx/JOY_MAX;G.joy.dy=dy/JOY_MAX;} });
-function joyEnd(e){ if(e.pointerId!==joyId)return; joyId=null; joyRest();
-  if(G){G.joy.active=false;G.joy.dx=0;G.joy.dy=0;} }
-joyEl.addEventListener("pointerup",joyEnd); joyEl.addEventListener("pointercancel",joyEnd);
+  if(G){G.joy.active=true;G.joy.dx=dx/JOY_MAX;G.joy.dy=dy/JOY_MAX;} });
+const joyEnd=e=>{ if(joyId!==null&&e.pointerId===joyId)joyRelease(); };
+for(const ev of ["pointerup","pointercancel"])window.addEventListener(ev,joyEnd,true);
 joyEl.addEventListener("lostpointercapture",joyEnd);
+// the browser's own list of fingers on the glass is the truth: none left on the stick means it is released
+const joyCheck=e=>{ if(joyId!==null&&joyTouch&&![...e.touches].some(t=>t.target===joyEl))joyRelease(); };
+for(const ev of ["touchstart","touchend","touchcancel"])window.addEventListener(ev,joyCheck,{capture:true,passive:true});
+window.addEventListener("blur",joyRelease);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden)joyRelease(); });
+// stops iPad long-press selection, the magnifier and page gestures from stealing the finger
+for(const el of [joyEl,$("dashbtn")])el.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 joyEl.addEventListener("contextmenu",e=>e.preventDefault());
 joyRest();
 $("dashbtn").addEventListener("pointerdown",e=>{e.preventDefault();AudioSys.init();tryDash();});
