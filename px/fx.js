@@ -117,11 +117,12 @@ PX.puddle=function(kind,rArt,f){
 
 /* ---------- boiling acid: a thin see-through film, a broken rim and bubbles, so the ground stays visible ----------
    8 frames; every bubble swells, pops and leaves a little ring of drops. */
-const boilCache={};
-PX.boil=function(rArt,f){
- rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f; if(boilCache[key])return boilCache[key];
+const boilCache={}, EVO_BOIL={"rgba(147,224,90,.62)":"rgba(208,124,240,.7)","rgba(88,200,72,.30)":"rgba(150,70,210,.32)","rgba(88,200,72,.17)":"rgba(150,70,210,.2)","rgba(190,245,140,.9)":"rgba(245,214,90,.95)",
+ "rgba(147,224,90,.9)":"rgba(245,214,90,.9)","rgba(147,224,90,.92)":"rgba(224,160,255,.92)","rgba(210,255,160,.85)":"rgba(255,242,168,.9)"};
+PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
+ rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f+(evo?"e":""); if(boilCache[key])return boilCache[key];
  const n=rArt*2+5, c=(n-1)/2, cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), rnd=PX.rng(rArt*13+5);
- const px=(x,y,col)=>{ g.fillStyle=col; g.fillRect(Math.round(x),Math.round(y),1,1); };
+ const px=(x,y,col)=>{ g.fillStyle=evo?EVO_BOIL[col]||col:col; g.fillRect(Math.round(x),Math.round(y),1,1); };
  const l0=rnd()*6.28, l1=rnd()*6.28, edge=a=>rArt*(.92+.04*Math.sin(a*3+l0)+.03*Math.sin(a*7+l1));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), t=d/edge(a); if(t>1)continue;
    if(d>edge(a)-1.2){ if(Math.sin(a*9+l1+f*.785)>-.35)px(x,y,"rgba(147,224,90,.62)"); }
