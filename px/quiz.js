@@ -50,6 +50,7 @@ const backdrop=()=>PX.cache("quizset",()=>{
 /* podium with a light panel: green / red lamps */
 function podium(g,x,w,col,lit){ const y=FLOOR-9; g.fillStyle=OUT; g.fillRect(x-1,y-1,w+2,20); g.fillStyle=M[2]; g.fillRect(x,y,w,18); g.fillStyle=M[4]; g.fillRect(x,y,w,3); g.fillStyle=M[3]; g.fillRect(x,y+3,2,15);
  g.fillStyle=OUT; g.fillRect(x+4,y+6,w-8,8); g.fillStyle=lit?col[4]:col[1]; g.fillRect(x+5,y+7,w-10,6); if(lit){ g.fillStyle=col[5]; g.fillRect(x+5,y+7,w-10,1); } }
+PX.owl=owlFrame;
 PX.quizScene=function(g,o){
  const t=o.t; g.imageSmoothingEnabled=false; g.drawImage(backdrop(),0,0);
  const glow=o.mood==="right"||o.mood==="win"?"120,255,170":o.mood==="wrong"?"255,90,110":"255,236,170";

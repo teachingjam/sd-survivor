@@ -59,15 +59,29 @@ const PROJ={
  fire:[0,1,2].map(f=>{ const s=orb(R.fire.slice(1),3.6+f*.4,11); return PX.toCanvas(s.outline("#5a1a2a")); }),
  enemy:[0,1].map(f=>{ const s=orb(["#5a0a1a","#a8142e","#e8304a","#ff7a8a","#ffd0d6"],2.6+f*.3,8); return PX.toCanvas(s.outline("#2a0008")); }),
  enemyBig:[0,1].map(f=>{ const s=orb(["#5a0a1a","#a8142e","#e8304a","#ff7a8a","#ffd0d6"],4.4+f*.4,13); return PX.toCanvas(s.outline("#2a0008")); }),
- gravity:[0,1].map(f=>{ const s=orb(R.purple.slice(1),4,12); s.line(0,6+f,11,5-f,"#c8a0e6"); return PX.toCanvas(s.outline()); }),
+ // thrown black hole: pitch-black core, bright accretion ring that spins
+ gravity:[0,1,2,3].map(f=>{ const s=new Spr(19,19), P=R.purple;
+   s.oval(9.5,9.5,7.2,7.2,(x,y,nx,ny)=>{ const d=Math.hypot(nx,ny), a=Math.atan2(ny,nx)+f*Math.PI/4+d*2; return d>.62?(Math.sin(a*2)>.25?"#f0dcff":P[5]):d>.5?P[4]:"#07030f"; });
+   s.line(0,11-f%2,5,10,"#f0dcff"); s.line(13,8,18,7+f%2,"#f0dcff"); s.set(8,8,P[3]); return PX.toCanvas(s.outline("#2a1150")); }),
  orbit:[0,1].map(f=>{ const s=orb(R.crystal.slice(1),3.4+f*.3,10); return PX.toCanvas(s.outline("#1f2a4f")); }),
- acid:[0,1].map(f=>{ const s=new Spr(9,12), A=R.slime;
-   s.ball(4,7,3.4,3.6,A.slice(1),{bias:.4}); s.poly([[4.5,0],[7.4,5.5],[1.6,5.5]],(x,y)=>x<4.5?A[4]:A[3]);
-   s.set(3,5,W); if(f)s.set(2,7,A[5]); return PX.toCanvas(s.outline("#0f2414")); }),
- missile:(()=>{ const s=new Spr(13,7), M=R.metal;
-   s.rect(2,2,8,3,M[4]); s.rect(2,4,8,1,M[3]); s.poly([[10,1.5],[13,3.5],[10,5.5]],"#ef5a6a");
-   s.poly([[1,0],[4,2],[2,2]],"#f08f4f"); s.poly([[1,7],[4,5],[2,5]],"#f08f4f"); s.set(6,3,"#1c1626");
-   return fin(s); })(),
+ // Erlenmeyer flask with bubbling green acid (thrown, so it is drawn rotating)
+ acid:[0,1].map(f=>{ const s=new Spr(15,17), g="#cfeee6", gd="#8fc4bc";
+   s.rect(5,0,5,2,"#e8fff8"); s.rect(6,2,3,4,g); s.rect(6,2,1,4,W);
+   s.poly([[6,5],[9,5],[14.5,15.5],[.5,15.5]],(x,y)=>y>=9+((x+f)%4===0?1:0)?(y===9+f?"#dcffb0":x<5?"#93e05a":x>10?"#2f9a3c":"#58c848"):(x<7?g:gd));
+   s.rect(1,15,13,1,"#2c7d38"); s.set(5,8,W); s.set(4,10,W); s.set(4,11,W);
+   s.set(f?8:6,12,"#e8ffc8"); s.set(f?10:9,11+f,"#e8ffc8"); s.set(7,10-f,"#e8ffc8");
+   return PX.toCanvas(s.outline("#0f2414")); }),
+ meteor:[0,1].map(f=>{ const s=new Spr(15,15);
+   s.ball(7.5,7.5,6.4,6.4,["#5a2a4a","#8f4468","#d06a90","#ffa0c0","#ffe0ee"],{bias:.3}); s.oval(5.5,9,1.6,1.3,"#8f4468"); s.oval(10,6.5,1.3,1.1,"#8f4468"); s.set(5,4,W); if(f)s.set(6,3,W);
+   return PX.toCanvas(s.outline("#3a1228")); }),
+ meteorFoe:[0,1].map(f=>{ const s=new Spr(15,15);
+   s.ball(7.5,7.5,6.4,6.4,["#3a0a12","#7a1a1e","#c43a2a","#ff7a3a","#ffd08a"],{bias:.3}); s.oval(5.5,9,1.6,1.3,"#7a1a1e"); s.oval(10,6.5,1.3,1.1,"#7a1a1e"); s.set(5,4,W); if(f)s.set(6,3,W);
+   return PX.toCanvas(s.outline("#26060a")); }),
+ missile:(()=>{ const s=new Spr(20,11), M=R.metal;
+   s.poly([[0,0],[6,3],[3,4]],"#ef5a6a"); s.poly([[0,11],[6,8],[3,7]],"#c4304a");
+   s.rect(3,3,11,5,M[5]); s.rect(3,3,11,1,W); s.rect(3,6,11,2,M[3]); s.rect(5,3,2,5,"#f5d65a");
+   s.poly([[14,2.5],[20,5.5],[14,8.5]],(x,y)=>y<5?"#ff8a94":"#e0384e"); s.rect(9,4,3,3,"#2f4a85"); s.set(9,4,"#9fd8f4");
+   return PX.toCanvas(s.outline("#140e1e")); })(),
  blade:(()=>{ const s=new Spr(15,15), G=["#2a4a1a","#447a2a","#74b04a","#a8e06a","#e0ffc0"];
    for(let i=0;i<3;i++){ const a=i/3*Math.PI*2; const tx=7+Math.cos(a)*7, ty=7+Math.sin(a)*7, sx=7+Math.cos(a+.9)*4, sy=7+Math.sin(a+.9)*4;
      s.poly([[7,7],[tx,ty],[sx,sy]],(x,y)=>Math.hypot(x-7,y-7)>4.5?G[4]:G[2]); }
@@ -101,6 +115,26 @@ PX.puddle=function(kind,rArt,f){
  return pudCache[key]=PX.toCanvas(s.outline(P.rim));
 };
 
+/* ---------- boiling acid: a thin see-through film, a broken rim and bubbles, so the ground stays visible ----------
+   8 frames; every bubble swells, pops and leaves a little ring of drops. */
+const boilCache={};
+PX.boil=function(rArt,f){
+ rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f; if(boilCache[key])return boilCache[key];
+ const n=rArt*2+5, c=(n-1)/2, cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), rnd=PX.rng(rArt*13+5);
+ const px=(x,y,col)=>{ g.fillStyle=col; g.fillRect(Math.round(x),Math.round(y),1,1); };
+ const l0=rnd()*6.28, l1=rnd()*6.28, edge=a=>rArt*(.92+.04*Math.sin(a*3+l0)+.03*Math.sin(a*7+l1));
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), t=d/edge(a); if(t>1)continue;
+   if(d>edge(a)-1.2){ if(Math.sin(a*9+l1+f*.785)>-.35)px(x,y,"rgba(147,224,90,.62)"); }
+   else px(x,y,((x+y)&1)&&t>.72?"rgba(88,200,72,.30)":"rgba(88,200,72,.17)"); }
+ const count=Math.round(rArt*rArt/42)+4;
+ for(let i=0;i<count;i++){ const a=rnd()*6.28, r=Math.sqrt(rnd())*rArt*.84, bx=Math.round(c+Math.cos(a)*r), by=Math.round(c+Math.sin(a)*r), big=rnd()<.4, ph=(f+(rnd()*8|0))%8;
+   if(ph<2)px(bx,by,"rgba(190,245,140,.9)");
+   else if(ph<4||(ph<6&&!big)){ for(const [ox,oy] of [[0,-1],[-1,0],[1,0],[0,1]])px(bx+ox,by+oy,"rgba(147,224,90,.9)"); px(bx,by-1,"#f2ffe0"); }
+   else if(ph<6){ for(const [ox,oy] of [[-1,-2],[0,-2],[1,-2],[-2,-1],[-2,0],[-2,1],[2,-1],[2,0],[2,1],[-1,2],[0,2],[1,2]])px(bx+ox,by+oy,"rgba(147,224,90,.92)"); px(bx-1,by-1,"#f2ffe0"); px(bx,by-1,"rgba(242,255,224,.7)"); }
+   else if(ph===6){ for(const [ox,oy] of [[-2,-3],[2,-3],[-3,0],[3,0],[0,-4]])px(bx+ox,by+oy,"rgba(210,255,160,.85)"); } }
+ return boilCache[key]=cv;
+};
+
 /* ---------- 3x5 pixel digits ---------- */
 const FONT={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001",
  "5":"111100111001111","6":"111100111101111","7":"111001010010010","8":"111101111101111","9":"111101111001111",
@@ -113,7 +147,7 @@ PX.glyph=function(ch,color){ const k=ch+color; if(glyphCache[k])return glyphCach
  return glyphCache[k]=PX.toCanvas(s.outline("#140e1e")); };
 
 PX.fxGallery=()=>[["gems",[...GEMS.s,...GEMS.m,...GEMS.l]],["pickups",[...PICK.heart,PICK.coin[0],PICK.magnet[0],...PICK.bomb,...PICK.chest]],
- ["equip",Object.values(EQUIP)],["proj",[...PROJ.fire,...PROJ.enemy,...PROJ.enemyBig,...PROJ.gravity,...PROJ.orbit,...PROJ.acid,PROJ.missile,PROJ.blade]],
+ ["equip",Object.values(EQUIP)],["proj",[...PROJ.fire,...PROJ.enemy,...PROJ.enemyBig,...PROJ.gravity,...PROJ.orbit,...PROJ.acid,...PROJ.meteor,...PROJ.meteorFoe,PROJ.missile,PROJ.blade]],
  ["puddle",[0,1,2,3].map(f=>PX.puddle("acid",24,f)).concat([0,1].map(f=>PX.puddle("toxic",20,f)))],
  ["font",[..."0123456789-+"].map(c=>PX.glyph(c,"#ffffff"))]];
 })();
