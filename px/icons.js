@@ -115,6 +115,13 @@ const DEF={
  admin(){ const s=S(); ring(s,8,8,7.4,2.4,(x,y)=>x+y<15?M[4]:M[3]);
    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; s.rect(Math.round(8+Math.cos(a)*7)-1,Math.round(8+Math.sin(a)*7)-1,2,2,M[3]); }
    s.ball(8,8,3.2,3.2,G.slice(2),{bias:.3}); s.set(7,7,W); return s; },
+ reroll(){ const s=S(); ring(s,8,8,7,2.6,(x,y)=>x+y<15?Gr[5]:Gr[3]);
+   for(let y=0;y<16;y++)for(let x=0;x<16;x++){ if((x>7&&y<8&&y>4)||(x<8&&y>7&&y<11))s.set(x,y,null); }
+   s.poly([[9,8],[16,8],[12.5,12]],Gr[3]); s.poly([[0,8],[7,8],[3.5,4]],Gr[5]); return s; },
+ skip(){ const s=S(); s.poly([[1,2],[7,8],[1,14]],(x,y)=>y<8?I[4]:I[2]); s.poly([[7,2],[13,8],[7,14]],(x,y)=>y<8?I[4]:I[2]); s.rect(13,2,2,12,I[3]); s.set(2,5,W); s.set(8,5,W); return s; },
+ quiz(){ const s=S(); s.ball(8,8,7.6,7.6,P.slice(1),{bias:.25});
+   [[5,4],[6,3],[7,3],[8,3],[9,3],[10,4],[10,5],[10,6],[9,7],[8,8],[7,9],[7,10]].forEach(([x,y])=>{ s.set(x,y,G[5]); s.set(x,y+1,G[4]); });
+   s.rect(7,12,2,2,G[5]); s.set(5,5,G[4]); return s; },
  xp(){ const s=S(); star(s,8,8.5,7.6,3.4,(x,y)=>x+y<14?C[5]:C[3]); s.ball(8,8.5,2,2,[C[4],C[5],W]); return s; },
 };
 const cache={};
