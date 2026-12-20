@@ -462,7 +462,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .startinfo h3{font-family:Galmuri11,"Jua",sans-serif;font-weight:700;font-size:19px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .startinfo h3 small{font-family:"Pretendard Variable",Pretendard,sans-serif;font-size:13px;color:var(--dim);margin-left:4px}
 .startinfo p{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.startinfo .sci{color:#8fd8ce}
+.startinfo .sci{color:#8fd8ce}.startinfo .stagepat{color:#ffb8c4}
 .startbar .btn.big{flex:none;font-size:24px;padding:14px 30px}
 /* other tabs: lay out wide so they fit without scrolling */
 #tab-shop.on{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
@@ -1398,6 +1398,7 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 <script src="px/icons.js"></script>
 <script src="px/quiz.js"></script>
 <script src="px/evo.js"></script>
+<script src="px/stage.js"></script>
 <script src="quiz.js"></script>
 <script>
 "use strict";
@@ -1412,27 +1413,27 @@ const CHARS=[
 ];
 const STAGES=[
  {id:0,name:"1장 · 열 실험실",short:"열 실험실",bossAt:300,boss:"golem",bossName:"크리스탈 골렘",move:"stomp",pats:["charge", "slam", "fan", "radial", "summon"],summon:"slime",dark:0.16,bossSpeed:52,floor:"#162c63",floor2:"#0e1d44",grid:"rgba(62,166,255,.16)",accent:"#3ea6ff",prop:"#2b6cb8",
-  desc:"폭주한 실험실. 슬라임과 박쥐가 몰려와요.",story:"실험실 크리스탈이 폭주했다! 첫 번째 조각을 되찾아라.",sci:"열은 뜨거운 곳에서 차가운 곳으로 이동해요."},
+  desc:"폭주한 실험실. 바닥에서 뜨거운 열기가 솟구쳐요.",story:"실험실 크리스탈이 폭주했다! 첫 번째 조각을 되찾아라.",sci:"열은 뜨거운 곳에서 차가운 곳으로 이동해요."},
  {id:1,name:"2장 · 전기 도시",short:"전기 도시",bossAt:300,boss:"queen",bossName:"드론 퀸",move:"fly",pats:["spiral", "fan", "homing", "radial", "summon"],summon:"drone",dark:0.18,bossSpeed:58,floor:"#241c58",floor2:"#161038",grid:"rgba(160,107,255,.18)",accent:"#a06bff",prop:"#5b3ea8",
-  desc:"드론 떼가 도시를 점령했어요. 원거리 공격을 조심하세요.",story:"도시의 전기가 끊겼다. 드론 퀸이 송전탑을 점령했어!",sci:"전기는 회로를 따라 흐르고, 자석은 철을 끌어당겨요."},
+  desc:"드론이 점령한 도시. 전기 울타리가 길을 막아요.",story:"도시의 전기가 끊겼다. 드론 퀸이 송전탑을 점령했어!",sci:"전기는 회로를 따라 흐르고, 자석은 철을 끌어당겨요."},
  {id:2,name:"3장 · 산성 늪지",short:"산성 늪지",bossAt:300,boss:"slimeking",bossName:"산성 슬라임 킹",move:"hop",pats:["puddles", "eruption", "summon", "slam", "radial"],summon:"splitter",dark:0.14,bossSpeed:50,floor:"#144034",floor2:"#0a2820",grid:"rgba(84,224,138,.15)",accent:"#54e08a",prop:"#1f7a4d",
-  desc:"녹이는 산성 웅덩이와 분열 슬라임이 가득해요.",story:"늪지의 산성 안개가 마을로 번지고 있다.",sci:"산성 용액은 금속과 탄산칼슘을 녹일 수 있어요."},
+  desc:"산성 비가 내리는 늪. 분열 슬라임이 가득해요.",story:"늪지의 산성 안개가 마을로 번지고 있다.",sci:"산성 용액은 금속과 탄산칼슘을 녹일 수 있어요."},
  {id:3,name:"4장 · 서리 동굴",short:"서리 동굴",bossAt:300,boss:"golem",bossName:"서리 야수왕",move:"stomp",pats:["charge", "shockwave", "slam", "cross", "summon"],summon:"ghost",dark:0.12,bossSpeed:56,floor:"#123a52",floor2:"#0a2438",grid:"rgba(127,231,255,.16)",accent:"#7fe7ff",prop:"#2b7ea8",
-  desc:"얼어붙은 동굴. 유령과 거미가 어둠 속에서 노려봐요.",story:"동굴 깊은 곳, 서리 야수왕이 얼음 속 크리스탈 조각을 지키고 있다.",sci:"온도가 낮아지면 물이 얼어 부피가 커져요."},
+  desc:"얼어붙은 동굴. 눈보라가 몸을 밀어내고 고드름이 떨어져요.",story:"동굴 깊은 곳, 서리 야수왕이 얼음 속 크리스탈 조각을 지키고 있다.",sci:"온도가 낮아지면 물이 얼어 부피가 커져요."},
  {id:4,name:"5장 · 버섯 숲",short:"버섯 숲",bossAt:300,boss:"slimeking",bossName:"포자 버섯 대왕",move:"hop",pats:["puddles", "fan", "summon", "eruption", "radial"],summon:"shroom",dark:0.18,bossSpeed:44,floor:"#1d3a1e",floor2:"#10240f",grid:"rgba(163,230,53,.14)",accent:"#a3e635",prop:"#4d7a1f",
-  desc:"포자를 뿌리는 버섯 몬스터가 숲을 뒤덮었어요.",story:"포자 버섯 대왕이 숲을 뒤덮었다. 포자 안개를 조심해!",sci:"버섯은 포자로 번식하는 균류예요."},
+  desc:"버섯이 뒤덮은 숲. 포자 감옥에 갇히기 전에 빠져나오세요.",story:"포자 버섯 대왕이 숲을 뒤덮었다. 포자 안개를 조심해!",sci:"버섯은 포자로 번식하는 균류예요."},
  {id:5,name:"6장 · 그림자 공장",short:"그림자 공장",bossAt:300,boss:"queen",bossName:"톱니 거미 공장장",move:"stomp",pats:["spiral", "beam", "cross", "homing", "summon"],summon:"drone",dark:0.16,bossSpeed:54,floor:"#2a2438",floor2:"#171221",grid:"rgba(255,176,58,.13)",accent:"#ffb03a",prop:"#6b5510",
-  desc:"멈춰버린 공장. 기계 몬스터가 다시 움직이기 시작했어요.",story:"톱니 거미 공장장이 폐공장의 기계를 깨웠다!",sci:"기계는 에너지를 운동 에너지로 바꿔요."},
+  desc:"다시 움직이는 공장. 커다란 톱날이 사방에서 달려와요.",story:"톱니 거미 공장장이 폐공장의 기계를 깨웠다!",sci:"기계는 에너지를 운동 에너지로 바꿔요."},
  {id:6,name:"7장 · 용암 화산",short:"용암 화산",bossAt:300,boss:"golem",bossName:"용암 거북 대왕",move:"stomp",pats:["meteors", "shockwave", "slam", "eruption", "radial"],summon:"runner",dark:0.1,bossSpeed:42,floor:"#3d1a12",floor2:"#260e08",grid:"rgba(255,122,47,.16)",accent:"#ff7a2f",prop:"#8f3a12",
-  desc:"뜨거운 화산 지대. 빠른 몬스터가 사방에서 달려들어요.",story:"화산이 깨어나려 한다. 용암 거북 대왕을 막아야 해!",sci:"마그마가 지표로 나오면 용암이 돼요."},
+  desc:"뜨거운 화산 지대. 하늘에서 바위가, 땅에서 지렁이가 덮쳐요.",story:"화산이 깨어나려 한다. 용암 거북 대왕을 막아야 해!",sci:"마그마가 지표로 나오면 용암이 돼요."},
  {id:7,name:"8장 · 독안개 늪",short:"독안개 늪",bossAt:300,boss:"slimeking",bossName:"독 두꺼비 대왕",move:"hop",pats:["puddles", "homing", "charge", "cross", "fan"],summon:"spitter",dark:0.14,bossSpeed:50,floor:"#2e3312",floor2:"#1c200a",grid:"rgba(190,242,100,.13)",accent:"#bef264",prop:"#5e6b1f",
-  desc:"독안개가 자욱한 늪. 산성 몬스터가 떼로 몰려와요.",story:"독안개 너머에서 독 두꺼비 대왕의 울음소리가 들린다.",sci:"기체는 퍼져 나가며 섞이는 성질이 있어요(확산)."},
+  desc:"독안개가 자욱한 늪. 안전한 곳을 찾아 뛰어야 해요.",story:"독안개 너머에서 독 두꺼비 대왕의 울음소리가 들린다.",sci:"기체는 퍼져 나가며 섞이는 성질이 있어요(확산)."},
  {id:8,name:"9장 · 번개 하늘섬",short:"번개 하늘섬",bossAt:300,boss:"queen",bossName:"번개 와이번",move:"fly",pats:["spiral", "beam", "multicharge", "meteors", "charge"],summon:"bee",dark:0.3,bossSpeed:64,floor:"#1a2a5e",floor2:"#101a3d",grid:"rgba(255,211,77,.14)",accent:"#ffd34d",prop:"#8a6d1f",
-  desc:"구름 위 하늘섬. 번개 드론과 벌 떼가 습격해요.",story:"하늘섬의 번개 크리스탈을 번개 와이번이 노리고 있다.",sci:"번개는 구름과 땅 사이의 큰 전기 방전이에요."},
+  desc:"구름 위 하늘섬. 낙뢰가 끝까지 따라와요.",story:"하늘섬의 번개 크리스탈을 번개 와이번이 노리고 있다.",sci:"번개는 구름과 땅 사이의 큰 전기 방전이에요."},
  {id:9,name:"10장 · 빛의 신전",short:"빛의 신전",bossAt:300,boss:"chaos",bossName:"프리즘 수호기사",move:"fly",pats:["cross", "beam", "blink", "fan", "radial", "summon"],summon:"ghost",dark:0.42,bossSpeed:58,floor:"#33305e",floor2:"#1e1c3d",grid:"rgba(255,255,255,.13)",accent:"#e0e7ff",prop:"#5b5ea8",
-  desc:"빛이 가득한 신전. 모든 몬스터가 크리스탈을 지키고 있어요.",story:"프리즘 수호기사가 빛 크리스탈을 지키고 있다. 어둠에 물들기 전에 되찾아라!",sci:"빛은 프리즘에서 꺾이며 여러 색으로 나뉘어요."},
+  desc:"빛이 가득한 신전. 빛기둥이 시곗바늘처럼 돌아요.",story:"프리즘 수호기사가 빛 크리스탈을 지키고 있다. 어둠에 물들기 전에 되찾아라!",sci:"빛은 프리즘에서 꺾이며 여러 색으로 나뉘어요."},
  {id:10,name:"11장 · 혼돈의 균열",short:"혼돈의 균열",bossAt:300,boss:"chaos",bossName:"혼돈의 눈",move:"fly",pats:["spiral", "vortex", "meteors", "blink", "homing", "puddles"],summon:"bat",dark:0.14,bossSpeed:54,floor:"#3c1842",floor2:"#240e2a",grid:"rgba(255,95,162,.16)",accent:"#ff5fa2",prop:"#8f2b5e",
-  desc:"차원이 찢어진 균열. 가장 강한 몬스터들이 쏟아져 나와요.",story:"균열 너머 혼돈의 눈이 이쪽을 바라보고 있다. 마지막 조각만 남았다!",sci:"빛의 속도는 우주에서 가장 빨라요."},
+  desc:"차원이 찢어진 균열. 소용돌이가 모든 것을 빨아들여요.",story:"균열 너머 혼돈의 눈이 이쪽을 바라보고 있다. 마지막 조각만 남았다!",sci:"빛의 속도는 우주에서 가장 빨라요."},
  {id:11,name:"최종장 · 최종 코어",short:"최종 코어",bossAt:300,boss:"chaos",bossName:"최종 코어 드래곤",move:"fly",pats:["multicharge", "beam", "spiral", "meteors", "blink", "vortex", "summon"],summon:"drone",dark:0.16,bossSpeed:60,floor:"#2b0f2e",floor2:"#18081c",grid:"rgba(255,84,112,.18)",accent:"#ff5470",prop:"#7a1230",
   desc:"최종 결전. 최종 코어 드래곤을 쓰러뜨리고 세상을 구하세요!",story:"모든 조각이 모였다. 최종 코어 드래곤과의 결전이다!",sci:"에너지는 형태가 바뀔 뿐 사라지지 않아요."},
 ];
@@ -1504,7 +1505,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="1.8";
+const APP_VERSION="1.9";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -1565,7 +1566,8 @@ const MISSIONS=[
  cumul("shop20","power","단골손님","상점 강화 단계를 모두 합쳐 20단계",300,20,upTotal,{cat:5,ruby:2}),
  cumul("shop50","power","상점 명예 회원","상점 강화 단계를 모두 합쳐 50단계",1000,50,upTotal,{cat:5,ruby:6}),
  {cat:5,id:"twincore",icon:"duplicate",name:"쌍둥이 코어의 주인",desc:"상점에서 쌍둥이 코어 얻기",reward:500,ruby:3,check:()=>meta.up.proj>=1},
- cumul("cxmon","xp","몬스터 박사","모든 종류의 몬스터 만나 보기",200,12,()=>countOf(Object.assign({},meta.codex.monSeen,meta.codex.mon),Object.keys(ETYPES)),{cat:6,ruby:1}),
+ cumul("cxmon","xp","몬스터 박사","서로 다른 몬스터 12종 만나 보기",200,12,()=>countOf(Object.assign({},meta.codex.monSeen,meta.codex.mon),Object.keys(ETYPES)),{cat:6,ruby:1}),
+ cumul("cxmon24","xp","몬스터 척척박사","몬스터 24종을 모두 만나 보기",800,24,()=>countOf(Object.assign({},meta.codex.monSeen,meta.codex.mon),Object.keys(ETYPES)),{cat:6,ruby:5}),
  cumul("cxboss","xp","보스 도감 완성","스테이지 보스 12마리를 모두 쓰러뜨리기",800,12,()=>countOf(meta.codex.boss,STAGES.map((_,i)=>i)),{cat:6,ruby:5}),
  cumul("cxwpn","xp","무기 박사","무기 12종을 모두 써 보기",300,12,()=>countOf(meta.codex.wpn,Object.keys(WEAPONS)),{cat:6,ruby:2}),
  cumul("cxevo","xp","진화 도감 완성","무기 12종을 모두 진화시켜 보기",1000,12,()=>countOf(meta.codex.evo,Object.keys(WEAPONS)),{cat:6,ruby:6}),
@@ -1590,6 +1592,19 @@ const ETYPES={
  shroom:{hp:32,speed:60,r:18,dmg:9,xp:3,color:"#fca5a5",color2:"#b91c1c"},
  spider:{hp:24,speed:106,r:16,dmg:11,xp:3,color:"#a8a29e",color2:"#44403c"},
  bee:{hp:11,speed:152,r:12,dmg:8,xp:2,color:"#fde047",color2:"#854d0e"},
+ // one more for every chapter from 2 on; how they behave: px/stage.js
+ volt:{hp:26,speed:84,r:15,dmg:9,xp:2,color:"#f5d65a",color2:"#a8782a"},
+ snail:{hp:95,speed:40,r:20,dmg:11,xp:5,color:"#9a6cc4",color2:"#4f2f78"},
+ icer:{hp:28,speed:72,r:16,dmg:9,xp:2,color:"#c6ecf5",color2:"#5d9cc0"},
+ drummer:{hp:60,speed:62,r:19,dmg:9,xp:4,color:"#ffb35a",color2:"#a8323a"},
+ toybox:{hp:130,speed:30,r:22,dmg:12,xp:6,color:"#97a3bd",color2:"#454d68"},
+ cog:{hp:8,speed:235,r:12,dmg:8,xp:1,color:"#f5d65a",color2:"#a8782a"},
+ worm:{hp:56,speed:125,r:18,dmg:13,xp:5,color:"#ff8a3a",color2:"#8f2a1c"},
+ mortar:{hp:55,speed:60,r:20,dmg:11,xp:4,color:"#b8b868",color2:"#45562c"},
+ cloud:{hp:34,speed:118,r:18,dmg:11,xp:3,color:"#8592ad",color2:"#3e465e"},
+ mirror:{hp:30,speed:80,r:16,dmg:10,xp:3,color:"#c6ecf5",color2:"#d8a83a"},
+ bones:{hp:30,speed:86,r:15,dmg:11,xp:2,color:"#d8d0e0",color2:"#6a5a7e"},
+ sentinel:{hp:190,speed:40,r:28,dmg:14,xp:9,color:"#8a6ca0",color2:"#3a2a4e"},
 };
 /* ================= META / SESSION ================= */
 function makeMeta(){return {gold:100,ruby:0,codex:{mon:{},monSeen:{},boss:{},bossSeen:{},wpn:{},evo:{},psv:{}},up:{hp:0,dmg:0,spd:0,mag:0,arm:0,luck:0,crit:0,cd:0,area:0,regen:0,xp:0,proj:0,revive:0,reroll:0,skip:0},unlocked:0,
@@ -1843,7 +1858,7 @@ const COURSE=[0,1,2,3,4,5,6,7,8,9,10,11], COURSE_DIFF=1;
 function travel(){
  const p=G.player; G.depth++; G.stage=COURSE[G.depth%COURSE.length]; G.st=STAGES[G.stage];
  for(const e of G.enemies)if(!e.dead&&onScreen(e.x,e.y,40))burst(e.x,e.y,6,"#ffffff",260,4);
- G.enemies=[]; G.boss=null; G.eprojs=[]; G.rings=[]; G.stampede=null; G.shockwaves=[]; G.marks=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true);
+ G.enemies=[]; G.boss=null; G.eprojs=[]; G.rings=[]; G.stampede=null; Stage.clear(); G.shockwaves=[]; G.marks=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true);
  G.props=[]; placeProps(G.stage,[p].concat(G.pickups)); G.flash=1; shake(10); AudioSys.play("start");
  banner((G.depth+1)+"번째 무대 · "+G.st.short,"몬스터가 더 강해졌어요! 보스: "+G.st.bossName);
  PX.floorSoon(COURSE[(G.depth+1)%COURSE.length]);
@@ -1856,7 +1871,7 @@ function newRun(stageIdx,mode){
  G={stage:stageIdx,mode:mode||"story",trial:false,diff,st,ch,time:0,kills:0,gold:0,level:1,xp:0,xpNext:XP_EARLY[0],
    bossAt:st.bossAt,nextBossAt:300,bossCount:0,bossSpawned:false,boss:null,over:false,clearTimer:-1,
    combo:0,comboTimer:0,maxCombo:0,newMissions:[],pickupStreak:0,pickupTimer:0,damageDealt:0,evolutions:0,bossKills:0,rerollsUsed:0,skipsUsed:0,freeReroll:meta.up.reroll,freeSkip:meta.up.skip,revives:meta.up.revive,hits:0,won:false,leechT:-1,leechHealed:0,
-   spawnTimer:0,eventTimer:55,eliteTimer:105,shake:0,flash:0,hitstop:0,minuteMark:0,dustT:0,
+   spawnTimer:0,eventTimer:55,eliteTimer:105,shake:0,flash:0,hitstop:0,stopCd:0,haz:[],pat:null,patNext:null,patWait:null,patKey:null,patSeen:{},minuteMark:0,dustT:0,
    player:{x:0,y:0,vx:0,vy:0,r:19,hp:maxhp,maxhp,speed:ch.speed*(1+meta.up.spd*.03),
      face:1,moveAng:0,moving:false,iframe:0,dashCd:0,dashT:0,dashAng:0,runDist:0,lastStep:-1,hurtFlash:0,rollDir:1},
    weapons:{},passives:{},enemies:[],projs:[],eprojs:[],gems:[],pickups:[],zones:[],particles:[],
@@ -1937,8 +1952,8 @@ function spawnEnemy(type,x,y,opts){
  const e={type,x,y,vx:0,vy:0,r:base.r*(elite?1.9:1),hp,maxhp:hp,speed:base.speed*sc.speed*rand(.9,1.1)*(elite?.82:1),
    dmg:base.dmg*sc.dmg*(elite?1.7:1),xp:base.xp*(elite?24:1),elite,boss:false,flash:0,slowT:0,freezeT:0,burnT:0,burnDps:0,
    seed:Math.random()*20,shootCd:rand(1.2,2.4),stateT:rand(0,2),state:0,orbitCd:0,frostId:-1,kbX:0,kbY:0,dead:false,wob:rand(0,9),hitT:0,animDist:rand(0,80),face:1,
-   tx:.01,ty:.01,va:99,fade:false,shots:0,stateMax:.8,march:null,marchT:.01,ring:null,ringA:.01,midboss:false}; // every field from the start: keeps the browser's fast path for 300 monsters
- G.enemies.push(e); meta.codex.monSeen[type]=1;
+   tx:.01,ty:.01,va:99,fade:false,shots:0,stateMax:.8,march:null,marchT:.01,ring:null,ringA:.01,midboss:false,mate:opts.mate||null,lead:false,rush:0,revived:false}; // every field from the start: keeps the browser's fast path for 300 monsters
+ G.enemies.push(e); meta.codex.monSeen[type]=1; Stage.born(e,x,y);
  if(MON_HINT[type]&&!G.tut){ const h=meta.monHint||(meta.monHint={}); if(!h[type]){ h[type]=1; toast(MON_INFO[type][0]+": "+MON_HINT[type]); } } // once per account
  return e;
 }
@@ -1949,7 +1964,7 @@ function spawnPos(minD,maxD){
  const a=Math.atan2(-p.y,-p.x)+rand(-.6,.6); return {x:p.x+Math.cos(a)*minD,y:p.y+Math.sin(a)*minD};
 }
 function composition(){
- const m=G.time/60,s=G.stage,pool=[["slime",10]];
+ const m=G.time/60,s=G.stage,pool=[["slime",10]], own=Stage.pickType(m); if(own)return own; // the monsters of this chapter
  const from=(t,w,s0,early)=>(m>t||(s>=s0&&m>early))&&w; // minute it appears; from stage s0 on already at minute "early": one new kind after another
  const add=(k,t,w,s0,early)=>{ if(from(t,w,s0,early))pool.push([k,w]); };
  add("bat",.5,4+s*.4,1,.25); add("drone",1.2,2.4+s*.5,1,.6); add("bee",1.8,2.5+s*.3,2,1.1); add("spitter",2.2,1.8+s*.45,1,.9); add("shroom",2.6,2+s*.5,2,.75); add("ghost",3,2.2+s*.4,3,.45);
@@ -2000,7 +2015,7 @@ function director(dt){
  } else if(!G.bossSpawned&&G.time>=G.bossAt) spawnBoss();
 }
 /* red pools of the monsters; the oldest of its kind goes first when there are too many */
-function foeZone(o,x,y){ const same=G.zones.filter(z=>z.hostile&&!!z.web===!!o.web&&!z.meteor&&!z.spike&&!z.warn); if(same.length>=(o.web?10:14))same[0].t=Math.max(same[0].t,same[0].ttl-.4);
+function foeZone(o,x,y){ const same=G.zones.filter(z=>z.hostile&&!!z.web===!!o.web&&!!z.trail===!!o.trail&&!z.meteor&&!z.spike&&!z.warn); if(same.length>=(o.web?10:o.trail?18:14))same[0].t=Math.max(same[0].t,same[0].ttl-.4);
  G.zones.push(Object.assign({x,y,dps:0,t:0,delayMax:o.delay,hostile:true},o)); }
 /* ---- scheduled events ---- */
 const HORDES=["swarm","stampede","bees","ghosts","all"];
@@ -2097,7 +2112,7 @@ function nextEventLabel(){
  return name+"까지 "+fmtTime(Math.max(0,next-G.time));
 }
 function spawnBoss(){
- G.bossSpawned=true; G.bossCount++;
+ G.bossSpawned=true; G.bossCount++; Stage.clear();
  const p=G.player,pos=spawnPos(520,560);
  /* very-hard late stages ramp extra: stage 12 there is tuned to need several +9 items */
  const vhRamp=(G.diff.id==="veryhard"&&G.stage>=9)?1+(G.stage-8)*.2:1;
@@ -2141,7 +2156,7 @@ function damageEnemy(e,dmg,opts){
  if(st.leech>0){ if(G.time-G.leechT>=1){G.leechT=G.time;G.leechHealed=0;}
    const cap=4+((G.passives.leech||0)*1.5),heal=Math.min(dmg*st.leech,Math.max(0,cap-G.leechHealed));
    G.leechHealed+=heal; G.player.hp=Math.min(G.player.maxhp,G.player.hp+heal); }
- if(crit&&!e.boss)G.hitstop=Math.max(G.hitstop,.028);
+ if(crit&&!e.boss&&!opts.wave&&G.stopCd<=0){ G.hitstop=Math.max(G.hitstop,.028); G.stopCd=.8; } // a tiny pause for a critical hit, but never one after another: that looked like dropped frames
  if(opts.kb&&!e.boss){ const resist=e.type==="brute"||e.elite||e.ring?.25:1;
    e.kbX+=Math.cos(opts.ang)*opts.kb*resist; e.kbY+=Math.sin(opts.ang)*opts.kb*resist; }
  if(opts.slow){e.slowT=Math.max(e.slowT,opts.slow);}
@@ -2155,7 +2170,7 @@ function damageEnemy(e,dmg,opts){
 }
 const COMBO_GOLD={100:15,250:25,500:40,1000:70,2000:120,3000:150}; // one-off milestones per combo chain
 function killEnemy(e){
- if(e.dead)return; e.dead=true; G.kills++;
+ if(e.dead||Stage.dying(e))return; e.dead=true; G.kills++;
  if(e.boss)meta.codex.boss[e.bossIdx]=(meta.codex.boss[e.bossIdx]||0)+1;
  else meta.codex.mon[e.type]=(meta.codex.mon[e.type]||0)+1;
  G.combo++; G.comboTimer=2.6; G.maxCombo=Math.max(G.maxCombo,G.combo);
@@ -2164,7 +2179,7 @@ function killEnemy(e){
  burst(e.x,e.y,e.boss?30:8,"#ffffff",200,3);
  G.novas.push({x:e.x,y:e.y,r:8,maxR:e.boss?190:e.elite?110:58,dmg:0,freeze:0,id:Math.random(),hit:new Set(),
    visualOnly:true,puff:true,color:"#ffffff"});
- if(e.boss||e.elite)G.hitstop=Math.max(G.hitstop,e.boss?.12:.06);
+ if(e.boss||e.elite&&G.stopCd<=.5)G.stopCd=.8,G.hitstop=Math.max(G.hitstop,e.boss?.12:.06);
  AudioSys.play(e.boss?"bigexplode":e.elite?"bigkill":"kill");
  if(e.type==="shroom"&&!e.elite)
    foeZone({r:66,delay:.45,ttl:3.8,poison:true,dmg:e.dmg*.68},e.x,e.y);
@@ -2186,7 +2201,7 @@ function killEnemy(e){
      G.clearTimer=5;
      for(const o of G.enemies){ if(o===e||o.dead)continue; o.dead=true;
        burst(o.x,o.y,10,ETYPES[o.type]?ETYPES[o.type].color:"#fff",260,4); }
-     G.eprojs=[]; G.rings=[]; G.stampede=null; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true); }
+     G.eprojs=[]; G.rings=[]; G.stampede=null; Stage.clear(); G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true); }
  } else if(e.elite){ addGold(rand(25,45)+G.stage*3);
    G.pickups.push({kind:"chest",x:e.x,y:e.y,t:0});
    if(G.mode!=="endless"||Math.random()<BAL.endlessMidbossItem)
@@ -2448,7 +2463,7 @@ function update(dt){
      const dx=e.x-nv.x,dy=e.y-nv.y,d2=dx*dx+dy*dy,lo=nv.r-46-e.r,hi=nv.r+46+e.r;
      if(d2<hi*hi&&(lo<=0||d2>lo*lo)&&!e.fade&&!nv.hit.has(e)){ nv.hit.add(e);
        damageEnemy(e,nv.dmg,{kb:nv.kb||240,ang:Math.atan2(e.y-nv.y,e.x-nv.x),freeze:nv.freeze,
-         slow:nv.slow||1.6,color:nv.color||"#a5ecff"}); } } }
+         slow:nv.slow||1.6,color:nv.color||"#a5ecff",wave:true}); } } }
  G.novas=G.novas.filter(nv=>nv.r<nv.maxR);
  // --- boss shockwave rings (roll through them: dash i-frames dodge the hit)
  for(const sw of G.shockwaves){ sw.r+=sw.speed*dt;
@@ -2516,7 +2531,7 @@ function update(dt){
  G.eprojs=G.eprojs.filter(pr=>!pr.dead&&pr.t<(pr.ttl||5)&&Math.hypot(pr.x,pr.y)<ARENA_R+80);
  // --- enemies
  updateEnemies(dt);
- updateRings(dt); updateStampede(dt);
+ updateRings(dt); updateStampede(dt); Stage.tick(dt);
  // --- gems & pickups
  for(const g of G.gems){ if(g.dead)continue; g.t+=dt; const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);
    if(d<st.magnet||g.mag||G.clearTimer>0){ g.mag=true; const sp=G.clearTimer>0?Math.max(900,d*2.2):lerp(900,340,clamp(d/420,0,1));
@@ -2640,10 +2655,11 @@ function updateEnemies(dt){
      if(Math.random()<.4)G.particles.push({x:e.x+rand(-e.r,e.r)*.7,y:e.y-e.r*.5,vx:0,vy:-90,t:0,ttl:.4,color:"#ff7a2f",size:4,grav:0});
      if(e.hp<=0){killEnemy(e);continue;}}
    const dx=p.x-e.x,dy=p.y-e.y,d=Math.max(1,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);
-   let sp=e.speed*(e.slowT>0?.55:1); if(e.freezeT>0)sp=0;
+   let sp=e.speed*(e.slowT>0?.55:1); if(e.rush>0){ e.rush-=dt; sp*=1.55; } if(e.freezeT>0)sp=0;
    let mvx=0,mvy=0;
    if(e.boss) bossAI(e,dt,ang,d);
    else if(e.ring){ /* encirclement wall: position set in formation by updateRings */ }
+   else if(Stage.AI[e.type]){ const mv=Stage.MV; mv.x=mv.y=0; Stage.AI[e.type](e,dt,ang,d,sp); if(e.dead)continue; mvx=mv.x; mvy=mv.y; } // monsters of one chapter
    else if(e.march){ mvx=e.march.x; mvy=e.march.y; e.marchT-=dt; if(e.marchT<=0){ e.dead=true; continue; } } // the herd runs through and is gone
    else if(e.type==="bat"){ // swoops past the hero, then swings around: it cannot turn sharply
      if(e.va===99)e.va=ang; let df=ang-e.va; while(df>Math.PI)df-=Math.PI*2; while(df<-Math.PI)df+=Math.PI*2;
@@ -2716,7 +2732,7 @@ function updateEnemies(dt){
    if(dt>0){ e.vx=(e.x-ePrevX)/dt; e.vy=(e.y-ePrevY)/dt;
      if(Math.abs(e.vx)>34)e.face=e.vx>0?1:-1; }
    // touch player
-   if(d<e.r+p.r-4&&!e.fade) hurtPlayer(e.dmg*(e.march?1.3:1),ang);
+   if(d<e.r+p.r-4&&!e.fade&&e.type!=="cloud") hurtPlayer(e.dmg*(e.march?1.3:1),ang);
  }
  G.enemies=G.enemies.filter(e=>!e.dead);
  if(G.boss&&G.boss.dead)G.boss=null;
@@ -3068,6 +3084,8 @@ const MON_ANIM={
  shroom:{k:"walk",stride:20}, brute:{k:"walk",stride:26}, runner:{k:"walk",stride:16}, spider:{k:"walk",stride:12},
  bat:{k:"fly",fps:12,lift:15,bob:2}, bee:{k:"fly",fps:18,lift:12,bob:2}, drone:{k:"fly",fps:12,lift:12,bob:2},
  ghost:{k:"fly",fps:6,lift:9,bob:3,ghost:true},
+ volt:{k:"fly",fps:9,lift:14,bob:2}, cloud:{k:"fly",fps:6,lift:44,bob:2}, mirror:{k:"fly",fps:10,lift:14,bob:2}, sentinel:{k:"fly",fps:5,lift:10,bob:1},
+ snail:{k:"walk",stride:9}, icer:{k:"walk",stride:18}, drummer:{k:"walk",stride:18}, toybox:{k:"walk",stride:12}, cog:{k:"walk",stride:9}, worm:{k:"walk",stride:30}, mortar:{k:"walk",stride:22}, bones:{k:"walk",stride:18},
 };
 const BOSS_MOVE_STRIDE=34;
 function bossAttacking(e){ return !!(e.pattern&&e.pattern!=="chase"&&!(e.pattern==="charge"&&e.state===1)); }
@@ -3084,16 +3102,17 @@ function drawEnemy(c,e){
    if(e.pattern==="slam"&&e.state===0)air+=Math.sin(clamp(1-e.patT/.95,0,1)*Math.PI)*52;
    shadowW=fr.width*.62;
  }else{
-   const M=PX.mon(e.type), A=MON_ANIM[e.type]||MON_ANIM.slime;
+   const M=PX.mon(e.type,G.stage), A=MON_ANIM[e.type]||MON_ANIM.slime;
    if(A.k==="fly"){ fr=M.move[Math.floor(t*A.fps+e.seed*3)%4]; air=A.lift+Math.round(Math.sin(t*2.4+e.seed))*A.bob*PXS;
      if(A.ghost)alpha=.78+Math.sin(t*2.8+e.seed)*.17; }
    else fr=M.move[Math.floor(e.animDist/A.stride+t*1.4+e.seed)%4];
-   if(e.type==="spitter"&&e.shootCd<.45&&M.charge)fr=M.charge;
+   if(M.charge&&(e.type==="spitter"?e.shootCd<.45:e.state===1))fr=M.charge;
+   if(e.fade&&M.alt){ fr=M.alt[Math.floor(t*7+e.seed)%4]; alpha=e.type==="bones"&&e.stateT<.6?.6+Math.sin(t*40)*.4:1; }
    if(e.elite)k=2;
    shadowW=Math.min(fr.width*.8,r*2*.85/PXS*(e.elite?1:1));
    if(A.k==="fly")shadowW*=.75;
  }
- const tele=e.state===1&&!e.boss&&!e.ring; if(e.fade)alpha=.2;
+ const tele=e.state===1&&!e.boss&&!e.ring; if(e.fade&&!alpha)alpha=.2; else if(e.type==="ghost"&&e.fade)alpha=.2;
  const jx=tele?rand(-3,3):0;
  const bottom=e.y+r*.95;
  pxShadow(c,e.x,bottom-2,shadowW*(e.boss?1:k)*(1-Math.min(.35,air*.006)),clamp(.42-air*.004,.18,.42));
@@ -3111,6 +3130,7 @@ function drawEnemy(c,e){
  if(e.flash>0)blitPx(c,PX.tint(fr,"#ffffff"),e.x+jx,by,flip,clamp(e.flash/.12,0,1)*(e.boss?.45:.8),k);
  if(tele)blitPx(c,PX.tint(fr,"#ff3c5a"),e.x+jx,by,flip,.4+Math.sin(t*30)*.25,k);
  if(e.boss&&e.enraged)blitPx(c,PX.tint(fr,"#ff3c5a"),e.x,by,flip,.16+Math.sin(t*8)*.08);
+ if(e.rush>0&&!e.fade)blitPx(c,PX.tint(fr,"#ff3c5a"),e.x+jx,by,flip,.28+Math.sin(t*22)*.14,k);
  if(e.freezeT>0)blitPx(c,PX.tint(fr,"#9fe3ff"),e.x,by,flip,.5,k);
  const topY=by-h;
  if(e.elite){
@@ -3374,6 +3394,7 @@ function renderFrame(){
      for(const o of s.lanes){ ctx.fillStyle="rgba(255,60,90,.15)"; ctx.fillRect(-900,o-25,1800,50); if(k<1){ ctx.fillStyle="rgba(255,50,80,.2)"; ctx.fillRect(-900,o-25,1800*k,50); } }
      ctx.fillStyle="rgba(255,150,165,.75)"; for(let i=0;i<s.lanes.length;i+=2)for(let j=0;j<7;j++){ const x=-900+((j*257+s.t*420+i*60)%1800), o=s.lanes[i]; ctx.beginPath(); ctx.moveTo(x,o-9); ctx.lineTo(x+40,o); ctx.lineTo(x,o+9); ctx.closePath(); ctx.fill(); }
      ctx.restore(); } }
+ Stage.under(ctx,tNow);
  // encirclement walls
  for(const rg of G.rings||[]){ ctx.save();
    ctx.strokeStyle="rgba(255,60,90,.5)";ctx.lineWidth=10;ctx.setLineDash([22,14]);
@@ -3415,7 +3436,7 @@ function renderFrame(){
    if(!z.meteor&&!z.spike){ // pooled liquid: pixel puddle (acid = green, enemy pools = red)
      const grow=Math.min(1,z.t/.14), fade=Math.min(1,(z.ttl-z.t)/.45);
      if(!z.hostile){ const fr=PX.boil(z.r/PXS,Math.floor(tNow*9+z.x*.07),z.evo); blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,fade*grow); continue; }
-     const fr=z.web?PX.web(z.r/PXS):PX.boil(z.r/PXS,Math.floor(tNow*8+z.x*.07),"foe"); // poison bubbles red and hurts; a web only holds
+     const fr=z.web?PX.web(z.r/PXS):PX.boil(z.r/PXS,Math.floor(tNow*8+z.x*.07),z.lava?"lava":"foe"); // poison bubbles red and hurts; a web only holds
      blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,fade*grow);
      continue; }
    ctx.globalAlpha=a; dImg(ctx,z.hostile?softDisc("foe",[[0,"rgba(255,84,112,.5)"],[1,"rgba(255,84,112,0)"]]):softDisc("ally",[[0,"rgba(84,224,138,.55)"],[.75,"rgba(31,157,85,.4)"],[1,"rgba(31,157,85,0)"]]),z.x-z.r,z.y-z.r,z.r*2,z.r*2); ctx.globalAlpha=1;
@@ -3558,8 +3579,8 @@ function renderFrame(){
      if(nv.visualOnly){ ctx.globalAlpha=a*.55; drawGlow(ctx,col,nv.x,nv.y,R*1.15); }
      else if(nv.sonic){ // a shock front that runs outwards and thins out to nothing exactly where it ends
        const f=Math.min(1,a*2.6)*Math.min(1,R/40); ctx.globalAlpha=f*.95; dImg(ctx,shockSprite(nv.evo),nv.x-R,nv.y-R,R*2,R*2);
-       if(R>60){ ctx.globalAlpha=f*.5; dImg(ctx,shockSprite(nv.evo),nv.x-R*.74,nv.y-R*.74,R*1.48,R*1.48); }
-       if(nv.evo){ if(R>110){ ctx.globalAlpha=f*.3; dImg(ctx,shockSprite(true),nv.x-R*.5,nv.y-R*.5,R,R); } ctx.globalAlpha=f; Evo.bars(ctx,nv,a,tNow); } }
+       if(R>60&&!Evo.lite){ ctx.globalAlpha=f*.5; dImg(ctx,shockSprite(nv.evo),nv.x-R*.74,nv.y-R*.74,R*1.48,R*1.48); }
+       if(nv.evo){ if(R>110&&!Evo.lite){ ctx.globalAlpha=f*.3; dImg(ctx,shockSprite(true),nv.x-R*.5,nv.y-R*.5,R,R); } ctx.globalAlpha=f; Evo.bars(ctx,nv,a,tNow); } }
      else { ctx.globalAlpha=Math.min(.8,a*1.5+.12); dImg(ctx,waveSprite(col),nv.x-R,nv.y-R,R*2,R*2);
        for(let i=0;i<22;i++){ const an=i*.2856+(nv.id||0)*6, q=R*(.8+(i*7%5)*.045), s=i%3?6:9; ctx.fillStyle=i%2?"#eefaff":"#9fd8f4"; ctx.fillRect(nv.x+Math.cos(an)*q-s/2,nv.y+Math.sin(an)*q-s/2,s,s); } }
      ctx.restore(); continue; }
@@ -3567,6 +3588,7 @@ function renderFrame(){
    ctx.restore();
  }
  Evo.over(ctx,camY);
+ Stage.over(ctx,tNow);
  fxEnd(fxOver);
  if(orbEvo&&!G.dying)for(const o of G.orbitOrbs||[])Evo.orb(ctx,o,tNow);
  // things in the air above a target: thrown flasks and falling rocks
@@ -3771,7 +3793,7 @@ function renderMenu(){
  const sst=STAGES[sel.stage],sch=CHARS[sel.char];
  $("startinfo").innerHTML='<h3>'+(endl?"무한 모드":sst.name)
    +' <small>'+sch.name+(endl?" · 최고 "+(meta.records.endlessBest?fmtTime(meta.records.endlessBest):"기록 없음"):" · "+DIFFS[sel.diff].name+" · 보스 "+esc(sst.bossName))+"</small></h3>"
-   +"<p>"+(endl?"모두 같은 코스예요. 5분마다 나오는 보스를 잡으면 다음 무대로 넘어가요. 몇 분까지 버틸 수 있을까요?":sst.desc+' <span class="sci">🔬 '+sst.sci+"</span>")+"</p>"
+   +"<p>"+(endl?"모두 같은 코스예요. 5분마다 나오는 보스를 잡으면 다음 무대로 넘어가요. 몇 분까지 버틸 수 있을까요?":sst.desc+' <span class="stagepat">⚠️ '+Stage.INFO[sst.id].pat+(Stage.INFO[sst.id].sig?" · 새 몬스터 "+MON_INFO[Stage.INFO[sst.id].sig][0]:"")+'</span> <span class="sci">🔬 '+sst.sci+"</span>")+"</p>"
    +(sel.mode==="story"?'<div class="clearreward">클리어 보상: '+rubyIcon()+"루비 1~5"
      +Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===sel.stage).map(k=>" · 🔓 "+iconImg(k)+WEAPONS[k].name+" 해금"+(meta.cleared[sel.stage]?" (완료)":"")).join("")+"</div>":"");
  if(quizSel)$("startinfo").innerHTML="<h3>과학 퀴즈 던전 <small>"+sch.name+" · 오늘 남은 입장 "+(isMaster()?"무제한":qLeft+"번")+"</small></h3><p>"
@@ -4714,7 +4736,10 @@ function unlockedWeaponIds(){ return Object.keys(WEAPONS).filter(weaponUnlocked)
 
 /* ================= CODEX (도감) ================= */
 const MON_HINT={bat:"휙 지나갔다가 크게 돌아서 다시 와요!",drone:"빨간 조준선이 굵어지면 옆으로 피하세요!",bee:"가까이 오면 터져요. 빨간 원 밖으로!",ghost:"흐려지면 공격이 통하지 않아요!",
- shroom:"쓰러진 자리에 독이 남아요. 밟지 마세요!",spider:"뛰어내린 자리에 끈끈한 거미줄이 남아요!",brute:"팔을 들면 땅을 내리쳐요. 빨간 원 밖으로!"};
+ shroom:"쓰러진 자리에 독이 남아요. 밟지 마세요!",spider:"뛰어내린 자리에 끈끈한 거미줄이 남아요!",brute:"팔을 들면 땅을 내리쳐요. 빨간 원 밖으로!",
+ volt:"둘 사이의 전기 줄에 닿지 마세요!",snail:"지나간 자리에 독이 남아요!",icer:"쓰러지면 얼음 파편이 여섯 갈래로 튀어요!",drummer:"북소리를 들은 몬스터는 빨라져요. 먼저 쓰러뜨리세요!",
+ toybox:"꼬마 톱니를 계속 쏘아요. 빨리 부수세요!",worm:"땅속에서는 맞지 않아요. 빨간 원이 보이면 피하세요!",mortar:"독 포탄이 떨어질 빨간 원에서 나오세요!",cloud:"머리 위에 멈추면 곧 번개가 쳐요!",
+ mirror:"사라졌다가 반대쪽에서 나타나 쏘아요!",bones:"한 번 쓰러져도 다시 일어나요!",sentinel:"십자 모양 레이저를 쏘아요. 대각선에 서세요!"};
 const MON_INFO={
  slime:["슬라임","실험실 크리스탈 에너지가 젤리에 스며들어 태어났어요. 느리지만 떼로 몰려와요.","젤리처럼 고체와 액체 사이의 성질을 가진 물질을 '콜로이드'라고 해요."],
  bat:["박쥐","빠르게 날아와 휙 지나친 다음, 크게 돌아서 다시 덮쳐요. 체력은 약해요.","박쥐는 초음파를 내고 되돌아오는 소리로 주변을 알아차려요(반향정위)."],
@@ -4725,9 +4750,21 @@ const MON_INFO={
  mini:["꼬마 슬라임","분열 슬라임에서 떨어져 나온 작고 재빠른 슬라임이에요.","크기가 작을수록 부피에 비해 겉넓이가 넓어서 빨리 식고 빨리 데워져요."],
  runner:["불꽃 돌격대","잠깐 멈춰 노려본 뒤 일직선으로 돌진해요. 빨간 선이 보이면 옆으로 피하세요!","물체는 힘을 받지 않으면 하던 운동을 계속하려고 해요(관성)."],
  ghost:["그림자 유령","가끔 그림자로 변해 빠르게 다가와요. 흐려져 있는 동안에는 어떤 공격도 통하지 않아요.","우리는 물체에서 반사되어 눈에 들어온 빛으로 물체를 봐요."],
- shroom:["포자 버섯","쓰러진 자리에 빨갛게 끓는 독 웅덩이를 남겨요. 밟고 있으면 계속 아프니 피해서 다니세요.","버섯은 식물이 아니라 균류이고, 씨앗 대신 포자로 번식해요."],
+ shroom:["포자 버섯","쓰러진 자리에 보라색으로 끓는 독 웅덩이를 남겨요. 밟고 있으면 계속 아프니 피해서 다니세요.","버섯은 식물이 아니라 균류이고, 씨앗 대신 포자로 번식해요."],
  spider:["톱니 거미","멈췄다가 갑자기 튀어 올라 덮쳐요. 내려앉은 자리에는 거미줄이 남아서 밟으면 느려져요. 구르기로 빠져나오세요!","거미는 다리가 8개라서 다리가 6개인 곤충과 다른 무리예요."],
- bee:["번개 벌","빠르게 날아와서 빨갛게 빛난 뒤 터져요! 가까이 오기 전에 쓰러뜨리거나 빨간 원 밖으로 피하세요.","꿀벌은 춤으로 꽃이 있는 방향과 거리를 동료에게 알려줘요."]};
+ bee:["번개 벌","빠르게 날아와서 빨갛게 빛난 뒤 터져요! 가까이 오기 전에 쓰러뜨리거나 빨간 원 밖으로 피하세요.","꿀벌은 춤으로 꽃이 있는 방향과 거리를 동료에게 알려줘요."],
+ volt:["짝꿍 전구","둘이 짝을 지어 다니고 사이에 전기 줄이 흘러요. 한쪽만 쓰러뜨려도 줄이 끊어져요. [2장부터]","전지, 전선, 전구가 끊기지 않고 이어져야 불이 켜져요."],
+ snail:["산성 달팽이","느리고 단단해요. 지나간 길에 독을 남겨서 길을 막아요. [3장부터]","달팽이 껍데기는 탄산칼슘이라서 산성 용액에 녹아요."],
+ icer:["얼음 송이","쓰러지면 얼음 파편이 여섯 갈래로 튀어요. 빨간 줄 사이에 서면 안전해요. [4장부터]","눈 결정은 대부분 육각형 모양이에요."],
+ drummer:["북치기 버섯","북을 치면 주변 몬스터가 흥분해서 빨라져요. 무리 속에서 먼저 쓰러뜨리세요! [5장부터]","북을 치면 가죽이 떨리고, 그 떨림이 공기로 전해져 소리가 돼요."],
+ toybox:["태엽 상자","거의 움직이지 않지만 꼬마 톱니를 계속 쏘아요. 빨리 부술수록 편해요. [6장부터]","태엽은 감을 때 저장한 탄성 에너지로 움직여요."],
+ cog:["꼬마 톱니","태엽 상자에서 튀어나와 똑바로 굴러가요. 잠시 뒤 저절로 부서져요. [6장부터]","맞물린 두 톱니바퀴는 서로 반대 방향으로 돌아요."],
+ worm:["용암 지렁이","땅속을 파고 다녀서 공격이 통하지 않아요. 솟아오른 뒤에 공격하세요! [7장부터]","땅속 깊은 곳에서 암석이 녹은 것을 마그마라고 해요."],
+ mortar:["포탄 두꺼비","멀리서 독 포탄을 쏘아 올려요. 떨어진 자리에는 독이 남아요. [8장부터]","비스듬히 던진 물체는 휘어진 길을 그리며 떨어져요(포물선)."],
+ cloud:["먹구름이","머리 위로 따라와 멈춘 뒤 번개를 떨어뜨려요. 몸에 닿는 것은 아프지 않아요. [9장부터]","구름은 작은 물방울이나 얼음 알갱이가 모인 거예요."],
+ mirror:["거울 요정","사라졌다가 반대쪽에서 나타나 세 갈래로 쏘아요. [10장부터]","거울에 비친 모습은 왼쪽과 오른쪽이 바뀌어 보여요."],
+ bones:["되살이 해골","쓰러지면 뼈 무더기가 되었다가 더 빨라져서 한 번 다시 일어나요. [11장부터]","사람의 뼈는 어른이 되면 약 206개예요."],
+ sentinel:["코어 파수꾼","단단한 몸으로 다가와 십자 레이저를 쏘아요. 대각선에 서면 안전해요. [최종장]","레이저는 퍼지지 않고 곧게 나아가는 빛이에요."]};
 const PAT_NAMES={charge:"돌진",multicharge:"연속 돌진",slam:"내려찍기",fan:"부채꼴 탄막",radial:"원형 탄막",summon:"부하 소환",
  spiral:"나선 탄막",homing:"유도탄",puddles:"독 웅덩이",eruption:"지면 폭발",shockwave:"충격파",cross:"회전 십자 탄막",
  beam:"회전 레이저",meteors:"하늘 운석",blink:"순간이동 찍기",vortex:"소용돌이"};
@@ -5594,6 +5631,7 @@ function loop(now){
      if(!quality.lite){ quality.lite=true; quality.cool=3000; } // first only fewer sparks
      else if(quality.level<2){ quality.was=quality.ema; quality.level++; quality.cool=4000; resize(); } }
  }
+ if(G)G.stopCd-=dt;
  if(G&&G.hitstop>0){ G.hitstop-=dt; dt*=.12; }
  if(screen==="playing"&&G)update(dt);
  else if(screen==="evolve"&&G)Evo.tick(Math.min(.3,frameMs/1000)); // real time, so slow devices do not wait longer

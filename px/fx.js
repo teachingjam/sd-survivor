@@ -123,12 +123,14 @@ function penOf(n){ const cv=document.createElement("canvas"); cv.width=cv.height
    for(let k=0;k<3;k++)D[i+k]=(c[k]*a+D[i+k]*b*(1-a))/o; D[i+3]=o*255; }, done(){ g.putImageData(im,0,0); return cv; }}; }
 const FOE_BOIL={"rgba(147,224,90,.62)":"rgba(240,110,230,.8)","rgba(88,200,72,.30)":"rgba(176,36,190,.46)","rgba(88,200,72,.17)":"rgba(140,24,160,.34)","rgba(190,245,140,.9)":"rgba(255,170,240,.95)",
  "rgba(147,224,90,.9)":"rgba(255,90,170,.95)","rgba(147,224,90,.92)":"rgba(255,70,130,.98)","rgba(210,255,160,.85)":"rgba(255,200,210,.9)","#f2ffe0":"#ffe6ec"};
+const LAVA_BOIL={"rgba(147,224,90,.62)":"rgba(255,150,60,.85)","rgba(88,200,72,.30)":"rgba(226,60,20,.55)","rgba(88,200,72,.17)":"rgba(190,36,16,.42)","rgba(190,245,140,.9)":"rgba(255,224,130,.95)",
+ "rgba(147,224,90,.9)":"rgba(255,120,50,.95)","rgba(147,224,90,.92)":"rgba(255,80,60,.98)","rgba(210,255,160,.85)":"rgba(255,236,170,.9)","#f2ffe0":"#fff6d0"};
 const boilCache={}, EVO_BOIL={"rgba(147,224,90,.62)":"rgba(208,124,240,.7)","rgba(88,200,72,.30)":"rgba(150,70,210,.32)","rgba(88,200,72,.17)":"rgba(150,70,210,.2)","rgba(190,245,140,.9)":"rgba(245,214,90,.95)",
  "rgba(147,224,90,.9)":"rgba(245,214,90,.9)","rgba(147,224,90,.92)":"rgba(224,160,255,.92)","rgba(210,255,160,.85)":"rgba(255,242,168,.9)"};
 PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
  rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f+(evo||""); if(boilCache[key])return boilCache[key];
  const n=rArt*2+5, c=(n-1)/2, pen=penOf(n), rnd=PX.rng(rArt*13+5);
- const px=(x,y,col)=>pen.px(x,y,evo==="foe"?FOE_BOIL[col]||col:evo?EVO_BOIL[col]||col:col);
+ const px=(x,y,col)=>pen.px(x,y,evo==="lava"?LAVA_BOIL[col]||col:evo==="foe"?FOE_BOIL[col]||col:evo?EVO_BOIL[col]||col:col);
  const l0=rnd()*6.28, l1=rnd()*6.28, edge=a=>rArt*(.92+.04*Math.sin(a*3+l0)+.03*Math.sin(a*7+l1));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), t=d/edge(a); if(t>1)continue;
    if(d>edge(a)-1.2){ if(Math.sin(a*9+l1+f*.785)>-.35)px(x,y,"rgba(147,224,90,.62)"); }
