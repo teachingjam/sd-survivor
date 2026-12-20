@@ -1456,9 +1456,9 @@ const WEAPONS={
  frost:{name:"얼음 결정",evoName:"절대영도 파동",pair:"armor",color:"#7fe7ff",sci:"온도가 낮아지면 물이 얼어 부피가 커져요.",
    desc:lv=>"차가운 파동이 퍼지며 적을 얼리고 느리게 해요. (범위 "+Math.round(125+15*lv)+")"},
  gravity:{name:"중력 구체",evoName:"블랙홀",pair:"xp",color:"#a06bff",sci:"모든 물체는 서로 끌어당기는 중력이 있어요.",
-   desc:lv=>"중력 우물을 만들어 적을 끌어모으고 찌그러뜨려요. (초당 피해 "+Math.round(9+4.3*lv)+")"},
+   desc:lv=>"중력 우물을 만들어 적을 끌어모으고 찌그러뜨려요. (초당 피해 "+Math.round(7.5+3.5*lv)+")"},
  sonic:{name:"음파 링",evoName:"초음파 폭발",pair:"dash",color:"#2ee6d6",sci:"소리는 공기의 진동으로 퍼져 나가요.",
-   desc:lv=>"음파 고리가 퍼지며 적을 밀쳐내요. (피해 "+Math.round(10+4.5*lv)+", 범위 "+Math.round(150+16*lv)+")"},
+   desc:lv=>"음파 고리가 퍼지며 적을 밀쳐내요. (피해 "+Math.round(8+3.6*lv)+", 범위 "+Math.round(150+16*lv)+")"},
  missile:{name:"추진 로켓",evoName:"궤도 폭격",pair:"duplicate",color:"#ffb03a",sci:"로켓은 연료를 뒤로 뿜어 앞으로 나아가요(작용·반작용).",
    desc:lv=>"적에게 날아가 크게 폭발하는 로켓 "+(1+Math.floor(lv/3))+"발을 쏘아요. (피해 "+Math.round(21+8.5*lv)+")"},
  blade:{name:"바람 칼날",evoName:"태풍 칼날",pair:"luck",color:"#a3e635",sci:"공기가 빠르게 움직이면 바람이 돼요.",
@@ -1478,7 +1478,7 @@ const PASSIVES={
  cooldown:{name:"고속 회로",desc:"무기 재사용 대기 -7%",sci:"회로가 짧을수록 신호가 빨라요."},
  maxhp:{name:"생명 배터리",desc:"최대 체력 +25, 즉시 25 회복",sci:"배터리는 화학 에너지를 전기 에너지로 바꿔요."},
  area:{name:"범위 확장 렌즈",desc:"무기 범위 +12%",sci:"망원경은 멀리 있는 것을 크게 보여줘요."},
- duplicate:{name:"복제 코어",max:2,desc:"투사체 +1개 (불덩이·로켓·칼날)",sci:"거울에 비친 상은 실제와 좌우가 바뀌어 보여요."},
+ duplicate:{name:"복제 코어",max:2,desc:"투사체 +1개 (불덩이·로켓·칼날) · 최대 Lv.2",sci:"거울에 비친 상은 실제와 좌우가 바뀌어 보여요."},
  xp:{name:"학습 노트",desc:"경험치 획득 +30%",sci:"복습하면 기억이 오래 남아요."},
  luck:{name:"행운 부적",desc:"골드·아이템·장비 획득 +14%",sci:"네잎클로버는 돌연변이로 생긴 잎이에요."},
  dash:{name:"구르기 장화",desc:"구르기 재사용 대기 -16%, 구르기 거리 +",sci:"마찰이 적을수록 더 잘 미끄러져요."},
@@ -1504,7 +1504,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="1.7";
+const APP_VERSION="1.8";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -1843,7 +1843,7 @@ const COURSE=[0,1,2,3,4,5,6,7,8,9,10,11], COURSE_DIFF=1;
 function travel(){
  const p=G.player; G.depth++; G.stage=COURSE[G.depth%COURSE.length]; G.st=STAGES[G.stage];
  for(const e of G.enemies)if(!e.dead&&onScreen(e.x,e.y,40))burst(e.x,e.y,6,"#ffffff",260,4);
- G.enemies=[]; G.boss=null; G.eprojs=[]; G.rings=[]; G.shockwaves=[]; G.marks=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true);
+ G.enemies=[]; G.boss=null; G.eprojs=[]; G.rings=[]; G.stampede=null; G.shockwaves=[]; G.marks=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true);
  G.props=[]; placeProps(G.stage,[p].concat(G.pickups)); G.flash=1; shake(10); AudioSys.play("start");
  banner((G.depth+1)+"번째 무대 · "+G.st.short,"몬스터가 더 강해졌어요! 보스: "+G.st.bossName);
  PX.floorSoon(COURSE[(G.depth+1)%COURSE.length]);
@@ -1885,7 +1885,7 @@ function pStat(){ if(_pStatCache)return _pStatCache;
  if(P.armor) armor+=2*P.armor;
  if(P.crit) crit+=.07*P.crit;
  if(P.cooldown) cdMul*=Math.pow(.93,P.cooldown);
- cdMul=Math.max(.45,cdMul); // weapons can never fire more than ~2.2x faster than base
+ cdMul=Math.max(.45,cdMul)*BAL.cooldown; // weapons can never fire more than ~2.2x faster than base
  if(P.area) area*=1+.12*P.area;
  if(P.duplicate) extraProj+=P.duplicate;
  if(P.xp) xpMul*=1+.3*P.xp;
@@ -1902,14 +1902,18 @@ function addGold(v){ const n=Math.max(0,Math.round(v*(G?G.diff.gold*(G.mode==="e
 /* ================= EFFECT COLORS: ally = green ranges, enemy = red ================= */
 const FX={ally:"#5dff9b",allyDeep:"#1f9d55",allyFill:"84,224,138",enemy:"#ff3c5a",enemyDeep:"#8a0f24",enemyFill:"255,60,90"};
 /* ================= BALANCE (tune here) ================= */
-const BAL={xpGain:.34,xpCurve:1.1,
+const BAL={xpGain:.48,xpCurve:2.05,  // xpCurve: 클수록 높은 레벨에서 레벨업이 더뎌져요
+ cooldown:1.15,                       // 모든 무기의 재사용 대기시간에 곱하는 값 (클수록 천천히 공격)
+ shotGap:2,                           // 원거리 몬스터들이 번갈아 쏘는 간격(초) — 짧을수록 총알이 많아져요
+ ringHp:[32,42],                      // 포위 벽 체력 배율 [2분, 4분]
+ lateHp:.12, lateFrom:2.5,            // 스토리: lateFrom분부터 몬스터 체력이 더 가파르게 늘어요 (분의 제곱 × lateHp)
  bossHpBase:9000, bossHpStage:3400,  // 스토리 보스 체력 = 기본 + 스테이지×증가 (× 난이도) — 5분째 화력 기준 20~50초 전투
  midHpBase:1300, midHpStage:520,      // 중간보스(1분·3분) 체력
  coinMin:1, coinMax:3,                // 동전 하나 골드(× 행운)
  dropGap:{magnet:60,bomb:40,heart:20}, // 같은 아이템이 다시 나올 때까지 최소 시간(초) — 많이 잡아도 이보다 자주 안 나와요
  iframe:.36,              // 맞은 뒤 무적 시간(초) — 짧을수록 포위당했을 때 위험
- storyHpMin:.42, storyHpStage:.32,   // 스토리: 1분마다/스테이지마다 몬스터 체력 증가
- storyDmgMin:.14, storyDmgStage:.16, // 스토리: 1분마다/스테이지마다 몬스터 공격력 증가
+ storyHpMin:.42, storyHpStage:.24,   // 스토리: 1분마다/스테이지마다 몬스터 체력 증가
+ storyDmgMin:.115, storyDmgStage:.11, // 스토리: 1분마다/스테이지마다 몬스터 공격력 증가
  endlessHpMin:.45, endlessDmgMin:.15,// 무한: 1분마다 증가량
  endlessCycleHp:1.35, endlessCycleDmg:1.18, // 무한: 5분 주기마다 곱해지는 배율 (갈수록 급격히 강해짐)
  endlessBossGrowth:1.35,  // 무한: 보스가 나올 때마다 체력 배율
@@ -1923,16 +1927,20 @@ function scaleMul(){ const m=G.time/60,sp=G.diff.speed||1;
    return {hp:(1+m*BAL.endlessHpMin+G.depth*.22)*Math.pow(BAL.endlessCycleHp,cyc)*G.diff.hp,
      dmg:(1+m*BAL.endlessDmgMin+G.depth*.14)*Math.pow(BAL.endlessCycleDmg,cyc)*G.diff.dmg,
      speed:(1+Math.min(.45,m*.022))*sp}; }
- return {hp:(1+m*BAL.storyHpMin+G.stage*BAL.storyHpStage)*G.diff.hp,
-   dmg:(1+m*BAL.storyDmgMin+G.stage*BAL.storyDmgStage)*G.diff.dmg,speed:(1+Math.min(.35,m*.018))*sp}; }
+ const late=Math.max(0,m-BAL.lateFrom), soft=Math.min(1,.3+m*.18); // later stages start gently as well: the hero has one weapon
+ return {hp:(1+m*BAL.storyHpMin+late*late*BAL.lateHp+G.stage*BAL.storyHpStage*soft)*G.diff.hp,
+   dmg:(1+m*BAL.storyDmgMin+G.stage*BAL.storyDmgStage*soft)*G.diff.dmg,speed:(1+Math.min(.35,m*.018))*sp}; }
 function spawnEnemy(type,x,y,opts){
  opts=opts||{}; const base=ETYPES[type],sc=scaleMul();
  const elite=!!opts.elite;
  const hp=base.hp*sc.hp*(elite?(type==='brute'?6:14):1)*(opts.hpMul||1);
  const e={type,x,y,vx:0,vy:0,r:base.r*(elite?1.9:1),hp,maxhp:hp,speed:base.speed*sc.speed*rand(.9,1.1)*(elite?.82:1),
    dmg:base.dmg*sc.dmg*(elite?1.7:1),xp:base.xp*(elite?24:1),elite,boss:false,flash:0,slowT:0,freezeT:0,burnT:0,burnDps:0,
-   seed:Math.random()*20,shootCd:rand(1.2,2.4),stateT:rand(0,2),state:0,orbitCd:0,frostId:-1,kbX:0,kbY:0,dead:false,wob:rand(0,9),hitT:0,animDist:rand(0,80),face:1};
- G.enemies.push(e); meta.codex.monSeen[type]=1; return e;
+   seed:Math.random()*20,shootCd:rand(1.2,2.4),stateT:rand(0,2),state:0,orbitCd:0,frostId:-1,kbX:0,kbY:0,dead:false,wob:rand(0,9),hitT:0,animDist:rand(0,80),face:1,
+   tx:.01,ty:.01,va:99,fade:false,shots:0,stateMax:.8,march:null,marchT:.01,ring:null,ringA:.01,midboss:false}; // every field from the start: keeps the browser's fast path for 300 monsters
+ G.enemies.push(e); meta.codex.monSeen[type]=1;
+ if(MON_HINT[type]&&!G.tut){ const h=meta.monHint||(meta.monHint={}); if(!h[type]){ h[type]=1; toast(MON_INFO[type][0]+": "+MON_HINT[type]); } } // once per account
+ return e;
 }
 function spawnPos(minD,maxD){
  const p=G.player; for(let i=0;i<12;i++){ const a=rand(0,Math.PI*2),d=rand(minD,maxD);
@@ -1942,16 +1950,10 @@ function spawnPos(minD,maxD){
 }
 function composition(){
  const m=G.time/60,s=G.stage,pool=[["slime",10]];
- if(m>.5)pool.push(["bat",4+s*.4]);
- if(m>1.2||s>=1)pool.push(["drone",3+s*.8]);
- if(m>1.8)pool.push(["bee",2.5+s*.3]);
- if(m>2.2||s>=1)pool.push(["spitter",2+s*.6]);
- if(m>2.6||s>=2)pool.push(["shroom",2+s*.5]);
- if(m>3||s>=3)pool.push(["ghost",2.2+s*.4]);
- if(m>3.4||s>=2)pool.push(["splitter",2.5+s*.5]);
- if(m>3.8||s>=3)pool.push(["spider",2+s*.4]);
- if(m>4.2||s>=2)pool.push(["runner",2+s*.4]);
- if(m>2)pool.push(["brute",.9+s*.35]);
+ const from=(t,w,s0,early)=>(m>t||(s>=s0&&m>early))&&w; // minute it appears; from stage s0 on already at minute "early": one new kind after another
+ const add=(k,t,w,s0,early)=>{ if(from(t,w,s0,early))pool.push([k,w]); };
+ add("bat",.5,4+s*.4,1,.25); add("drone",1.2,2.4+s*.5,1,.6); add("bee",1.8,2.5+s*.3,2,1.1); add("spitter",2.2,1.8+s*.45,1,.9); add("shroom",2.6,2+s*.5,2,.75); add("ghost",3,2.2+s*.4,3,.45);
+ add("splitter",3.4,2.5+s*.5,2,.4); add("spider",3.8,2+s*.4,3,1); add("runner",4.2,2+s*.4,2,1.25); add("brute",2,.9+s*.35,4,1.4);
  let tot=0;pool.forEach(p=>tot+=p[1]);let r=Math.random()*tot;
  for(const p of pool){r-=p[1];if(r<=0)return p[0];} return "slime";
 }
@@ -1965,7 +1967,7 @@ function director(dt){
  const rate=(2.2+m*2.2+m*m*.32)*(1+G.stage*.07)*(G.diff.spawn||1)*(bossOn?.55:1);
  // swarm wave at the half-minute marks (0:30, 1:30, ...) between the minute events
  const half=Math.floor((G.time-30)/60);
- if(G.time>=30&&half>=G.hordeIdx){ G.hordeIdx=half+1; spawnHorde(m,bossOn); }
+ if(G.time>=30&&half>=G.hordeIdx){ G.hordeIdx=half+1; horde(half,m,bossOn); }
  G.spawnTimer-=dt;
  if(G.spawnTimer<=0){ G.spawnTimer=.6;
    let n=rate*.6+(G.spawnFrac||0); const whole=Math.floor(n); G.spawnFrac=n-whole;
@@ -1979,7 +1981,7 @@ function director(dt){
  // monsters left far behind come back around so the pressure never drops
  G.recycleT=(G.recycleT||0)-dt;
  if(G.recycleT<=0){ G.recycleT=1;
-   for(const e of G.enemies){ if(e.dead||e.boss||e.elite||e.ring)continue;
+   for(const e of G.enemies){ if(e.dead||e.boss||e.elite||e.ring||e.march)continue;
      if(Math.hypot(e.x-G.player.x,e.y-G.player.y)>1150){ const pos=spawnPos(600,720); e.x=pos.x; e.y=pos.y; } } }
  // minute schedule (repeats every 5 min in endless):
  //   1분 중간보스 · 2분 포위 · 3분 중간보스 · 4분 포위 · 5분 스테이지 보스
@@ -1997,7 +1999,30 @@ function director(dt){
    if(!(G.boss&&!G.boss.dead)&&G.time>=G.nextBossAt) spawnBoss();
  } else if(!G.bossSpawned&&G.time>=G.bossAt) spawnBoss();
 }
+/* red pools of the monsters; the oldest of its kind goes first when there are too many */
+function foeZone(o,x,y){ const same=G.zones.filter(z=>z.hostile&&!!z.web===!!o.web&&!z.meteor&&!z.spike&&!z.warn); if(same.length>=(o.web?10:14))same[0].t=Math.max(same[0].t,same[0].ttl-.4);
+ G.zones.push(Object.assign({x,y,dps:0,t:0,delayMax:o.delay,hostile:true},o)); }
 /* ---- scheduled events ---- */
+const HORDES=["swarm","stampede","bees","ghosts","all"];
+function horde(i,m,bossOn){
+ if(!G.hordes){ const mid=HORDES.slice(1,4); if(G.mode!=="endless")shuffle(mid); G.hordes=["swarm",...mid,"all"]; } // endless: the same order for everybody
+ const k=bossOn?"swarm":G.hordes[i%5], p=G.player, mul=G.diff.spawn||1;
+ if(k==="stampede")return startStampede(m);
+ if(k==="bees"||k==="ghosts"){ const n=Math.round((k==="bees"?12+m*2.4:10+m*2)*mul), a0=rand(0,Math.PI*2);
+   for(let j=0;j<n;j++){ const a=a0+j/n*Math.PI*2, d=rand(560,660); let x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d; if(Math.hypot(x,y)>ARENA_R-30){ const q=spawnPos(560,700); x=q.x; y=q.y; } spawnEnemy(k==="bees"?"bee":"ghost",x,y); }
+   banner(k==="bees"?"자폭 벌 떼!":"그림자 습격!",k==="bees"?"가까이 오면 터져요. 멈추지 말고 움직이세요!":"흐려진 유령은 공격이 통하지 않아요. 거리를 두세요!"); AudioSys.play("riser"); return; }
+ spawnHorde(m,bossOn);
+ if(k==="all")for(let j=0;j<3+G.stage*.3;j++){ const q=spawnPos(560,680); spawnEnemy("brute",q.x,q.y); }
+}
+/* a herd charges across the screen in lanes; the red lanes show where, and there is always a gap to stand in */
+function startStampede(m){
+ const p=G.player, a=rand(0,Math.PI*2), lanes=[], gaps=[rand(110,230)*(Math.random()<.5?1:-1)]; gaps.push(-Math.sign(gaps[0])*rand(300,430));
+ for(let o=-540;o<=540;o+=54)if(!gaps.some(g=>Math.abs(o-g)<78))lanes.push(o);
+ G.stampede={x:p.x,y:p.y,a,lanes,t:0,warn:1.5,rows:0,next:1.5,m}; banner("돌진 주의!","빨간 길에서 벗어나 빈틈으로 피하세요!"); AudioSys.play("warn"); }
+function updateStampede(dt){ const s=G.stampede; if(!s)return; s.t+=dt;
+ if(s.t>=s.next&&s.rows<3){ s.next+=.42; s.rows++; AudioSys.play("dash"); shake(5); const c=Math.cos(s.a),n=Math.sin(s.a);
+   for(const o of s.lanes){ const e=spawnEnemy("runner",s.x-c*780-n*o,s.y-n*780+c*o,{hpMul:2.4}); e.march={x:c*430,y:n*430}; e.marchT=3.7; e.speed=0; e.xp=1; } }
+ if(s.t>s.warn+3.4)G.stampede=null; }
 function spawnHorde(m,bossOn){
  const p=G.player, n=Math.round((14+m*7+G.stage*1.5)*(G.diff.spawn||1)*(bossOn?.5:1));
  const a=rand(0,Math.PI*2); let cx=p.x+Math.cos(a)*660, cy=p.y+Math.sin(a)*660;
@@ -2022,13 +2047,15 @@ function spawnMidBoss(second){
 function spawnRing(second){
  const p=G.player;
  // keep the ring readable: drop far-away ordinary enemies first
- G.enemies=G.enemies.filter(e=>e.boss||e.elite||e.ring||Math.hypot(e.x-p.x,e.y-p.y)<620);
+ G.enemies=G.enemies.filter(e=>e.boss||e.elite||e.ring||e.march||Math.hypot(e.x-p.x,e.y-p.y)<620);
  const summon=ETYPES[G.st.summon]&&ETYPES[G.st.summon].r<=20?G.st.summon:"ghost";
  const types=second?[summon]:["slime","bat"];
  const R=second?470:440;
  const n=Math.ceil(Math.PI*2*R/(second?29:30));
- const hpMul=second?8:5; // time/cycle growth already comes from scaleMul()
- const ring={cx:p.x,cy:p.y,R,minR:70,hold:1.3,speed:second?24:21,members:[],inside:true};
+ const hpMul=BAL.ringHp[second?1:0]; // time/cycle growth already comes from scaleMul()
+ // near the edge of the map the circle is shifted inwards, so that it has no open side
+ let cx=p.x,cy=p.y; { const q=Math.hypot(cx,cy),over=Math.min(R-120,q-(ARENA_R-R-26)); if(over>0){ cx-=cx/q*over; cy-=cy/q*over; } }
+ const ring={cx,cy,R,minR:70,hold:1.3,speed:second?24:21,members:[],inside:true};
  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2;
    const x=ring.cx+Math.cos(a)*R,y=ring.cy+Math.sin(a)*R;
    if(Math.hypot(x,y)>ARENA_R-24)continue;
@@ -2045,7 +2072,7 @@ function updateRings(dt){
  for(const ring of G.rings){
    ring.members=ring.members.filter(e=>!e.dead&&e.ring===ring);
    if(ring.hold>0)ring.hold-=dt; else ring.R-=ring.speed*dt;
-   if(ring.R<=ring.minR||!ring.members.length){ ring.members.forEach(e=>{e.ring=null;}); ring.done=true; continue; }
+   if(ring.R<=ring.minR||!ring.members.length){ ring.members.forEach(e=>{e.ring=null; e.maxhp*=.25; e.hp=Math.min(e.hp,e.maxhp);}); ring.done=true; continue; } // the wall falls apart into ordinary monsters
    for(const e of ring.members){ e.x=ring.cx+Math.cos(e.ringA)*ring.R; e.y=ring.cy+Math.sin(e.ringA)*ring.R; e.kbX=e.kbY=0; }
    const dx=p.x-ring.cx,dy=p.y-ring.cy,d=Math.hypot(dx,dy),er=ring.members[0].r,band=er+p.r;
    if(Math.abs(d-ring.R)<band){
@@ -2054,7 +2081,8 @@ function updateRings(dt){
        while(da>Math.PI)da-=Math.PI*2; while(da<-Math.PI)da+=Math.PI*2;
        return Math.abs(da)*ring.R<e.r+p.r*.8; });
      if(blocked){ const t=ring.inside?Math.max(0,ring.R-band):ring.R+band;
-       p.x=ring.cx+Math.cos(pa)*t; p.y=ring.cy+Math.sin(pa)*t; }
+       p.x=ring.cx+Math.cos(pa)*t; p.y=ring.cy+Math.sin(pa)*t;
+       if(ring.hold<=0)hurtPlayer(ring.members[0].dmg*.8,pa+(ring.inside?Math.PI:0)); } // the wall bites: do not lean on it
    } else ring.inside=d<ring.R;
  }
  G.rings=G.rings.filter(r=>!r.done);
@@ -2101,12 +2129,12 @@ const VIEW={x0:-1e6,y0:-1e6,x1:1e6,y1:1e6};
 const onScreen=(x,y,m)=>x>VIEW.x0-m&&x<VIEW.x1+m&&y>VIEW.y0-m&&y<VIEW.y1+m;
 function nearestEnemy(x,y,maxD,exclude,seen){ // seen: only monsters on the screen (for shots, which vanish outside it)
  let best=null,bd=maxD*maxD;
- for(const e of G.enemies){ if(e.dead)continue; if(exclude&&exclude.has(e))continue; if(seen&&!onScreen(e.x,e.y,e.r))continue;
+ for(const e of G.enemies){ if(e.dead||e.fade)continue; if(exclude&&exclude.has(e))continue; if(seen&&!onScreen(e.x,e.y,e.r))continue;
    const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy; if(d<bd){bd=d;best=e;} }
  return best;
 }
 function damageEnemy(e,dmg,opts){
- opts=opts||{}; if(e.dead)return;
+ opts=opts||{}; if(e.dead||e.fade)return;
  const st=pStat(); let crit=false;
  if(!opts.noCrit&&Math.random()<st.crit){dmg*=2;crit=true;}
  dmg*=st.dmg; e.hp-=dmg; e.flash=.12; e.hitT=.18; G.damageDealt+=dmg;
@@ -2139,7 +2167,7 @@ function killEnemy(e){
  if(e.boss||e.elite)G.hitstop=Math.max(G.hitstop,e.boss?.12:.06);
  AudioSys.play(e.boss?"bigexplode":e.elite?"bigkill":"kill");
  if(e.type==="shroom"&&!e.elite)
-   G.zones.push({x:e.x,y:e.y,r:64,dps:0,t:0,delay:.15,ttl:2.6,hostile:true,dmg:6+G.stage});
+   foeZone({r:66,delay:.45,ttl:3.8,poison:true,dmg:e.dmg*.68},e.x,e.y);
  if(e.type==="splitter"&&!e.elite) for(let i=0;i<3;i++) spawnEnemy("mini",e.x+rand(-24,24),e.y+rand(-24,24));
  // drops
  const luck=pStat().luck;
@@ -2158,7 +2186,7 @@ function killEnemy(e){
      G.clearTimer=5;
      for(const o of G.enemies){ if(o===e||o.dead)continue; o.dead=true;
        burst(o.x,o.y,10,ETYPES[o.type]?ETYPES[o.type].color:"#fff",260,4); }
-     G.eprojs=[]; G.rings=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true); }
+     G.eprojs=[]; G.rings=[]; G.stampede=null; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true); }
  } else if(e.elite){ addGold(rand(25,45)+G.stage*3);
    G.pickups.push({kind:"chest",x:e.x,y:e.y,t:0});
    if(G.mode!=="endless"||Math.random()<BAL.endlessMidbossItem)
@@ -2269,16 +2297,14 @@ function updateWeapons(dt){
      if(evo)Evo.freeze(p.x,p.y,G.novas[G.novas.length-1].maxR);
      AudioSys.play("frost"); }
    else if(id==="gravity"){ const t=nearestEnemy(p.x,p.y,520); if(!t){w.cd=.2;continue;}
-     w.cd=clamp(3.4-lv*.2,1.9,3.5)*st.cdMul*(evo?.9:1);
+     w.cd=clamp(5.8-lv*.25,3.8,5.6)*st.cdMul*(evo?.9:1);
      G.projs.push({kind:"gravity",x:p.x,y:p.y-16,tx:t.x,ty:t.y,t:0,ttl:.55,
-       r:(102+9*lv)*(evo?1.22:1)*st.area,dps:(9+4.3*lv)*(evo?1.35:1),pull:evo?340:230,evo}); AudioSys.play("gravity"); }
-   else if(id==="sonic"){ w.cd=clamp(2.2-lv*.13,1.25,2.3)*st.cdMul*(evo?.9:1);
+       r:(102+9*lv)*(evo?1.22:1)*st.area,dps:(7.5+3.5*lv)*(evo?1.35:1),pull:evo?340:230,evo}); AudioSys.play("gravity"); }
+   else if(id==="sonic"){ w.cd=clamp(3.7-lv*.17,2.4,3.6)*st.cdMul*(evo?.9:1);
      for(let k=0;k<(evo?1.35:1);k++)
        G.novas.push({x:p.x,y:p.y,r:16-k*36,maxR:(155+16*lv)*(evo?1.18:1)*st.area,
-         dmg:(10+4.5*lv)*(evo?1.35:1),freeze:0,slow:1.1,kb:evo?520:380,id:Math.random(),
+         dmg:(8+3.6*lv)*(evo?1.35:1),freeze:0,slow:1.1,kb:evo?520:380,id:Math.random(),
          hit:new Set(),color:"#2ee6d6",sonic:true,evo:evo&&k===0});
-     mark("sound",p.x,p.y,(155+16*lv)*(evo?1.18:1)*st.area,.35,true);
-     if(evo)Evo.notes(p.x,p.y,(155+16*lv)*1.18*st.area);
      AudioSys.play("pulse"); }
    else if(id==="missile"){ const t=nearestEnemy(p.x,p.y,640,null,true); if(!t){w.cd=.2;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj;
@@ -2324,7 +2350,7 @@ function updateWeapons(dt){
      const ox=p.x+Math.cos(a)*rad,oy=p.y+Math.sin(a)*rad; G.orbitOrbs.push({x:ox,y:oy,r:ow.evo?21:16});
      for(const e of G.enemies){ if(e.dead||e.orbitCd>0)continue;
        const dx=e.x-ox,dy=e.y-oy; if(dx*dx+dy*dy<Math.pow(e.r+(ow.evo?21:16),2)){
-         e.orbitCd=.34; const ang=Math.atan2(e.y-p.y,e.x-p.x);
+         e.orbitCd=.39; const ang=Math.atan2(e.y-p.y,e.x-p.x);
          damageEnemy(e,(18+8.5*olv)*(ow.evo?1.35:1),{kb:ow.evo?420:300,ang,color:"#7cc7ff"});
          if(ow.evo){e.kbX-=Math.cos(ang)*160;e.kbY-=Math.sin(ang)*160;} } } }
  } else G.orbitOrbs=[];
@@ -2357,7 +2383,7 @@ function update(dt){
    p.x+=Math.cos(p.dashAng)*rollSpeed*dt; p.y+=Math.sin(p.dashAng)*rollSpeed*dt;
    G.particles.push({x:p.x+rand(-10,10),y:p.y+18,vx:rand(-60,60),vy:rand(-40,20),t:0,ttl:.4,color:"#c8d7fa",size:rand(3,6.5),grav:0});
    G.particles.push({x:p.x,y:p.y,vx:0,vy:0,t:0,ttl:.26,color:"#7cc7ff",size:9,grav:0,ghost:G.ch.coat}); }
- else if(p.moving){ p.x+=mx*st.speed*dt; p.y+=my*st.speed*dt; }
+ else if(p.moving){ const sp=st.speed*(p.web?.5:1); p.x+=mx*sp*dt; p.y+=my*sp*dt; }
  const pd=Math.hypot(p.x,p.y);
  if(pd>ARENA_R-p.r){p.x*= (ARENA_R-p.r)/pd;p.y*=(ARENA_R-p.r)/pd;}
  for(const pr of G.props){ if(!pr.block)continue;
@@ -2406,16 +2432,21 @@ function update(dt){
        G.particles.push({x:z.x+Math.cos(a)*z.r*.85,y:z.y+Math.sin(a)*z.r*.85,
          vx:-Math.cos(a)*190+rand(-40,40),vy:-Math.sin(a)*190+rand(-40,40),
          t:0,ttl:.5,color:"#c4a1ff",size:3.6,grav:0});} }
-   if(!z.gravity&&!z.meteor&&Math.random()<.35)G.particles.push({x:z.x+rand(-z.r,z.r)*.7,y:z.y+rand(-z.r,z.r)*.7,vx:0,vy:rand(-90,-40),t:0,ttl:.6,color:z.hostile?"#ec5a7a":z.evo?pick(["#d07cf0","#f0c0ff","#f5d65a"]):pick(["#93e05a","#d9f5a2"]),size:rand(2,4.4),grav:0});
-   if(z.dps>0)for(const e of GRID.around(z.x,z.y,z.r+24)){ if(e.dead)continue; const dx=e.x-z.x,dy=e.y-z.y;
+   if(!z.gravity&&!z.meteor&&!z.web&&Math.random()<.35)G.particles.push({x:z.x+rand(-z.r,z.r)*.7,y:z.y+rand(-z.r,z.r)*.7,vx:0,vy:rand(-90,-40),t:0,ttl:.6,color:z.hostile?"#ec5a7a":z.evo?pick(["#d07cf0","#f0c0ff","#f5d65a"]):pick(["#93e05a","#d9f5a2"]),size:rand(2,4.4),grav:0});
+   if(z.dps>0)for(const e of GRID.around(z.x,z.y,z.r+24)){ if(e.dead||e.fade)continue; const dx=e.x-z.x,dy=e.y-z.y;
      if(dx*dx+dy*dy<z.r*z.r){ e.hp-=z.dps*st.dmg*dt; e.flash=Math.max(e.flash,.05); G.damageDealt+=z.dps*st.dmg*dt;
        if(e.hp<=0)killEnemy(e); } } }
+ // enemy pools on the floor: poison hurts again and again, a web only slows
+ p.web=false;
+ for(const z of G.zones){ if(!z.hostile||z.meteor||z.spike||z.delay>0||z.t>=z.ttl)continue;
+   if(Math.hypot(p.x-z.x,p.y+14-z.y)>z.r)continue; if(z.web){ p.web=true; if(!G.webTold){ G.webTold=true; toast("거미줄이에요! 구르기로 빠져나가세요"); } continue; }
+   z.tick=(z.tick||0)-dt; if(z.tick<=0){ z.tick=.6; hurtPlayer(z.dmg*.55,0); } }
  G.zones=G.zones.filter(z=>z.delay>0||z.t<z.ttl);
  // --- novas
- for(const nv of G.novas){ nv.r+=620*dt; if(nv.visualOnly)continue;
+ for(const nv of G.novas){ nv.r+=(nv.sonic?780:620)*dt; if(nv.visualOnly)continue;
    for(const e of G.enemies){ if(e.dead)continue;
      const dx=e.x-nv.x,dy=e.y-nv.y,d2=dx*dx+dy*dy,lo=nv.r-46-e.r,hi=nv.r+46+e.r;
-     if(d2<hi*hi&&(lo<=0||d2>lo*lo)&&!nv.hit.has(e)){ nv.hit.add(e);
+     if(d2<hi*hi&&(lo<=0||d2>lo*lo)&&!e.fade&&!nv.hit.has(e)){ nv.hit.add(e);
        damageEnemy(e,nv.dmg,{kb:nv.kb||240,ang:Math.atan2(e.y-nv.y,e.x-nv.x),freeze:nv.freeze,
          slow:nv.slow||1.6,color:nv.color||"#a5ecff"}); } } }
  G.novas=G.novas.filter(nv=>nv.r<nv.maxR);
@@ -2485,7 +2516,7 @@ function update(dt){
  G.eprojs=G.eprojs.filter(pr=>!pr.dead&&pr.t<(pr.ttl||5)&&Math.hypot(pr.x,pr.y)<ARENA_R+80);
  // --- enemies
  updateEnemies(dt);
- updateRings(dt);
+ updateRings(dt); updateStampede(dt);
  // --- gems & pickups
  for(const g of G.gems){ if(g.dead)continue; g.t+=dt; const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);
    if(d<st.magnet||g.mag||G.clearTimer>0){ g.mag=true; const sp=G.clearTimer>0?Math.max(900,d*2.2):lerp(900,340,clamp(d/420,0,1));
@@ -2590,6 +2621,14 @@ function tryDash(){
  for(let i=0;i<10;i++)G.particles.push({x:p.x+rand(-14,14),y:p.y+26,vx:rand(-90,90),vy:rand(-50,10),
    t:0,ttl:rand(.3,.55),color:"#c8d7fa",size:rand(3,6),grav:0});
 }
+/* how many of this kind are winding up an attack on the screen right now: too many at once could not be read */
+function foeBusy(type){ let n=0; for(const e of G.enemies)if(e.type===type&&e.state===1&&!e.dead)n++; return n; }
+/* however many shooters there are, shots come one after another with a pause: a rain of them could not be dodged */
+function mayShoot(e){ if(e.elite)return true; if(G.time<(G.shotAt||0))return false; G.shotAt=G.time+Math.max(.45,(BAL.shotGap-G.stage*.05-G.time/60*.12)/(G.diff.spawn||1)); return true; }
+/* a monster's blast around itself (bee, brute): the red disc was on the floor beforehand */
+function foeBlast(e,r,k){ const p=G.player; burst(e.x,e.y,26,"#ff7a5a",360,5); burst(e.x,e.y,10,"#ffe0b0",220,5); shake(5); AudioSys.play("explode");
+ G.novas.push({x:e.x,y:e.y,r:r*.35,maxR:r*1.1,dmg:0,freeze:0,id:Math.random(),hit:new Set(),visualOnly:true,color:"#ff5470"});
+ if(Math.hypot(p.x-e.x,p.y-e.y)<r+p.r*.4)hurtPlayer(e.dmg*k,Math.atan2(p.y-e.y,p.x-e.x)); }
 function updateEnemies(dt){
  const p=G.player;
  GRID.build(G.enemies.slice()); const list=GRID.list, head=GRID.head, next=GRID.next, kbK=Math.pow(.0001,dt), walls=G.props.filter(q=>q.block);
@@ -2605,14 +2644,34 @@ function updateEnemies(dt){
    let mvx=0,mvy=0;
    if(e.boss) bossAI(e,dt,ang,d);
    else if(e.ring){ /* encirclement wall: position set in formation by updateRings */ }
+   else if(e.march){ mvx=e.march.x; mvy=e.march.y; e.marchT-=dt; if(e.marchT<=0){ e.dead=true; continue; } } // the herd runs through and is gone
+   else if(e.type==="bat"){ // swoops past the hero, then swings around: it cannot turn sharply
+     if(e.va===99)e.va=ang; let df=ang-e.va; while(df>Math.PI)df-=Math.PI*2; while(df<-Math.PI)df+=Math.PI*2;
+     if(d>90||Math.abs(df)<.5)e.va+=clamp(df,-2.5*dt,2.5*dt); const s=sp*(1.32+Math.sin(e.wob*.5+e.seed)*.16); mvx=Math.cos(e.va)*s; mvy=Math.sin(e.va)*s; }
+   else if(e.type==="bee"){ // comes close, glows red and blows itself up
+     if(e.state===1){ e.stateT-=dt; if(e.freezeT>0)e.stateT+=dt; if(e.stateT<=0){ foeBlast(e,82,1.7); e.dead=true; dropGem(e.x,e.y,e.xp); continue; } }
+     else { const w=Math.sin(e.wob*2.6+e.seed)*.6; mvx=Math.cos(ang+w)*sp; mvy=Math.sin(ang+w)*sp; if(d<84&&e.freezeT<=0&&foeBusy("bee")<7){ e.state=1; e.stateT=e.stateMax=.75; } } }
+   else if(e.type==="ghost"){ // turns into a shadow now and then: nothing can hit it, and it cannot hurt either
+     e.stateT-=dt; if(e.stateT<=0){ e.fade=!e.fade; e.stateT=e.fade?(e.elite?.9:1.3):rand(1.9,2.7); }
+     const w=Math.sin(e.wob*.8+e.seed)*.38, s=sp*(e.fade?1.75:1); mvx=Math.cos(ang+w)*s; mvy=Math.sin(ang+w)*s; }
+   else if(e.type==="drone"){ // keeps its distance, aims with a red line, then fires a fast bolt; after two shots it comes at the hero
+     if(e.state===1){ e.stateT-=dt; if(e.stateT>.32){ e.tx=Math.cos(ang); e.ty=Math.sin(ang); } if(e.freezeT>0)e.stateT+=dt;
+       if(e.stateT<=0){ e.state=0; e.shots=(e.shots||0)+1; e.shootCd=rand(3.4,5); G.eprojs.push({x:e.x,y:e.y,vx:e.tx*390,vy:e.ty*390,r:8,dmg:e.dmg,t:0,ttl:2.2,kind:"acid"}); AudioSys.play("shoot"); } }
+     else { const w=Math.sin(e.wob+e.seed)*.3; if(d>250||e.shots>1){ mvx=Math.cos(ang+w)*sp; mvy=Math.sin(ang+w)*sp; } else { const q=d<170?-.7:.1, o=e.seed%2<1?1:-1; mvx=(Math.cos(ang)*q-Math.sin(ang)*o*.6)*sp; mvy=(Math.sin(ang)*q+Math.cos(ang)*o*.6)*sp; }
+       e.shootCd-=dt; if(e.shootCd<=0&&d<430&&e.freezeT<=0&&(e.shots||0)<2){ if(mayShoot(e)){ e.state=1; e.stateT=e.stateMax=.95; e.tx=Math.cos(ang); e.ty=Math.sin(ang); } else e.shootCd=rand(.4,1.2); } } }
+   else if(e.type==="brute"){ // lifts its fists, then smashes the ground around it
+     e.stateT-=dt; const R=e.elite?175:118;
+     if(e.state===1){ if(e.freezeT>0)e.stateT+=dt; if(e.stateT<=0){ e.state=0; e.stateT=rand(2.6,3.6); foeBlast(e,R,1.2); } }
+     else { mvx=Math.cos(ang)*sp; mvy=Math.sin(ang)*sp; if(d<R*.85&&e.stateT<=0&&e.freezeT<=0){ e.state=1; e.stateT=e.stateMax=.9; } } }
    else if(e.type==="spitter"){
      if(d>330){mvx=Math.cos(ang)*sp;mvy=Math.sin(ang)*sp;}
      else if(d<240){mvx=-Math.cos(ang)*sp*.8;mvy=-Math.sin(ang)*sp*.8;}
      else{mvx=Math.cos(ang+Math.PI/2)*sp*.55*Math.sin(e.seed);mvy=Math.sin(ang+Math.PI/2)*sp*.55*Math.sin(e.seed);}
      // only wind up while in range, so the charge-up swell never runs away
      e.shootCd=d<560?e.shootCd-dt:Math.max(.46,e.shootCd-dt);
-     if(e.shootCd<=0&&d<560&&e.freezeT<=0){e.shootCd=rand(2.1,2.9);
-       G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(ang)*245,vy:Math.sin(ang)*245,r:9,dmg:e.dmg*1.15,t:0,kind:"acid"});
+     if(e.shootCd<=0&&d<560&&e.freezeT<=0&&!mayShoot(e))e.shootCd=.5;
+     if(e.shootCd<=0&&d<560&&e.freezeT<=0){e.shootCd=rand(2.6,3.6);
+       G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(ang)*245,vy:Math.sin(ang)*245,r:9,dmg:e.dmg,t:0,kind:"acid"});
        AudioSys.play("shoot");}
    }
    else if(e.type==="runner"){
@@ -2628,40 +2687,36 @@ function updateEnemies(dt){
      if(e.state===0){mvx=Math.cos(ang)*sp;mvy=Math.sin(ang)*sp;
        if(d<300&&e.stateT<=0){e.state=1;e.stateT=.45;e.tx=Math.cos(ang);e.ty=Math.sin(ang);}}
      else if(e.state===1){ if(e.stateT<=0){e.state=2;e.stateT=.34;} }
-     else{ mvx=e.tx*520;mvy=e.ty*520; if(e.stateT<=0){e.state=0;e.stateT=rand(1.2,2);} }
+     else{ mvx=e.tx*520;mvy=e.ty*520; if(e.stateT<=0){e.state=0;e.stateT=rand(1.6,2.6); foeZone({r:e.elite?84:58,delay:0,ttl:4.5,web:true,dmg:0},e.x,e.y+e.r*.6);} } // where it lands, a sticky web stays
      if(e.freezeT>0){mvx=0;mvy=0;}
    }
    else{
      let wob=0;
-     if(e.type==="bat")wob=Math.sin(e.wob*1.7+e.seed)*.85;
-     if(e.type==="drone")wob=Math.sin(e.wob+e.seed)*.4;
-     if(e.type==="bee")wob=Math.sin(e.wob*2.6+e.seed)*1.15;
-     if(e.type==="ghost")wob=Math.sin(e.wob*.8+e.seed)*.7;
      mvx=Math.cos(ang+wob*.55)*sp; mvy=Math.sin(ang+wob*.55)*sp;
    }
    if(!e.boss){ e.x+=mvx*dt; e.y+=mvy*dt; }
    // knockback decay
    e.x+=e.kbX*dt; e.y+=e.kbY*dt; e.kbX*=kbK; e.kbY*=kbK;
    // separation (neighbors only)
-   if(!e.boss&&d<980){ const cx=GRID.key(e.x),cy=GRID.key(e.y);
+   if(!e.boss&&!e.march&&d<980){ const cx=GRID.key(e.x),cy=GRID.key(e.y);
      for(let gx=Math.max(0,cx-1);gx<=cx+1&&gx<64;gx++)for(let gy=Math.max(0,cy-1);gy<=cy+1&&gy<64;gy++){
        for(let oi=head[gx*64+gy];oi>=0;oi=next[oi]){ const o=list[oi]; if(o===e||o.dead)continue;
          const ox=e.x-o.x,oy=e.y-o.y,od2=ox*ox+oy*oy,min=(e.r+o.r)*.82;
-         if(od2>0.01&&od2<min*min){const od=Math.sqrt(od2),push=(min-od)*.5;
+         if(od2>0.01&&od2<min*min){if(o.march)continue; const od=Math.sqrt(od2),push=(min-od)*.5;
            e.x+=ox/od*push;e.y+=oy/od*push;} } } }
-   if(!e.boss&&!(MON_ANIM[e.type]&&MON_ANIM[e.type].k==="fly"))for(const pr of walls){
+   if(!e.boss&&!e.march&&!(MON_ANIM[e.type]&&MON_ANIM[e.type].k==="fly"))for(const pr of walls){
      const ox=e.x-pr.x,oy=e.y-pr.y; if(Math.abs(ox)>90||Math.abs(oy)>90)continue;
      const od=Math.hypot(ox,oy),min=pr.r+e.r*.75;
      if(od>0.01&&od<min){ e.x=pr.x+ox/od*min; e.y=pr.y+oy/od*min;
        // slide around the obstacle instead of sticking to it
        const side=(e.seed%2<1)?1:-1; e.x+=-oy/od*side*60*dt; e.y+=ox/od*side*60*dt; } }
    const ed=Math.hypot(e.x,e.y);
-   if(ed>ARENA_R-e.r){e.x*=(ARENA_R-e.r)/ed;e.y*=(ARENA_R-e.r)/ed;}
+   if(ed>ARENA_R-e.r&&!e.march){e.x*=(ARENA_R-e.r)/ed;e.y*=(ARENA_R-e.r)/ed;}
    e.animDist+=Math.hypot(e.x-ePrevX,e.y-ePrevY);
    if(dt>0){ e.vx=(e.x-ePrevX)/dt; e.vy=(e.y-ePrevY)/dt;
      if(Math.abs(e.vx)>34)e.face=e.vx>0?1:-1; }
    // touch player
-   if(d<e.r+p.r-4) hurtPlayer(e.dmg,ang);
+   if(d<e.r+p.r-4&&!e.fade) hurtPlayer(e.dmg*(e.march?1.3:1),ang);
  }
  G.enemies=G.enemies.filter(e=>!e.dead);
  if(G.boss&&G.boss.dead)G.boss=null;
@@ -2852,10 +2907,6 @@ function bossAI(b,dt,ang,d){
    const sp=b.speed*.5; b.x+=Math.cos(ang)*sp*dt;b.y+=Math.sin(ang)*sp*dt;
    if(b.patT<=0){b.pattern="chase";b.patT=rand(2.8,3.6)*rate;}
  }
- // hostile zones tick (acid puddles from boss)
- for(const z of G.zones){ if(z.hostile&&!z.meteor&&z.delay<=0&&z.t<z.ttl){
-   if(Math.hypot(p.x-z.x,p.y-z.y)<z.r){ z.tick=(z.tick||0)-dt;
-     if(z.tick<=0){z.tick=.7;hurtPlayer(z.dmg*.55,0);} } } }
 }
 /* ================= RENDER ================= */
 /* GPU drawing (px/gl.js) when the device has it, else the plain 2D canvas; both understand the same calls */
@@ -2894,6 +2945,11 @@ function glowSprite(color){
  glowCache[color]=c;return c;
 }
 const waveCache={};
+/* shock front: sharp bright edge, air pressed together behind it */
+const shockCache={};
+function shockSprite(evo){ const k=evo?1:0; if(shockCache[k])return shockCache[k]; const n=256,cv2=document.createElement("canvas"); cv2.width=cv2.height=n; const g=cv2.getContext("2d"), q=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2), c=evo?"255,224,130":"110,235,225", c2=evo?"120,235,230":"60,170,210";
+ for(const [s,v] of [[0,"rgba("+c2+",0)"],[.6,"rgba("+c2+",0)"],[.8,"rgba("+c2+",.22)"],[.9,"rgba("+c+",.5)"],[.945,"rgba(255,255,255,.95)"],[.97,"rgba("+c+",.8)"],[1,"rgba("+c+",0)"]])q.addColorStop(s,v);
+ g.fillStyle=q; g.fillRect(0,0,n,n); return shockCache[k]=cv2; }
 function waveSprite(color){ if(waveCache[color])return waveCache[color]; // soft expanding band, no hard edge
  const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"),n=parseInt(color.slice(1),16),rgb=(n>>16&255)+","+(n>>8&255)+","+(n&255);
  const gr=g.createRadialGradient(64,64,20,64,64,64); gr.addColorStop(0,"rgba("+rgb+",0)"); gr.addColorStop(.5,"rgba("+rgb+",.12)"); gr.addColorStop(.84,"rgba("+rgb+",.5)"); gr.addColorStop(1,"rgba("+rgb+",0)");
@@ -3037,11 +3093,11 @@ function drawEnemy(c,e){
    shadowW=Math.min(fr.width*.8,r*2*.85/PXS*(e.elite?1:1));
    if(A.k==="fly")shadowW*=.75;
  }
- const tele=(e.type==="runner"||e.type==="spider")&&e.state===1;
+ const tele=e.state===1&&!e.boss&&!e.ring; if(e.fade)alpha=.2;
  const jx=tele?rand(-3,3):0;
  const bottom=e.y+r*.95;
  pxShadow(c,e.x,bottom-2,shadowW*(e.boss?1:k)*(1-Math.min(.35,air*.006)),clamp(.42-air*.004,.18,.42));
- if(e.elite){ // rotating gold pixel ring
+ if(e.elite&&!e.fade){ // rotating gold pixel ring
    c.save(); c.fillStyle="#ffd34d";
    for(let i=0;i<14;i++){ const a=i/14*Math.PI*2+t*1.7; c.fillRect(Math.round((e.x+Math.cos(a)*r*1.3)/PXS)*PXS-3,Math.round((e.y+Math.sin(a)*r*1.3*.7)/PXS)*PXS-3,6,6); }
    c.restore(); }
@@ -3060,7 +3116,7 @@ function drawEnemy(c,e){
  if(e.elite){
    drawIconAt(c,"evo",e.x,topY-14+Math.round(Math.sin(t*4+e.seed))*PXS,30);
    hpBar(c,e.x-32,topY-38,64,7.5,e.hp/e.maxhp,"#ffd34d");
- }else if(e.hp<e.maxhp&&!e.boss){
+ }else if(e.hp<e.maxhp&&!e.boss&&!e.fade){
    hpBar(c,Math.round((e.x-r)/PXS)*PXS,Math.round((topY-9)/PXS)*PXS,Math.round(r*2/PXS)*PXS,6,e.hp/e.maxhp,"#54e08a");
  }
 }
@@ -3311,6 +3367,13 @@ function renderFrame(){
  for(const e of G.enemies){ if(e.type==="runner"&&e.state===1){
    ctx.save();ctx.fillStyle="rgba(255,60,90,.2)";ctx.translate(e.x,e.y);
    ctx.rotate(Math.atan2(e.ty,e.tx));ctx.fillRect(0,-13,300,26);ctx.restore(); } }
+ for(const e of G.enemies){ if(e.state!==1||e.dead||!onScreen(e.x,e.y,460))continue; const k=clamp(1-e.stateT/(e.stateMax||.8),0,1);
+   if(e.type==="bee"||e.type==="brute"){ const R=e.type==="bee"?82:e.elite?175:118; ctx.fillStyle="rgba(255,60,90,.14)"; ctx.beginPath(); ctx.arc(e.x,e.y,R,0,7); ctx.fill(); ctx.fillStyle="rgba(255,50,80,.3)"; ctx.beginPath(); ctx.arc(e.x,e.y,Math.max(4,R*k),0,7); ctx.fill(); ctx.strokeStyle="rgba(255,84,112,.9)"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(e.x,e.y,R,0,7); ctx.stroke(); }
+   else if(e.type==="drone"){ const lock=e.stateT<=.32; ctx.strokeStyle=lock?"rgba(255,60,90,.95)":"rgba(255,84,112,.5)"; ctx.lineWidth=lock?6:3; if(!lock)ctx.setLineDash([12,10]); ctx.beginPath(); ctx.moveTo(e.x+e.tx*18,e.y+e.ty*18); ctx.lineTo(e.x+e.tx*620,e.y+e.ty*620); ctx.stroke(); ctx.setLineDash([]); } }
+ { const s=G.stampede; if(s){ const k=clamp(s.t/s.warn,0,1), fade=Math.min(1,s.t/.2,Math.max(0,(s.warn+3-s.t)/.5)); ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.a); ctx.globalAlpha=fade;
+     for(const o of s.lanes){ ctx.fillStyle="rgba(255,60,90,.15)"; ctx.fillRect(-900,o-25,1800,50); if(k<1){ ctx.fillStyle="rgba(255,50,80,.2)"; ctx.fillRect(-900,o-25,1800*k,50); } }
+     ctx.fillStyle="rgba(255,150,165,.75)"; for(let i=0;i<s.lanes.length;i+=2)for(let j=0;j<7;j++){ const x=-900+((j*257+s.t*420+i*60)%1800), o=s.lanes[i]; ctx.beginPath(); ctx.moveTo(x,o-9); ctx.lineTo(x+40,o); ctx.lineTo(x,o+9); ctx.closePath(); ctx.fill(); }
+     ctx.restore(); } }
  // encirclement walls
  for(const rg of G.rings||[]){ ctx.save();
    ctx.strokeStyle="rgba(255,60,90,.5)";ctx.lineWidth=10;ctx.setLineDash([22,14]);
@@ -3352,8 +3415,8 @@ function renderFrame(){
    if(!z.meteor&&!z.spike){ // pooled liquid: pixel puddle (acid = green, enemy pools = red)
      const grow=Math.min(1,z.t/.14), fade=Math.min(1,(z.ttl-z.t)/.45);
      if(!z.hostile){ const fr=PX.boil(z.r/PXS,Math.floor(tNow*9+z.x*.07),z.evo); blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,fade*grow); continue; }
-     const fr=PX.puddle(z.hostile?"toxic":"acid",z.r/PXS*(.55+.45*grow),Math.floor(tNow*5+z.x*.01));
-     blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,.7*fade);
+     const fr=z.web?PX.web(z.r/PXS):PX.boil(z.r/PXS,Math.floor(tNow*8+z.x*.07),"foe"); // poison bubbles red and hurts; a web only holds
+     blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,fade*grow);
      continue; }
    ctx.globalAlpha=a; dImg(ctx,z.hostile?softDisc("foe",[[0,"rgba(255,84,112,.5)"],[1,"rgba(255,84,112,0)"]]):softDisc("ally",[[0,"rgba(84,224,138,.55)"],[.75,"rgba(31,157,85,.4)"],[1,"rgba(31,157,85,0)"]]),z.x-z.r,z.y-z.r,z.r*2,z.r*2); ctx.globalAlpha=1;
    ctx.strokeStyle=z.hostile?"rgba("+FX.enemyFill+",.85)":"rgba("+FX.allyFill+",.8)";ctx.lineWidth=3;
@@ -3493,10 +3556,12 @@ function renderFrame(){
    else { // own attacks: a soft wave of colour and sparks, never an outline
      const col=nv.color||"#a5ecff", R=Math.max(4,nv.r);
      if(nv.visualOnly){ ctx.globalAlpha=a*.55; drawGlow(ctx,col,nv.x,nv.y,R*1.15); }
+     else if(nv.sonic){ // a shock front that runs outwards and thins out to nothing exactly where it ends
+       const f=Math.min(1,a*2.6)*Math.min(1,R/40); ctx.globalAlpha=f*.95; dImg(ctx,shockSprite(nv.evo),nv.x-R,nv.y-R,R*2,R*2);
+       if(R>60){ ctx.globalAlpha=f*.5; dImg(ctx,shockSprite(nv.evo),nv.x-R*.74,nv.y-R*.74,R*1.48,R*1.48); }
+       if(nv.evo){ if(R>110){ ctx.globalAlpha=f*.3; dImg(ctx,shockSprite(true),nv.x-R*.5,nv.y-R*.5,R,R); } ctx.globalAlpha=f; Evo.bars(ctx,nv,a,tNow); } }
      else { ctx.globalAlpha=Math.min(.8,a*1.5+.12); dImg(ctx,waveSprite(col),nv.x-R,nv.y-R,R*2,R*2);
-       if(nv.sonic&&nv.evo)Evo.bars(ctx,nv,a,tNow);
-       else if(nv.sonic)dImg(ctx,waveSprite(col),nv.x-R*.66,nv.y-R*.66,R*1.32,R*1.32);
-       else for(let i=0;i<22;i++){ const an=i*.2856+(nv.id||0)*6, q=R*(.8+(i*7%5)*.045), s=i%3?6:9; ctx.fillStyle=i%2?"#eefaff":"#9fd8f4"; ctx.fillRect(nv.x+Math.cos(an)*q-s/2,nv.y+Math.sin(an)*q-s/2,s,s); } }
+       for(let i=0;i<22;i++){ const an=i*.2856+(nv.id||0)*6, q=R*(.8+(i*7%5)*.045), s=i%3?6:9; ctx.fillStyle=i%2?"#eefaff":"#9fd8f4"; ctx.fillRect(nv.x+Math.cos(an)*q-s/2,nv.y+Math.sin(an)*q-s/2,s,s); } }
      ctx.restore(); continue; }
    ctx.beginPath();ctx.arc(nv.x,nv.y,Math.max(1,nv.r),0,7);ctx.stroke();
    ctx.restore();
@@ -4648,19 +4713,21 @@ function unlockText(id){
 function unlockedWeaponIds(){ return Object.keys(WEAPONS).filter(weaponUnlocked); }
 
 /* ================= CODEX (도감) ================= */
+const MON_HINT={bat:"휙 지나갔다가 크게 돌아서 다시 와요!",drone:"빨간 조준선이 굵어지면 옆으로 피하세요!",bee:"가까이 오면 터져요. 빨간 원 밖으로!",ghost:"흐려지면 공격이 통하지 않아요!",
+ shroom:"쓰러진 자리에 독이 남아요. 밟지 마세요!",spider:"뛰어내린 자리에 끈끈한 거미줄이 남아요!",brute:"팔을 들면 땅을 내리쳐요. 빨간 원 밖으로!"};
 const MON_INFO={
  slime:["슬라임","실험실 크리스탈 에너지가 젤리에 스며들어 태어났어요. 느리지만 떼로 몰려와요.","젤리처럼 고체와 액체 사이의 성질을 가진 물질을 '콜로이드'라고 해요."],
- bat:["박쥐","지그재그로 날아다녀서 맞히기 어려워요. 빠르지만 체력은 약해요.","박쥐는 초음파를 내고 되돌아오는 소리로 주변을 알아차려요(반향정위)."],
- drone:["감시 드론","전기 도시를 점령한 기계 몬스터. 단단한 철판 몸을 가졌어요.","프로펠러가 공기를 아래로 밀어내면 그 반작용으로 위로 떠올라요."],
+ bat:["박쥐","빠르게 날아와 휙 지나친 다음, 크게 돌아서 다시 덮쳐요. 체력은 약해요.","박쥐는 초음파를 내고 되돌아오는 소리로 주변을 알아차려요(반향정위)."],
+ drone:["감시 드론","멀리 떨어져서 빨간 선으로 조준한 뒤 빠른 총알을 쏴요. 선이 굵어지면 옆으로 피하세요! 두 번 쏘면 직접 다가와요.","프로펠러가 공기를 아래로 밀어내면 그 반작용으로 위로 떠올라요."],
  spitter:["독방울이","머리 위 독방울을 부풀렸다가 멀리서 쏘아요. 가까이 가면 뒤로 물러나요.","산성 물질은 금속이나 대리석 같은 물질을 녹일 수 있어요."],
- brute:["바위 브루트","느리지만 체력이 아주 많고 세게 때려요. 밀어내기도 잘 안 통해요.","암석은 만들어진 방법에 따라 화성암·퇴적암·변성암으로 나눠요."],
+ brute:["바위 브루트","느리지만 체력이 아주 많아요. 가까이 있으면 두 팔로 땅을 내리쳐요. 빨간 원 밖으로 나가세요!","암석은 만들어진 방법에 따라 화성암·퇴적암·변성암으로 나눠요."],
  splitter:["분열 슬라임","쓰러뜨리면 꼬마 슬라임 3마리로 나뉘어요. 한꺼번에 처리하세요!","세포는 하나가 둘로 나뉘는 '세포 분열'로 수를 늘려요."],
  mini:["꼬마 슬라임","분열 슬라임에서 떨어져 나온 작고 재빠른 슬라임이에요.","크기가 작을수록 부피에 비해 겉넓이가 넓어서 빨리 식고 빨리 데워져요."],
  runner:["불꽃 돌격대","잠깐 멈춰 노려본 뒤 일직선으로 돌진해요. 빨간 선이 보이면 옆으로 피하세요!","물체는 힘을 받지 않으면 하던 운동을 계속하려고 해요(관성)."],
- ghost:["그림자 유령","어둠 속에서 흔들흔들 다가와요. 생각보다 빨라요.","우리는 물체에서 반사되어 눈에 들어온 빛으로 물체를 봐요."],
- shroom:["포자 버섯","쓰러지면 잠깐 독 포자 구름을 남겨요. 쓰러뜨린 자리를 피하세요.","버섯은 식물이 아니라 균류이고, 씨앗 대신 포자로 번식해요."],
- spider:["톱니 거미","멈췄다가 갑자기 튀어 올라 덮쳐요. 멈춘 거미를 조심하세요.","거미는 다리가 8개라서 다리가 6개인 곤충과 다른 무리예요."],
- bee:["번개 벌","아주 빠르게 윙윙 날아와요. 체력은 약하지만 무리 지어 다녀요.","꿀벌은 춤으로 꽃이 있는 방향과 거리를 동료에게 알려줘요."]};
+ ghost:["그림자 유령","가끔 그림자로 변해 빠르게 다가와요. 흐려져 있는 동안에는 어떤 공격도 통하지 않아요.","우리는 물체에서 반사되어 눈에 들어온 빛으로 물체를 봐요."],
+ shroom:["포자 버섯","쓰러진 자리에 빨갛게 끓는 독 웅덩이를 남겨요. 밟고 있으면 계속 아프니 피해서 다니세요.","버섯은 식물이 아니라 균류이고, 씨앗 대신 포자로 번식해요."],
+ spider:["톱니 거미","멈췄다가 갑자기 튀어 올라 덮쳐요. 내려앉은 자리에는 거미줄이 남아서 밟으면 느려져요. 구르기로 빠져나오세요!","거미는 다리가 8개라서 다리가 6개인 곤충과 다른 무리예요."],
+ bee:["번개 벌","빠르게 날아와서 빨갛게 빛난 뒤 터져요! 가까이 오기 전에 쓰러뜨리거나 빨간 원 밖으로 피하세요.","꿀벌은 춤으로 꽃이 있는 방향과 거리를 동료에게 알려줘요."]};
 const PAT_NAMES={charge:"돌진",multicharge:"연속 돌진",slam:"내려찍기",fan:"부채꼴 탄막",radial:"원형 탄막",summon:"부하 소환",
  spiral:"나선 탄막",homing:"유도탄",puddles:"독 웅덩이",eruption:"지면 폭발",shockwave:"충격파",cross:"회전 십자 탄막",
  beam:"회전 레이저",meteors:"하늘 운석",blink:"순간이동 찍기",vortex:"소용돌이"};

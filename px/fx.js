@@ -121,12 +121,14 @@ PX.puddle=function(kind,rArt,f){
 function penOf(n){ const cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), im=g.createImageData(n,n), D=im.data;
  return {px(x,y,col){ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=n||y>=n)return; const c=PX.rgba(col), i=(y*n+x)*4, a=c[3]/255, b=D[i+3]/255, o=a+b*(1-a); if(!o)return;
    for(let k=0;k<3;k++)D[i+k]=(c[k]*a+D[i+k]*b*(1-a))/o; D[i+3]=o*255; }, done(){ g.putImageData(im,0,0); return cv; }}; }
+const FOE_BOIL={"rgba(147,224,90,.62)":"rgba(240,110,230,.8)","rgba(88,200,72,.30)":"rgba(176,36,190,.46)","rgba(88,200,72,.17)":"rgba(140,24,160,.34)","rgba(190,245,140,.9)":"rgba(255,170,240,.95)",
+ "rgba(147,224,90,.9)":"rgba(255,90,170,.95)","rgba(147,224,90,.92)":"rgba(255,70,130,.98)","rgba(210,255,160,.85)":"rgba(255,200,210,.9)","#f2ffe0":"#ffe6ec"};
 const boilCache={}, EVO_BOIL={"rgba(147,224,90,.62)":"rgba(208,124,240,.7)","rgba(88,200,72,.30)":"rgba(150,70,210,.32)","rgba(88,200,72,.17)":"rgba(150,70,210,.2)","rgba(190,245,140,.9)":"rgba(245,214,90,.95)",
  "rgba(147,224,90,.9)":"rgba(245,214,90,.9)","rgba(147,224,90,.92)":"rgba(224,160,255,.92)","rgba(210,255,160,.85)":"rgba(255,242,168,.9)"};
 PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
- rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f+(evo?"e":""); if(boilCache[key])return boilCache[key];
+ rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f+(evo||""); if(boilCache[key])return boilCache[key];
  const n=rArt*2+5, c=(n-1)/2, pen=penOf(n), rnd=PX.rng(rArt*13+5);
- const px=(x,y,col)=>pen.px(x,y,evo?EVO_BOIL[col]||col:col);
+ const px=(x,y,col)=>pen.px(x,y,evo==="foe"?FOE_BOIL[col]||col:evo?EVO_BOIL[col]||col:col);
  const l0=rnd()*6.28, l1=rnd()*6.28, edge=a=>rArt*(.92+.04*Math.sin(a*3+l0)+.03*Math.sin(a*7+l1));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), t=d/edge(a); if(t>1)continue;
    if(d>edge(a)-1.2){ if(Math.sin(a*9+l1+f*.785)>-.35)px(x,y,"rgba(147,224,90,.62)"); }
@@ -139,6 +141,15 @@ PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
    else if(ph===6){ for(const [ox,oy] of [[-2,-3],[2,-3],[-3,0],[3,0],[0,-4]])px(bx+ox,by+oy,"rgba(210,255,160,.85)"); } }
  return boilCache[key]=pen.done();
 };
+
+/* ---------- sticky web a spider leaves where it lands ---------- */
+const webCache={};
+PX.web=function(rArt){ rArt=Math.round(rArt); if(webCache[rArt])return webCache[rArt]; const n=rArt*2+3, c=(n-1)/2, pen=penOf(n), rnd=PX.rng(rArt*5), sp=[]; let a=rnd(); for(let i=0;i<9;i++){ sp.push(a); a+=Math.PI*2/9*(.85+rnd()*.3); }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(Math.hypot(x-c,y-c)<rArt*.93)pen.px(x,y,((x+y)&1)?"rgba(235,70,110,.24)":"rgba(160,30,70,.20)");
+ const line=(x0,y0,x1,y1,col)=>{ const m=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))); for(let i=0;i<=m;i++)pen.px(x0+(x1-x0)*i/m,y0+(y1-y0)*i/m,col); };
+ for(let k=1;k<=4;k++)for(let i=0;i<9;i++){ const q=rArt*(k/4.2), A=sp[i], B=sp[(i+1)%9], m=(A+(B<A?B+Math.PI*2:B))/2; line(c+Math.cos(A)*q,c+Math.sin(A)*q,c+Math.cos(m)*q*.84,c+Math.sin(m)*q*.84,"rgba(255,225,232,.8)"); line(c+Math.cos(m)*q*.84,c+Math.sin(m)*q*.84,c+Math.cos(B)*q,c+Math.sin(B)*q,"rgba(255,225,232,.8)"); }
+ for(const A of sp)line(c,c,c+Math.cos(A)*rArt*.98,c+Math.sin(A)*rArt*.98,"#fff4f6");
+ return webCache[rArt]=pen.done(); };
 
 /* ---------- where a weapon hurts: the same thin film as the acid pool, in each weapon's own colours ----------
    No outline: the rim crumbles into loose pixels. One still picture per size; the moving specks are drawn in the game. */
