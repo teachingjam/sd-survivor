@@ -455,6 +455,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 .stagetile .clearmark{position:absolute;right:6px;top:6px;z-index:2;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
  background:var(--green);color:#052e1a;font-size:13px;font-weight:900}
 .stagetile.sel{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(46,230,214,.5)}
+.stagetile.course{opacity:.82}.stagetile.course.been{opacity:1;border-color:#5ff5e8}.difffix{grid-column:1/-1;flex:1;text-align:center;padding:6px 8px;font:700 16px Galmuri11,"Jua",sans-serif;color:var(--ink)}.difffix small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:var(--dim)}
 .stagetile.locked{filter:grayscale(.85) brightness(.55)}
 .startbar{display:flex;align-items:center;gap:14px;background:rgba(16,26,54,.88);border:2px solid var(--line);border-radius:6px;padding:8px 10px 8px 16px}
 .startinfo{flex:1;min-width:0}
@@ -1265,7 +1266,7 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
         <b>장비 파밍</b> 중간보스·보스는 장비를 떨어뜨려요. 일반→희귀→영웅→전설 등급이 있고, 메뉴의 <b>장비</b> 탭에서 영웅 몸에 부위별로 장착하면 영구히 강해져요.<br>
         <b>매우 어려움</b> 최종장을 클리어하면 열려요. 특히 매우 어려움 12장은 <b>9강 장비 3개 이상</b>을 갖추고 도전하는 걸 추천해요.<br>
         <b>도전 과제</b> 달성하면 골드·루비·장비 보상을 바로 받고, 소식 탭의 <b>보상 메시지</b>에 기록돼요. 과제마다 보상이 다르니 도전 과제 탭에서 확인하세요!<br>
-        <b>모드</b> 스토리 모드는 스테이지당 약 5분, 총 12스테이지예요. 무한 모드는 5분마다 보스가 나오고, 몇 분까지 버티는지 겨루는 모드예요.<br>
+        <b>모드</b> 스토리 모드는 스테이지당 약 5분, 총 12스테이지예요. 무한 모드는 모두 같은 코스와 난이도로 몇 분까지 버티는지 겨뤄요. 5분마다 나오는 보스를 잡으면 다음 무대로 넘어가요.<br>
         <b>과학 퀴즈 던전</b> 하루 5번, 과학 문제를 풀고 골드와 루비를 모으는 모드예요. 생명 3개로 최대 20문제! 한 문제에 30초예요. <kbd>1</kbd>~<kbd>4</kbd> 키로 답을 고르고 <kbd>Space</kbd>로 다음 문제로 넘어가요.<br>
         <b>상점</b> 골드로 능력을 영구히 강화해요. <b>쌍둥이 코어</b>(투사체 +1), <b>비상 배터리</b>(부활), <b>새로고침권·건너뛰기권</b>(판마다 무료)도 있어요.<br>
         <b>리더보드</b> 최고 스테이지, 판당 최대 킬, 한 판 최다 골드, 무한 생존 순위를 겨뤄요. 한 판이 끝날 때마다 기록이 자동으로 올라가서 다른 태블릿으로 한 친구들과도 순위를 겨룰 수 있어요.<br>
@@ -1388,6 +1389,7 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 
 <script src="config.js"></script>
 <script src="px/engine.js"></script>
+<script src="px/gl.js"></script>
 <script src="px/heroes.js"></script>
 <script src="px/monsters.js"></script>
 <script src="px/bosses.js"></script>
@@ -1502,7 +1504,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="1.6";
+const APP_VERSION="1.7";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -1712,7 +1714,7 @@ const SFX_MIX={arc:[.09,.08],beam:[.3,.08],bigexplode:[.9,0],bigkill:[.48,0],bos
  pulse:[.16,.08],rare:[.95,0],reveal:[1,0],riser:[.8,0],sell:[.9,0],shoot:[.22,.08],splash:[.36,.08],start:[.9,0],summon:[.8,0],
  swish:[.2,.08],tab:[.4,0],tick:[.6,.03],unlock:[.65,0],warn:[1,0],zip:[.22,.08]};
 const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote:0,timer:null,lastPlay:{},
- init(){ if(this.ctx) { if(this.ctx.state==="suspended") this.ctx.resume(); return; }
+ init(){ if(this.ctx) { if(this.ctx.state!=="running"&&this.ctx.state!=="closed") this.ctx.resume().catch(()=>{}); this.unlock(); return; } // iPad also has "interrupted" (phone call, other app)
    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
    this.ctx=new AC(); this.master=this.ctx.createGain(); this.master.gain.value=.9; this.master.connect(this.ctx.destination);
    this.musicGain=this.ctx.createGain(); this.musicGain.gain.value=.34; this.musicGain.connect(this.master);
@@ -1720,7 +1722,7 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
    const comp=this.ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.knee.value=10; comp.ratio.value=5;
    comp.attack.value=.003; comp.release.value=.18; this.sfxGain.connect(comp); comp.connect(this.master);
    try{ if(navigator.audioSession)navigator.audioSession.type="playback"; }catch(e){} // iPad: play even with the silent switch on
-   this.loadSfx(); this.startMusic();
+   this.loadSfx(); this.startMusic(); this.unlock();
  },
  tone(freq,dur,type,vol,slideTo,dest,when){ if(!this.ctx) return; const t=when||this.ctx.currentTime;
    const o=this.ctx.createOscillator(),g=this.ctx.createGain(); o.type=type||"square"; o.frequency.setValueAtTime(freq,t);
@@ -1773,21 +1775,29 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
    } },
  bgm:null,bgmFailed:false,
  startMusic(){ this.init(); if(!this.ctx) return;
-   if(!this.bgm&&!this.bgmFailed){ try{ this.bgm=new Audio("assets/music/battle.mp3"); this.bgm.loop=true; this.bgm.volume=0;
-       this.bgm.addEventListener("error",()=>{this.bgmFailed=true;this.bgm=null;}); }catch(e){this.bgmFailed=true;} }
-   if(!this.menuBgm){ try{ this.menuBgm=new Audio("assets/music/menu.mp3"); this.menuBgm.loop=true; this.menuBgm.volume=0;
-       this.menuBgm.addEventListener("error",()=>{this.menuBgm=null;}); }catch(e){} }
+   if(!this.bgm&&!this.bgmFailed){ try{ this.bgm=this.track("battle"); this.bgm.addEventListener("error",()=>{this.bgmFailed=true;this.bgm=null;}); }catch(e){this.bgmFailed=true;} }
+   if(!this.menuBgm){ try{ this.menuBgm=this.track("menu"); this.menuBgm.addEventListener("error",()=>{this.menuBgm=null;}); }catch(e){} }
    if(this.timer) return; this.step=0; this.nextNote=this.ctx.currentTime+.06;
    this.timer=setInterval(()=>this.schedule(),40); },
  menuBgm:null,
+ /* iPhone and iPad ignore audio.volume (it always stays 1), so the old fade never reached 0 and never stopped the
+    other track. The loudness now lives in our own number (a._v) and in a WebAudio gain, which every device obeys. */
+ track(name){ const a=new Audio("assets/music/"+name+".mp3"); a.loop=true; a.preload="auto"; a._v=0;
+   if(/^http/.test(location.protocol))try{ const n=this.ctx.createMediaElementSource(a),g=this.ctx.createGain(); g.gain.value=0; n.connect(g); g.connect(this.ctx.destination); a._g=g; }catch(e){}
+   if(!a._g)a.volume=0; return a; },
+ vol(a,v){ a._v=v; if(a._g)a._g.gain.value=v; else a.volume=v; },
+ unlock(){ for(const a of [this.bgm,this.menuBgm])if(a&&!a._ok){ const p=a.play(); if(p)p.then(()=>{ a._ok=true; }).catch(e=>{ if(e.name==="AbortError")a._ok=true; }); } }, // each track needs one start inside a real touch; bgmTick stops the one not wanted
  fadeTrack(a,target){ if(!a)return; if(target>0&&a.paused)a.play().catch(()=>{});
-   a.volume=clamp(a.volume+(target-a.volume)*.1,0,1);
-   if(target===0&&a.volume<.01&&!a.paused){a.pause();a.volume=0;} },
+   this.vol(a,clamp(a._v+(target-a._v)*(target?.1:.22),0,1));
+   if(target===0&&a._v<.012&&!a.paused){ a.pause(); this.vol(a,0); } },
+ quiet(){ for(const a of [this.bgm,this.menuBgm])if(a){ a.pause(); this.vol(a,0); } }, // app in the background
  bgmTick(){ // battle theme during a run, town theme on title/menu/summon; crossfade between them
    const inRun=G&&(screen==="playing"||screen==="levelup"||screen==="chest"||screen==="evolve"||screen==="paused"||screen==="dying");
    const bt=!settings.music||!inRun?0:screen==="dying"?.06:screen==="paused"?.16:(G.boss&&!G.boss.dead?.5:.42);
    const mt=!settings.music||inRun||document.hidden?0:screen==="gacha"?.16:.34;
-   this.fadeTrack(this.bgm,bt); this.fadeTrack(this.menuBgm,mt); },
+   if(document.hidden){ this.quiet(); return; }
+   // never two at once: the new track starts only after the old one has really stopped
+   const [on,off,vol]=inRun?[this.bgm,this.menuBgm,bt]:[this.menuBgm,this.bgm,mt]; this.fadeTrack(off,0); if(!off||off.paused||!vol)this.fadeTrack(on,vol); },
  stopMusic(){ if(this.timer){clearInterval(this.timer);this.timer=null;} },
  schedule(){ if(this.bgm&&!this.bgmFailed){ this.bgmTick(); return; }
    if(!settings.music||screen==="menu") return;
@@ -1807,26 +1817,40 @@ const AudioSys={ctx:null,master:null,musicGain:null,sfxGain:null,step:0,nextNote
    } }
 };
 for(const ev of ["pointerdown","touchend","click","keydown"])document.addEventListener(ev,()=>AudioSys.init(),{passive:true});
+document.addEventListener("visibilitychange",()=>{ if(document.hidden)AudioSys.quiet(); else if(AudioSys.ctx&&AudioSys.ctx.state!=="running")AudioSys.ctx.resume().catch(()=>{}); });
+window.addEventListener("pagehide",()=>AudioSys.quiet());
 
 /* ================= GAME STATE ================= */
 const ARENA_R=1500;
 let G=null;
 /* themed props per stage (px/world.js). block:true props stop the hero and ground
    monsters; the rest are walk-through decor. Kept apart from each other and the centre. */
-function placeProps(stageIdx){
- const defs=PX.stageProps(stageIdx), out=G.props;
+function placeProps(stageIdx,keep){ // keep: spots that must stay free (changing worlds in the middle of a run)
+ const defs=PX.stageProps(stageIdx), out=G.props, seed=G.mode==="endless"?PX.rng(4100+stageIdx):Math.random, rand=(a,b)=>a+seed()*(b-a); // endless: the same map for everybody
  for(const d of defs)for(let n=0;n<Math.round(d.n*.7);n++){
    for(let tries=0;tries<24;tries++){
-     const a=rand(0,Math.PI*2), dd=Math.sqrt(Math.random())*(ARENA_R-150);
+     const a=rand(0,Math.PI*2), dd=Math.sqrt(seed())*(ARENA_R-150);
      if(dd<230)continue;
      const x=Math.cos(a)*dd, y=Math.sin(a)*dd, rr=d.r*PXS/3;
      if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+rr+(o.block&&d.block?70:34)))continue;
-     out.push({x,y,r:rr,block:d.block,frames:d.frames,seed:Math.random()*10,flip:Math.random()<.5,id:d.id}); break;
+     const o={x,y,r:rr,block:d.block,frames:d.frames,seed:seed()*10,flip:seed()<.5,id:d.id}; if(!keep||!d.block||keep.every(k=>Math.hypot(k.x-x,k.y-y)>rr+60))out.push(o); break;
    }
  }
 }
+/* endless mode is the same for every player: these worlds in this order, one boss each (every 5 minutes), always on normal.
+   After the last world it starts over, and monsters keep getting stronger (G.depth counts on). */
+const COURSE=[0,1,2,3,4,5,6,7,8,9,10,11], COURSE_DIFF=1;
+function travel(){
+ const p=G.player; G.depth++; G.stage=COURSE[G.depth%COURSE.length]; G.st=STAGES[G.stage];
+ for(const e of G.enemies)if(!e.dead&&onScreen(e.x,e.y,40))burst(e.x,e.y,6,"#ffffff",260,4);
+ G.enemies=[]; G.boss=null; G.eprojs=[]; G.rings=[]; G.shockwaves=[]; G.marks=[]; G.zones=G.zones.filter(z=>!z.hostile); G.gems.forEach(g=>g.mag=true);
+ G.props=[]; placeProps(G.stage,[p].concat(G.pickups)); G.flash=1; shake(10); AudioSys.play("start");
+ banner((G.depth+1)+"번째 무대 · "+G.st.short,"몬스터가 더 강해졌어요! 보스: "+G.st.bossName);
+ PX.floorSoon(COURSE[(G.depth+1)%COURSE.length]);
+}
 function newRun(stageIdx,mode){
- const ch=CHARS[sel.char], diff=DIFFS[sel.diff], st=STAGES[stageIdx];
+ const endless=mode==="endless"; if(endless)stageIdx=COURSE[0];
+ const ch=CHARS[sel.char], diff=DIFFS[endless?COURSE_DIFF:sel.diff], st=STAGES[stageIdx];
  const eq=equipStats();
  const maxhp=Math.round(ch.hp+meta.up.hp*12+(eq.hp||0));
  G={stage:stageIdx,mode:mode||"story",trial:false,diff,st,ch,time:0,kills:0,gold:0,level:1,xp:0,xpNext:XP_EARLY[0],
@@ -1838,7 +1862,7 @@ function newRun(stageIdx,mode){
    weapons:{},passives:{},enemies:[],projs:[],eprojs:[],gems:[],pickups:[],zones:[],particles:[],
    floaters:[],beams:[],novas:[],shockwaves:[],slashes:[],props:[],seenPats:{},cam:{x:0,y:0},keys:{},joy:{active:false,dx:0,dy:0},stats:{}};
  G.weapons[ch.weapon]={lv:1,evo:false,cd:.4}; meta.codex.wpn[ch.weapon]=1;
- G.minuteEvt=0; G.rings=[]; G.hordeIdx=0;
+ G.minuteEvt=0; G.rings=[]; G.hordeIdx=0; G.depth=0; G.travelT=0; G.marks=[];
  placeProps(stageIdx);
  meta.records.runs++;
  return G;
@@ -1896,8 +1920,8 @@ const BAL={xpGain:.34,xpCurve:1.1,
 /* ================= SPAWNING ================= */
 function scaleMul(){ const m=G.time/60,sp=G.diff.speed||1;
  if(G.mode==="endless"){ const cyc=Math.floor(m/5);
-   return {hp:(1+m*BAL.endlessHpMin+G.stage*.22)*Math.pow(BAL.endlessCycleHp,cyc)*G.diff.hp,
-     dmg:(1+m*BAL.endlessDmgMin+G.stage*.14)*Math.pow(BAL.endlessCycleDmg,cyc)*G.diff.dmg,
+   return {hp:(1+m*BAL.endlessHpMin+G.depth*.22)*Math.pow(BAL.endlessCycleHp,cyc)*G.diff.hp,
+     dmg:(1+m*BAL.endlessDmgMin+G.depth*.14)*Math.pow(BAL.endlessCycleDmg,cyc)*G.diff.dmg,
      speed:(1+Math.min(.45,m*.022))*sp}; }
  return {hp:(1+m*BAL.storyHpMin+G.stage*BAL.storyHpStage)*G.diff.hp,
    dmg:(1+m*BAL.storyDmgMin+G.stage*BAL.storyDmgStage)*G.diff.dmg,speed:(1+Math.min(.35,m*.018))*sp}; }
@@ -1989,7 +2013,7 @@ const MIDBOSS_TYPES=["brute","splitter","drone","runner","spider","ghost"];
 function cycleMul(){ const c=Math.floor(G.time/300); return G.mode==="endless"?Math.pow(BAL.endlessCycleHp,c)*(1+c*.4):1; }
 function spawnMidBoss(second){
  const pos=spawnPos(560,640);
- const type=pick(MIDBOSS_TYPES);
+ const type=G.mode==="endless"?MIDBOSS_TYPES[Math.floor(G.minuteEvt/2)%MIDBOSS_TYPES.length]:pick(MIDBOSS_TYPES); // endless: the same order every time
  const e=spawnEnemy(type,pos.x,pos.y,{elite:true});
  const hp=(BAL.midHpBase+G.stage*BAL.midHpStage)*(second?1.8:1)*G.diff.hp*cycleMul();
  e.hp=e.maxhp=hp; e.midboss=true; e.r*=1.15; e.dmg*=second?1.15:1;
@@ -2037,6 +2061,7 @@ function updateRings(dt){
 }
 function nextEventLabel(){
  if(G.tut)return "훈련 중";
+ if(G.travelT>0)return "다음 무대로 이동까지 "+Math.ceil(G.travelT)+"초";
  if(G.boss&&!G.boss.dead)return "보스전!";
  if(G.clearTimer>0)return "스테이지 클리어까지 "+Math.ceil(G.clearTimer)+"초";
  const next=(Math.floor(G.time/60)+1)*60, slot=Math.round(next/60)%5;
@@ -2049,7 +2074,7 @@ function spawnBoss(){
  /* very-hard late stages ramp extra: stage 12 there is tuned to need several +9 items */
  const vhRamp=(G.diff.id==="veryhard"&&G.stage>=9)?1+(G.stage-8)*.2:1;
  const baseHp=(G.mode==="endless"
-   ? (BAL.bossHpBase*1.1+G.stage*1200)*Math.pow(BAL.endlessBossGrowth,G.bossCount-1)
+   ? (BAL.bossHpBase*1.1+G.depth*1200)*Math.pow(BAL.endlessBossGrowth,G.bossCount-1)
    : BAL.bossHpBase+G.stage*BAL.bossHpStage)*G.diff.hp*vhRamp;
  const b={type:"boss",bossKind:G.st.boss,bossIdx:G.stage,x:pos.x,y:pos.y,vx:0,vy:0,r:G.stage>=9?62:54,
    hp:baseHp,maxhp:baseHp,speed:(G.st.bossSpeed||54)+Math.min(14,G.stage),dmg:(20+Math.min(22,G.stage*2.2))*G.diff.dmg,
@@ -2064,9 +2089,19 @@ function spawnBoss(){
 
 /* ================= COMBAT ================= */
 function shake(n){ if(settings.shake) G.shake=Math.max(G.shake,n); }
-function nearestEnemy(x,y,maxD,exclude){
+/* monsters sorted into 64 px squares, so a weapon looks only at the ones beside it instead of at all 300 */
+const GRID={N:64,head:new Int32Array(4096),next:new Int32Array(1024),list:[],near:[],
+ build(list){ this.list=list; this.head.fill(-1); if(this.next.length<list.length)this.next=new Int32Array(list.length*2);
+   for(let i=list.length-1;i>=0;i--){ const e=list[i]; if(e.dead)continue; const k=this.key(e.x)*64+this.key(e.y); this.next[i]=this.head[k]; this.head[k]=i; } },
+ key(v){ const k=(v>>6)+32; return k<0?0:k>63?63:k; },
+ /* living monsters whose centre may be within r of (x,y); the array is reused by the next call */
+ around(x,y,r){ const out=this.near; let n=0; const x0=this.key(x-r),x1=this.key(x+r),y0=this.key(y-r),y1=this.key(y+r); for(let a=x0;a<=x1;a++)for(let b=y0;b<=y1;b++)for(let i=this.head[a*64+b];i>=0;i=this.next[i]){ const e=this.list[i]; if(!e.dead)out[n++]=e; } out.length=n; return out; } };
+/* what the player can see right now, in world pixels (set by renderFrame) */
+const VIEW={x0:-1e6,y0:-1e6,x1:1e6,y1:1e6};
+const onScreen=(x,y,m)=>x>VIEW.x0-m&&x<VIEW.x1+m&&y>VIEW.y0-m&&y<VIEW.y1+m;
+function nearestEnemy(x,y,maxD,exclude,seen){ // seen: only monsters on the screen (for shots, which vanish outside it)
  let best=null,bd=maxD*maxD;
- for(const e of G.enemies){ if(e.dead)continue; if(exclude&&exclude.has(e))continue;
+ for(const e of G.enemies){ if(e.dead)continue; if(exclude&&exclude.has(e))continue; if(seen&&!onScreen(e.x,e.y,e.r))continue;
    const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy; if(d<bd){bd=d;best=e;} }
  return best;
 }
@@ -2116,7 +2151,7 @@ function killEnemy(e){
    G.pickups.push({kind:"item",x:e.x+56,y:e.y+30,t:0,item:genItem(G.stage,G.mode==="endless"?BAL.endlessBossItemRarity:2)});
    $("bosswrap").style.display="none"; shake(18); G.flash=.5;
    if(G.mode==="endless"){ G.boss=null; G.bossSpawned=false; G.nextBossAt=(Math.floor(G.time/300)+1)*300;
-     banner("보스 처치!","다음 보스까지 "+fmtTime(G.nextBossAt-G.time)+" — 계속 버티세요!"); AudioSys.play("clear");
+     G.travelT=7; banner("보스 처치!","아이템을 챙기세요! 곧 「"+STAGES[COURSE[(G.depth+1)%COURSE.length]].short+"」로 이동해요."); AudioSys.play("clear");
      G.player.hp=Math.min(G.player.maxhp,G.player.hp+40);
    } else { // stage boss down: clear the field, pull every drop to the player, clear in 5 s
      banner("보스 처치!","필드의 아이템을 모두 모으는 중… 5초 뒤 스테이지 클리어!"); AudioSys.play("clear");
@@ -2193,7 +2228,7 @@ function updateWeapons(dt){
  const p=G.player,st=pStat();
  for(const id in G.weapons){ const w=G.weapons[id]; w.cd-=dt; if(w.cd>0)continue;
    const lv=wPow(w.lv),evo=w.evo;
-   if(id==="heat"){ const t=nearestEnemy(p.x,p.y,600); if(!t){w.cd=.15;continue;}
+   if(id==="heat"){ const t=nearestEnemy(p.x,p.y,600,null,true); if(!t){w.cd=.15;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj; w.cd=clamp(.95-lv*.055,.42,1)*st.cdMul*(evo?.9:1);
      for(let i=0;i<n;i++){ const a=Math.atan2(t.y-p.y,t.x-p.x)+rand(-.14,.14)+(i-(n-1)/2)*.13;
        G.projs.push({kind:"heat",x:p.x,y:p.y-14,vx:Math.cos(a)*520,vy:Math.sin(a)*520,r:evo?15:11,
@@ -2230,6 +2265,7 @@ function updateWeapons(dt){
    else if(id==="frost"){ w.cd=clamp(3.1-lv*.17,1.6,3.2)*st.cdMul*(evo?.9:1);
      G.novas.push({x:p.x,y:p.y,r:20,maxR:(125+15*lv)*(evo?1.25:1)*st.area,dmg:(13+6*lv)*(evo?1.35:1),
        freeze:(lv>=4?.9:.35)*(evo?1.35:1),id:Math.random(),hit:new Set(),evo});
+     mark("ice",p.x,p.y,G.novas[G.novas.length-1].maxR,.8,true);
      if(evo)Evo.freeze(p.x,p.y,G.novas[G.novas.length-1].maxR);
      AudioSys.play("frost"); }
    else if(id==="gravity"){ const t=nearestEnemy(p.x,p.y,520); if(!t){w.cd=.2;continue;}
@@ -2241,16 +2277,17 @@ function updateWeapons(dt){
        G.novas.push({x:p.x,y:p.y,r:16-k*36,maxR:(155+16*lv)*(evo?1.18:1)*st.area,
          dmg:(10+4.5*lv)*(evo?1.35:1),freeze:0,slow:1.1,kb:evo?520:380,id:Math.random(),
          hit:new Set(),color:"#2ee6d6",sonic:true,evo:evo&&k===0});
+     mark("sound",p.x,p.y,(155+16*lv)*(evo?1.18:1)*st.area,.35,true);
      if(evo)Evo.notes(p.x,p.y,(155+16*lv)*1.18*st.area);
      AudioSys.play("pulse"); }
-   else if(id==="missile"){ const t=nearestEnemy(p.x,p.y,640); if(!t){w.cd=.2;continue;}
+   else if(id==="missile"){ const t=nearestEnemy(p.x,p.y,640,null,true); if(!t){w.cd=.2;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj;
      w.cd=clamp(1.7-lv*.09,.95,1.8)*st.cdMul*(evo?.9:1);
      for(let i=0;i<n;i++){ const a=-Math.PI/2+(i-(n-1)/2)*.5+rand(-.15,.15);
        G.projs.push({kind:"missile",x:p.x,y:p.y-20,vx:Math.cos(a)*330,vy:Math.sin(a)*330,r:evo?14:11,
          dmg:(21+8.5*lv)*(evo?1.35:1),aoe:(74+6.5*lv)*(evo?1.25:1)*st.area,t:0,ttl:2.2,burn:0,evo}); }
      AudioSys.play("launch"); }
-   else if(id==="blade"){ const t=nearestEnemy(p.x,p.y,600); if(!t){w.cd=.2;continue;}
+   else if(id==="blade"){ const t=nearestEnemy(p.x,p.y,600,null,true); if(!t){w.cd=.2;continue;}
      const n=(1+Math.floor(lv/3))+(evo?1:0)+st.extraProj;
      w.cd=clamp(1.6-lv*.08,.9,1.7)*st.cdMul*(evo?.9:1);
      const base=Math.atan2(t.y-p.y,t.x-p.x);
@@ -2298,7 +2335,7 @@ function update(dt){
  const p=G.player,st=pStat();
  G.time+=dt;
  if(G.clearTimer>0){G.clearTimer-=dt; if(G.clearTimer<=0){stageClear();return;}}
- director(dt);
+ if(G.travelT>0){ G.travelT-=dt; if(G.travelT<=0)travel(); } else director(dt);
  // --- player movement
  let mx=0,my=0;
  if(G.keys["arrowleft"]||G.keys["a"])mx-=1; if(G.keys["arrowright"]||G.keys["d"])mx+=1;
@@ -2344,10 +2381,12 @@ function update(dt){
  G.shake=Math.max(0,G.shake-dt*46); G.flash=Math.max(0,G.flash-dt*1.4);
 
  updateWeapons(dt);
+ GRID.build(G.enemies); // 24 = how far anything can move within this frame, 70 = the biggest body
  // --- zones
  for(const z of G.zones){ if(z.delay>0){z.delay-=dt;
      if(z.acid&&z.delay<=0){ AudioSys.play("splash"); burst(z.x,z.y,16,z.evo?"#d07cf0":"#93e05a",300,5); burst(z.x,z.y,8,"#e8fff8",240,3.4); }
      if((z.meteor||z.spike)&&z.delay<=0&&!z.boomed){ z.boomed=true; shake(6); AudioSys.play(z.hostile?"explode":"meteor");
+       if(!z.hostile)mark(z.evo?"star"+(z.hue||0):"star",z.x,z.y,z.r,.7);
        if(z.evo)Evo.impact(z); else { burst(z.x,z.y,30,z.spike?(z.color||"#ffb03a"):"#ff8fc7",380,5.5); burst(z.x,z.y,14,"#ffd34d",260,6); }
        if(z.spike)for(let i=0;i<16;i++)G.particles.push({x:z.x+rand(-z.r,z.r)*.7,y:z.y+rand(-10,10),
          vx:rand(-60,60),vy:rand(-430,-220),t:0,ttl:rand(.35,.6),color:z.color||"#ffb03a",size:rand(3,6),grav:0});
@@ -2359,7 +2398,7 @@ function update(dt){
          if(d<z.r+e.r)damageEnemy(e,z.dmg*(d<z.r*.55?1:.65),
            {kb:280,ang:Math.atan2(e.y-z.y,e.x-z.x),color:"#ffb03a"}); } }
      continue;} z.t+=dt;
-   if(z.gravity){ for(const e of G.enemies){ if(e.dead||e.boss)continue;
+   if(z.gravity){ for(const e of GRID.around(z.x,z.y,z.r*1.7+24)){ if(e.dead||e.boss)continue;
        const dx=z.x-e.x,dy=z.y-e.y,d=Math.hypot(dx,dy);
        if(d<z.r*1.7&&d>14){const f=z.pull*(1-d/(z.r*1.7));
          e.x+=dx/d*f*dt; e.y+=dy/d*f*dt;} }
@@ -2368,15 +2407,15 @@ function update(dt){
          vx:-Math.cos(a)*190+rand(-40,40),vy:-Math.sin(a)*190+rand(-40,40),
          t:0,ttl:.5,color:"#c4a1ff",size:3.6,grav:0});} }
    if(!z.gravity&&!z.meteor&&Math.random()<.35)G.particles.push({x:z.x+rand(-z.r,z.r)*.7,y:z.y+rand(-z.r,z.r)*.7,vx:0,vy:rand(-90,-40),t:0,ttl:.6,color:z.hostile?"#ec5a7a":z.evo?pick(["#d07cf0","#f0c0ff","#f5d65a"]):pick(["#93e05a","#d9f5a2"]),size:rand(2,4.4),grav:0});
-   if(z.dps>0)for(const e of G.enemies){ if(e.dead)continue; const dx=e.x-z.x,dy=e.y-z.y;
+   if(z.dps>0)for(const e of GRID.around(z.x,z.y,z.r+24)){ if(e.dead)continue; const dx=e.x-z.x,dy=e.y-z.y;
      if(dx*dx+dy*dy<z.r*z.r){ e.hp-=z.dps*st.dmg*dt; e.flash=Math.max(e.flash,.05); G.damageDealt+=z.dps*st.dmg*dt;
        if(e.hp<=0)killEnemy(e); } } }
  G.zones=G.zones.filter(z=>z.delay>0||z.t<z.ttl);
  // --- novas
  for(const nv of G.novas){ nv.r+=620*dt; if(nv.visualOnly)continue;
-   for(const e of G.enemies){ if(e.dead||nv.hit.has(e))continue;
+   for(const e of G.enemies){ if(e.dead)continue;
      const dx=e.x-nv.x,dy=e.y-nv.y,d2=dx*dx+dy*dy,lo=nv.r-46-e.r,hi=nv.r+46+e.r;
-     if(d2<hi*hi&&(lo<=0||d2>lo*lo)){ nv.hit.add(e);
+     if(d2<hi*hi&&(lo<=0||d2>lo*lo)&&!nv.hit.has(e)){ nv.hit.add(e);
        damageEnemy(e,nv.dmg,{kb:nv.kb||240,ang:Math.atan2(e.y-nv.y,e.x-nv.x),freeze:nv.freeze,
          slow:nv.slow||1.6,color:nv.color||"#a5ecff"}); } } }
  G.novas=G.novas.filter(nv=>nv.r<nv.maxR);
@@ -2387,6 +2426,7 @@ function update(dt){
  G.shockwaves=G.shockwaves.filter(sw=>sw.r<sw.maxR);
  // --- player projectiles
  for(const pr of G.projs){ pr.t+=dt;
+   if(pr.kind!=="gravity"&&!onScreen(pr.x,pr.y,60)){ if(pr.kind==="blade"&&pr.t<.52)pr.t=.52; else if(pr.kind!=="blade"||pr.t>.9){ pr.dead=true; continue; } } // gone once it has left the screen (a blade turns back first)
    if(pr.kind==="gravity"){
      const k=clamp(pr.t/pr.ttl,0,1);
      if(pr.sx==null){pr.sx=pr.x;pr.sy=pr.y;} pr.x=lerp(pr.sx,pr.tx,k); pr.y=lerp(pr.sy,pr.ty,k)-Math.sin(k*Math.PI)*70;
@@ -2401,13 +2441,13 @@ function update(dt){
        if(d<42&&pr.t>.75)pr.dead=true; }
      pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
      if(Math.random()<.75)G.particles.push({x:pr.x,y:pr.y,vx:rand(-30,30),vy:rand(-30,30),t:0,ttl:.28,color:"#a3e635",size:3.4,grav:0});
-     for(const e of G.enemies){ if(e.dead||pr.hitSet.has(e))continue;
+     for(const e of GRID.around(pr.x,pr.y,pr.r+94).slice()){ if(e.dead||pr.hitSet.has(e))continue;
        if(Math.hypot(e.x-pr.x,e.y-pr.y)<e.r+pr.r){ pr.hitSet.add(e);
          damageEnemy(e,pr.dmg,{kb:180,ang:Math.atan2(pr.vy,pr.vx),color:"#a3e635"}); } }
      if(pr.t>pr.ttl)pr.dead=true; }
    else if(pr.kind==="missile"){
      pr.retarget=(pr.retarget||0)-dt;
-     if(pr.retarget<=0||!pr.target||pr.target.dead){pr.retarget=.14;pr.target=nearestEnemy(pr.x,pr.y,560);}
+     if(pr.retarget<=0||!pr.target||pr.target.dead){pr.retarget=.14;pr.target=nearestEnemy(pr.x,pr.y,560,null,true);}
      const t=pr.target;
      if(t&&pr.t>.16){ const cur=Math.atan2(pr.vy,pr.vx),want=Math.atan2(t.y-pr.y,t.x-pr.x);
        let diff=want-cur; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
@@ -2416,12 +2456,11 @@ function update(dt){
      pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
      G.particles.push({x:pr.x,y:pr.y,vx:rand(-26,26),vy:rand(-26,26),t:0,ttl:.42,color:pr.evo?pick(["#7cd4ff","#ffffff","#5fa8e0"]):pick(["#ffb03a","#c8d7fa","#ff7a2f"]),size:rand(3,6),grav:0});
      let hit=false;
-     for(const e of G.enemies){ if(e.dead)continue;
-       if(Math.hypot(e.x-pr.x,e.y-pr.y)<e.r+pr.r){hit=true;break;} }
+     for(const e of GRID.around(pr.x,pr.y,pr.r+94)){ const dx=e.x-pr.x,dy=e.y-pr.y,q=e.r+pr.r; if(dx*dx+dy*dy<q*q){hit=true;break;} }
      if(hit||pr.t>pr.ttl){ pr.dead=true; explodeHeat(pr); } }
    else if(pr.kind==="heat"){
      pr.retarget=(pr.retarget||0)-dt;
-     if(pr.retarget<=0||!pr.target||pr.target.dead){pr.retarget=.14;pr.target=nearestEnemy(pr.x,pr.y,340);}
+     if(pr.retarget<=0||!pr.target||pr.target.dead){pr.retarget=.14;pr.target=nearestEnemy(pr.x,pr.y,340,null,true);}
      const t=pr.target;
      if(t){ const cur=Math.atan2(pr.vy,pr.vx),want=Math.atan2(t.y-pr.y,t.x-pr.x);
        let diff=want-cur; while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
@@ -2430,8 +2469,7 @@ function update(dt){
      pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
      G.particles.push({x:pr.x,y:pr.y,vx:rand(-40,40),vy:rand(-40,40),t:0,ttl:.3,color:pr.evo?pick(["#ffb03a","#ffe27a","#f08f4f"]):pick(["#ff7a2f","#ffb03a","#ff5470"]),size:rand(3,7),grav:0});
      let hit=false;
-     for(const e of G.enemies){ if(e.dead)continue;
-       if(Math.hypot(e.x-pr.x,e.y-pr.y)<e.r+pr.r){hit=true;break;} }
+     for(const e of GRID.around(pr.x,pr.y,pr.r+94)){ const dx=e.x-pr.x,dy=e.y-pr.y,q=e.r+pr.r; if(dx*dx+dy*dy<q*q){hit=true;break;} }
      if(hit||pr.t>pr.ttl){ pr.dead=true; explodeHeat(pr); } } }
  G.projs=G.projs.filter(pr=>!pr.dead);
  // --- enemy projectiles
@@ -2472,13 +2510,28 @@ function update(dt){
  for(const f of G.floaters){f.t+=dt;f.y+=f.vy*dt;f.vy*=.9;}
  G.floaters=G.floaters.filter(f=>f.t<f.ttl);
  Evo.update(dt);
+ if(G.marks&&G.marks.length){ for(const m of G.marks)m.t+=dt; G.marks=G.marks.filter(m=>m.t<m.ttl); }
  for(const b of G.beams)b.t+=dt;
  G.beams=G.beams.filter(b=>b.t<b.ttl);
  for(const sl of G.slashes)sl.t+=dt;
  G.slashes=G.slashes.filter(sl=>sl.t<sl.ttl);
  G.missionT=(G.missionT||0)-dt; if(G.missionT<=0){G.missionT=.6;checkMissions();}
 }
+/* mark(): paints the floor where a weapon hurts. grow = the film spreads out with a wave, at 620 px/s like the wave itself */
+function mark(kind,x,y,r,ttl,grow){ const L=G.marks||(G.marks=[]); if(L.length>=40)L.shift(); L.push({kind,x,y,r,t:0,ttl:ttl+(grow?r/620:0),grow:!!grow,s:Math.random()*99}); }
+function drawFilm(c,kind,x,y,r,alpha,t,s){ if(alpha<=.01||!onScreen(x,y,r))return;
+ const f=PX.film(kind,r/PXS), g=c.globalAlpha, col=PX.filmSpecks(kind), n=Math.min(22,6+Math.round(r/9)); c.globalAlpha=g*alpha; dImg(c,f,Math.round(x/PXS)*PXS-(f.width>>1)*PXS,Math.round(y/PXS)*PXS-(f.height>>1)*PXS,f.width*PXS,f.height*PXS);
+ for(let i=0;i<n;i++){ const tw=Math.sin(t*5+i*2.3+s); if(tw<0)continue; const a=i*2.4+s, q=Math.sqrt((i+.5)/n)*r*.9, px=Math.round((x+Math.cos(a)*q)/PXS)*PXS, py=Math.round((y+Math.sin(a)*q)/PXS)*PXS; c.fillStyle=col[i%col.length]; // glitter: little crosses that swell and fade
+   c.globalAlpha=g*alpha*Math.min(1,tw*1.6); c.fillRect(px,py,PXS,PXS); if(tw>.6){ c.fillRect(px-PXS,py,PXS*3,PXS); c.fillRect(px,py-PXS,PXS,PXS*3); } }
+ c.globalAlpha=g; }
+function drawMarks(c,t){
+ for(const m of G.marks||[]){ const R=m.grow?Math.min(m.r,20+620*m.t):m.r, left=m.ttl-m.t; let a=Math.min(1,left/.4);
+   if(R<m.r){ const f=PX.film(m.kind,m.r/PXS); const g=c.globalAlpha; c.globalAlpha=g*a; dImg(c,f,m.x-R,m.y-R,R*2,R*2); c.globalAlpha=g; } else drawFilm(c,m.kind,m.x,m.y,R,a,t,m.s); }
+ for(const z of G.zones){ if(z.hostile)continue;
+   if(z.meteor&&z.delay>0){ const k=clamp(1-z.delay/(z.delayMax||.8),0,1); drawFilm(c,z.evo?"star"+(z.hue||0):"star",z.x,z.y,z.r,(.35+.65*k)*Math.min(1,k*5),t,z.x); } // seen from the moment the star starts to fall
+   else if(z.gravity)drawFilm(c,"void",z.x,z.y,z.r,Math.min(1,z.t/.15,(z.ttl-z.t)/.35),t,z.x); } }
 function explodeHeat(pr){
+ mark(pr.kind==="heat"?"fire":pr.evo?"plasma":"rocket",pr.x,pr.y,pr.aoe,.5);
  if(pr.evo)Evo.blast(pr); else { burst(pr.x,pr.y,22,"#ff7a2f",340,5); burst(pr.x,pr.y,10,"#ffd34d",220,6); }
  if(!pr.evo)G.novas.push({x:pr.x,y:pr.y,r:8,maxR:pr.aoe,dmg:0,freeze:0,id:Math.random(),hit:new Set(),visualOnly:true,ally:true,color:"#ff7a2f"});
  shake(3); AudioSys.play("explode");
@@ -2495,7 +2548,7 @@ function lootArrive(pk){ const ra=pk.item.rarity; if(ra<3)return;
 /* Diablo-style pillar of light, straight up to the sky */
 function drawLootBeam(c,pk,top){ const ra=pk.item.rarity, big=ra>=4, n=parseInt(RARITY_COL[ra].slice(1),16), rgb=(n>>16&255)+","+(n>>8&255)+","+(n&255);
  const grow=Math.min(1,pk.t/.35), pulse=.85+.15*Math.sin(pk.t*5), yB=pk.y+8, yT=big?top:Math.max(top,pk.y-330), H=(yB-yT)*grow, y0=yB-H;
- const bar=(w,a)=>{ let f="rgba("+rgb+","+a+")"; if(!big){ f=c.createLinearGradient(0,y0,0,yB); f.addColorStop(0,"rgba("+rgb+",0)"); f.addColorStop(.6,"rgba("+rgb+","+a+")"); f.addColorStop(1,"rgba("+rgb+","+a+")"); } c.fillStyle=f; c.fillRect(pk.x-w/2,y0,w,H); };
+ const bar=(w,a)=>{ if(big){ c.fillStyle="rgba("+rgb+","+a+")"; c.fillRect(pk.x-w/2,y0,w,H); return; } const g0=c.globalAlpha; c.globalAlpha=g0*a; dImg(c,softBar(rgb),pk.x-w/2,y0,w,H); c.globalAlpha=g0; };
  c.save(); const w=(big?1:.5)*pulse;
  bar(96*w,.10); bar(60*w,.18); bar(34*w,.34); c.fillStyle="rgba(255,240,215,"+(big?.92:.5)+")"; if(big)c.fillRect(pk.x-6*pulse,y0,12*pulse,H); else bar(12,.7);
  for(let i=0;i<(big?22:8);i++){ const k=(pk.t*(.35+i%5*.09)+i*.37)%1, x=pk.x+Math.sin(i*2.4+pk.t*2)*(big?44:20); c.fillStyle=i%3?"rgba("+rgb+","+(1-k)+")":"rgba(255,255,255,"+(1-k)+")"; c.fillRect(x-3,yB-k*(big?420:230)*grow,6,i%2?6:12); }
@@ -2539,11 +2592,7 @@ function tryDash(){
 }
 function updateEnemies(dt){
  const p=G.player;
- // spatial hash for separation
- const cell=64,grid=new Map();
- for(const e of G.enemies){ if(e.dead)continue;
-   const k=(Math.floor(e.x/cell)+64)*128+(Math.floor(e.y/cell)+64);
-   let arr=grid.get(k); if(!arr){arr=[];grid.set(k,arr);} arr.push(e); }
+ GRID.build(G.enemies.slice()); const list=GRID.list, head=GRID.head, next=GRID.next, kbK=Math.pow(.0001,dt), walls=G.props.filter(q=>q.block);
  for(const e of G.enemies){ if(e.dead)continue;
    const ePrevX=e.x,ePrevY=e.y;
    e.flash=Math.max(0,e.flash-dt); e.hitT=Math.max(0,(e.hitT||0)-dt); e.orbitCd=Math.max(0,e.orbitCd-dt);
@@ -2592,16 +2641,15 @@ function updateEnemies(dt){
    }
    if(!e.boss){ e.x+=mvx*dt; e.y+=mvy*dt; }
    // knockback decay
-   e.x+=e.kbX*dt; e.y+=e.kbY*dt; e.kbX*=Math.pow(.0001,dt); e.kbY*=Math.pow(.0001,dt);
+   e.x+=e.kbX*dt; e.y+=e.kbY*dt; e.kbX*=kbK; e.kbY*=kbK;
    // separation (neighbors only)
-   if(!e.boss&&d<980){ const cx=Math.floor(e.x/cell),cy=Math.floor(e.y/cell);
-     for(let gx=cx-1;gx<=cx+1;gx++)for(let gy=cy-1;gy<=cy+1;gy++){
-       const arr=grid.get((gx+64)*128+(gy+64)); if(!arr)continue;
-       for(const o of arr){ if(o===e||o.dead)continue;
+   if(!e.boss&&d<980){ const cx=GRID.key(e.x),cy=GRID.key(e.y);
+     for(let gx=Math.max(0,cx-1);gx<=cx+1&&gx<64;gx++)for(let gy=Math.max(0,cy-1);gy<=cy+1&&gy<64;gy++){
+       for(let oi=head[gx*64+gy];oi>=0;oi=next[oi]){ const o=list[oi]; if(o===e||o.dead)continue;
          const ox=e.x-o.x,oy=e.y-o.y,od2=ox*ox+oy*oy,min=(e.r+o.r)*.82;
          if(od2>0.01&&od2<min*min){const od=Math.sqrt(od2),push=(min-od)*.5;
            e.x+=ox/od*push;e.y+=oy/od*push;} } } }
-   if(!e.boss&&!(MON_ANIM[e.type]&&MON_ANIM[e.type].k==="fly"))for(const pr of G.props){ if(!pr.block)continue;
+   if(!e.boss&&!(MON_ANIM[e.type]&&MON_ANIM[e.type].k==="fly"))for(const pr of walls){
      const ox=e.x-pr.x,oy=e.y-pr.y; if(Math.abs(ox)>90||Math.abs(oy)>90)continue;
      const od=Math.hypot(ox,oy),min=pr.r+e.r*.75;
      if(od>0.01&&od<min){ e.x=pr.x+ox/od*min; e.y=pr.y+oy/od*min;
@@ -2810,11 +2858,12 @@ function bossAI(b,dt,ang,d){
      if(z.tick<=0){z.tick=.7;hurtPlayer(z.dmg*.55,0);} } } }
 }
 /* ================= RENDER ================= */
-const cv=$("game"),ctxMain=cv.getContext("2d"); let ctx=ctxMain;
+/* GPU drawing (px/gl.js) when the device has it, else the plain 2D canvas; both understand the same calls */
+const cv=$("game"),ctxMain=PX.createGL(cv)||cv.getContext("2d"); let ctx=ctxMain;
 let VW=0,VH=0,DPR=1;
 /* Adaptive quality: if frames stay slow, step the render resolution down.
    shadowBlur-heavy effects were the main lag source; glows are sprites now. */
-const quality={level:0,ema:16,cool:0};
+const quality={level:0,ema:16,cool:0,lite:false,was:0,keep:false};
 const DPR_CAPS=[1.5,1.25,1];
 let vignetteCanvas=null;
 function resize(){ DPR=Math.min(DPR_CAPS[quality.level],window.devicePixelRatio||1);
@@ -2822,7 +2871,7 @@ function resize(){ DPR=Math.min(DPR_CAPS[quality.level],window.devicePixelRatio|
   cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
   vignetteCanvas=document.createElement("canvas");
   vignetteCanvas.width=Math.max(2,VW>>1);vignetteCanvas.height=Math.max(2,VH>>1);
-  const vg=vignetteCanvas.getContext("2d");
+  const vg=vignetteCanvas.getContext("2d"); vignetteCanvas._smooth=true;
   const grad=vg.createRadialGradient(VW/4,VH/4,Math.min(VW,VH)*.21,VW/4,VH/4,Math.max(VW,VH)*.39);
   grad.addColorStop(0,"rgba(0,0,0,0)");grad.addColorStop(1,"rgba(2,6,20,.55)");
   vg.fillStyle=grad;vg.fillRect(0,0,VW/2,VH/2); }
@@ -2868,7 +2917,13 @@ function atl(src){ let e=ATLAS.map.get(src); if(e)return e;
   if(p.y+h+2>ATLAS.S){ if(ATLAS.pages.length>=4){ e={cv:src,x:0,y:0,w,h}; ATLAS.map.set(src,e); return e; } p=atlasPage(); }
   p.g.drawImage(src,p.x,p.y); e={cv:p.cv,x:p.x,y:p.y,w,h}; p.x+=w+2; p.rowH=Math.max(p.rowH,h);
   ATLAS.map.set(src,e); return e; }
-function dImg(c,src,dx,dy,dw,dh){ const e=atl(src); c.drawImage(e.cv,e.x,e.y,e.w,e.h,dx,dy,dw,dh); }
+function dImg(c,src,dx,dy,dw,dh){ if(c.isGL){ c.sprite(src,dx,dy,dw,dh); return; } const e=atl(src); c.drawImage(e.cv,e.x,e.y,e.w,e.h,dx,dy,dw,dh); }
+/* soft pictures that used to be gradients made every frame: built once, then stretched */
+const softCache={};
+function softDisc(key,stops,r0){ if(softCache[key])return softCache[key]; const c=document.createElement("canvas"); c.width=c.height=128; const g=c.getContext("2d"),q=g.createRadialGradient(64,64,r0||0,64,64,64);
+ for(const [k,col] of stops)q.addColorStop(k,col); g.fillStyle=q; g.beginPath(); g.arc(64,64,64,0,7); g.fill(); return softCache[key]=c; }
+function softBar(rgb){ const key="bar"+rgb; if(softCache[key])return softCache[key]; const c=document.createElement("canvas"); c.width=2; c.height=110; const g=c.getContext("2d"),q=g.createLinearGradient(0,0,0,110);
+ q.addColorStop(0,"rgba("+rgb+",0)"); q.addColorStop(.6,"rgba("+rgb+",1)"); q.addColorStop(1,"rgba("+rgb+",1)"); g.fillStyle=q; g.fillRect(0,0,2,110); return softCache[key]=c; }
 /* Pre-render the whole arena floor once per stage. The map art is a small-
    scale floor texture made seamless offline (grout-aligned crops for tiled
    floors, edge crossfade for organic ones, lighting flattened), so it tiles
@@ -2916,11 +2971,12 @@ const fxUnder={cv:document.createElement("canvas")}, fxOver={cv:document.createE
 fxUnder.g=fxUnder.cv.getContext("2d"); fxOver.g=fxOver.cv.getContext("2d");
 function fxBegin(L,camX,camY,viewW,viewH){
  const ox=Math.floor(camX/PXS)*PXS-PXS, oy=Math.floor(camY/PXS)*PXS-PXS, w=Math.ceil(viewW/PXS)+4, h=Math.ceil(viewH/PXS)+4;
+ if(ctxMain.isGL){ ctxMain.layer(L===fxUnder?"under":"over",w,h); ctxMain.setTransform(1/PXS,0,0,1/PXS,-ox/PXS,-oy/PXS); L.ox=ox; L.oy=oy; L.w=w; L.h=h; return ctxMain; }
  if(L.cv.width!==w||L.cv.height!==h){ L.cv.width=w; L.cv.height=h; }
  else { L.g.setTransform(1,0,0,1,0,0); L.g.clearRect(0,0,w,h); }
  L.g.setTransform(1/PXS,0,0,1/PXS,-ox/PXS,-oy/PXS); L.g.imageSmoothingEnabled=false; L.g.globalAlpha=1;
  L.ox=ox; L.oy=oy; ctx=L.g; return L.g; }
-function fxEnd(L){ ctx=ctxMain; ctxMain.drawImage(L.cv,0,0,L.cv.width,L.cv.height,L.ox,L.oy,L.cv.width*PXS,L.cv.height*PXS); }
+function fxEnd(L){ ctx=ctxMain; if(ctx.isGL){ ctx.endLayer(L.ox,L.oy,L.w*PXS,L.h*PXS); return; } ctxMain.drawImage(L.cv,0,0,L.cv.width,L.cv.height,L.ox,L.oy,L.cv.width*PXS,L.cv.height*PXS); }
 const shadowCache={};
 function pxShadow(c,x,y,wArt,alpha){
  wArt=Math.max(3,Math.round(wArt)); const k=wArt+"";
@@ -3027,9 +3083,8 @@ function playerLook(e){
  return {x:dx/d,y:dy/d};
 }
 function hpBar(c,x,y,w,h,frac,color){
- c.fillStyle="rgba(0,0,0,.62)";rr(c,x-1,y-1,w+2,h+2,4);c.fill();
- c.fillStyle=color;if(frac>0){rr(c,x,y,w*clamp(frac,0,1),h,3);c.fill();}
- c.fillStyle="rgba(255,255,255,.45)";if(frac>0){rr(c,x,y,w*clamp(frac,0,1),h*.42,3);c.fill();}
+ c.fillStyle="rgba(0,0,0,.62)"; c.fillRect(x-1,y,w+2,h); c.fillRect(x,y-1,w,h+2); // three plain boxes: hundreds of these are drawn per frame
+ if(frac>0){ const q=w*clamp(frac,0,1); c.fillStyle=color; c.fillRect(x,y,q,h); c.fillStyle="rgba(255,255,255,.45)"; c.fillRect(x,y,q,h*.42); }
 }
 function drawFace(c,e,s){
  const r=e.r*s,look=playerLook(e);
@@ -3173,6 +3228,9 @@ function drawBoss(c,e,col,col2,t){
 }
 function render(){
  ctx=ctxMain; // in case a previous frame threw while an effect layer was active
+ if(ctx.isGL){ ctx.begin(); try{ renderFrame(); }finally{ ctxMain.end(); } } else renderFrame();
+}
+function renderFrame(){
  ctx.setTransform(DPR,0,0,DPR,0,0);
  if(!G){ // menu backdrop (covered by menu mostly)
    ctx.fillStyle="#0a1230";ctx.fillRect(0,0,VW,VH);return; }
@@ -3185,6 +3243,7 @@ function render(){
  const zoom=zBase*(G.dying?1+.5*(1-Math.pow(1-Math.min(1,G.dying.t/1.6),3)):1);
  const viewW=VW/zoom,viewH=VH/zoom, snap=v=>Math.round(v*zoom*DPR)/(zoom*DPR);
  const camX=snap(G.cam.x-viewW/2+shx/zoom),camY=snap(G.cam.y-viewH/2+shy/zoom);
+ VIEW.x0=G.cam.x-VW/zBase/2; VIEW.x1=G.cam.x+VW/zBase/2; VIEW.y0=G.cam.y-VH/zBase/2; VIEW.y1=G.cam.y+VH/zBase/2;
  ctx.imageSmoothingEnabled=false;
  const FL=PX.floor(G.stage);
  // outside arena
@@ -3197,6 +3256,7 @@ function render(){
  // effect layer under the sprites: warnings, rings, pools
  const tNow=performance.now()/1000;
  fxBegin(fxUnder,camX,camY,viewW,viewH);
+ drawMarks(ctx,tNow); // where our weapons hurt
  Evo.ground(ctx); // first, so enemy warnings are painted over our own effects
  // telegraphs
  const b=G.boss;
@@ -3281,10 +3341,7 @@ function render(){
    if(z.gravity&&z.evo){ Evo.hole(ctx,z,tNow); continue; }
    if(z.gravity){ const a=clamp(1-z.t/z.ttl,0,1),tt=performance.now()/1000;
      ctx.save();ctx.globalAlpha=.35+.65*a;
-     const gg=ctx.createRadialGradient(z.x,z.y,4,z.x,z.y,z.r);
-     gg.addColorStop(0,"rgba(20,8,50,.9)");gg.addColorStop(.4,"rgba(70,30,140,.5)");
-     gg.addColorStop(.8,"rgba(110,70,200,.2)");gg.addColorStop(1,"rgba(160,107,255,0)");
-     ctx.fillStyle=gg;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();
+     dImg(ctx,softDisc("gravity",[[0,"rgba(20,8,50,.9)"],[.4,"rgba(70,30,140,.5)"],[.8,"rgba(110,70,200,.2)"],[1,"rgba(160,107,255,0)"]],2),z.x-z.r,z.y-z.r,z.r*2,z.r*2);
      for(let i=0;i<34;i++){ const q=1-((tt*.55+i*.29)%1), an=i*2.4+(1-q)*5+tt*1.2, s=q>.6?3:6; // dust spiralling in
        ctx.fillStyle=i%3?"rgba(200,160,230,"+(1.1-q)+")":"rgba(255,240,255,"+(1.1-q)+")"; ctx.fillRect(z.x+Math.cos(an)*z.r*q-s/2,z.y+Math.sin(an)*z.r*q-s/2,s,s); }
      ctx.fillStyle="#c8a0e6";ctx.beginPath();ctx.arc(z.x,z.y,21+Math.sin(tt*7)*2,0,7);ctx.fill();
@@ -3298,10 +3355,7 @@ function render(){
      const fr=PX.puddle(z.hostile?"toxic":"acid",z.r/PXS*(.55+.45*grow),Math.floor(tNow*5+z.x*.01));
      blitPx(ctx,fr,z.x,z.y+Math.floor(fr.height/2)*PXS,false,.7*fade);
      continue; }
-   const zg=ctx.createRadialGradient(z.x,z.y,6,z.x,z.y,z.r);
-   if(z.hostile){zg.addColorStop(0,"rgba(255,84,112,"+(.5*a)+")");zg.addColorStop(1,"rgba(255,84,112,0)");}
-   else{zg.addColorStop(0,"rgba(84,224,138,"+(.55*a)+")");zg.addColorStop(.75,"rgba(31,157,85,"+(.4*a)+")");zg.addColorStop(1,"rgba(31,157,85,0)");}
-   ctx.fillStyle=zg;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();
+   ctx.globalAlpha=a; dImg(ctx,z.hostile?softDisc("foe",[[0,"rgba(255,84,112,.5)"],[1,"rgba(255,84,112,0)"]]):softDisc("ally",[[0,"rgba(84,224,138,.55)"],[.75,"rgba(31,157,85,.4)"],[1,"rgba(31,157,85,0)"]]),z.x-z.r,z.y-z.r,z.r*2,z.r*2); ctx.globalAlpha=1;
    ctx.strokeStyle=z.hostile?"rgba("+FX.enemyFill+",.85)":"rgba("+FX.allyFill+",.8)";ctx.lineWidth=3;
    ctx.beginPath();ctx.arc(z.x,z.y,z.r*(.94+Math.sin(performance.now()/240+z.x)*.04),0,7);ctx.stroke();
  }
@@ -3517,7 +3571,7 @@ function render(){
  if(Evo.reveal)Evo.scene(ctx,camX,camY,viewW,viewH);
  ctx.restore(); // camera
  // vignette + flash + boss direction arrow
- if(vignetteCanvas)ctx.drawImage(vignetteCanvas,0,0,VW,VH);
+ if(vignetteCanvas){ ctx.imageSmoothingEnabled=true; ctx.drawImage(vignetteCanvas,0,0,VW,VH); ctx.imageSmoothingEnabled=false; }
  if(G.dying)drawDeathOverlay(ctx,VW,VH);
  if(G.flash>0){ctx.fillStyle="rgba(255,255,255,"+(G.flash*.55)+")";ctx.fillRect(0,0,VW,VH);}
  if(b&&!b.dead){
@@ -3563,7 +3617,7 @@ function updateHud(){
  $("lvbadge").textContent="Lv."+G.level;
  const tStr=fmtTime(G.time);
  if($("timer")._t!==tStr){$("timer")._t=tStr;$("timer").firstChild.textContent=tStr;}
- const label=(G.mode==="endless"?"무한 모드 · ":"")+G.st.short+" · "+nextEventLabel();
+ const label=(G.mode==="endless"?"무한 "+(G.depth+1)+"번째 무대 · ":"")+G.st.short+" · "+nextEventLabel();
  if($("stageLabel")._t!==label){$("stageLabel")._t=label;$("stageLabel").textContent=label;}
  $("killcount").textContent=G.kills.toLocaleString();
  $("goldcount").textContent=G.gold.toLocaleString();
@@ -3600,7 +3654,7 @@ function renderMenu(){
  $("startbtn").disabled=quizSel&&qLeft<1;
  const modes=[
   {id:"story",icon:"story",name:"스토리 모드",desc:"12개 스테이지를 차례로 클리어하세요. 스테이지당 약 5분, 마지막에는 최종 보스가 기다려요."},
-  {id:"endless",icon:"endless",name:"무한 모드",desc:"끝없이 몰려오는 몬스터 속에서 몇 분까지 버틸 수 있을까요? 5분마다 보스가 등장해요."},
+  {id:"endless",icon:"endless",name:"무한 모드",desc:"모두 같은 코스에서 몇 분까지 버틸 수 있을까요? 5분마다 보스가 나오고, 잡으면 다음 무대로 넘어가요."},
   {id:"quiz",icon:"quiz",name:"과학 퀴즈 던전",desc:""}];
  $("modegrid").innerHTML=modes.map(m=>
   '<button class="modecard'+(sel.mode===m.id?" sel":"")+'" data-mode="'+m.id+'">'
@@ -3621,9 +3675,10 @@ function renderMenu(){
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>{
    sel.char=+el.dataset.char;AudioSys.init();AudioSys.play("click");renderMenu();});
  // stages
- $("stagesec").textContent=sel.mode==="endless"?"무대 (열린 스테이지)":"스테이지";
+ const endl=sel.mode==="endless"; $("stagesec").textContent=endl?"무한 코스 (모두 같은 순서)":"스테이지";
  if(sel.stage>meta.unlocked)sel.stage=meta.unlocked;
- $("stagegrid").innerHTML=STAGES.map((st,i)=>{
+ $("stagegrid").innerHTML=endl?COURSE.map((s,i)=>'<div class="stagetile course'+(meta.records.endlessBest>=i*300&&meta.records.endlessBest>0?" been":"")+'" style="background-image:url('+pxImg.map(s)+')"><img class="stageboss" src="'+pxImg.boss(s)+'" alt="'+STAGES[s].bossName+'"><span class="stagenum">'+(i+1)+'번째</span><span class="stagename">'+STAGES[s].short+"</span></div>").join("")
+  :STAGES.map((st,i)=>{
    const locked=i>meta.unlocked;
    return '<button class="stagetile'+(sel.stage===i?" sel":"")+(locked?" locked":"")+(meta.cleared[i]?" cleared":"")
    +'" data-stage="'+i+'"'+(locked?" disabled":"")+' style="background-image:url('+pxImg.map(i)+')">'
@@ -3641,7 +3696,7 @@ function renderMenu(){
  // difficulty (very hard unlocks after clearing the final stage)
  const vhLocked=!meta.cleared[11];
  if(vhLocked&&sel.diff===3)sel.diff=1;
- $("diffseg").innerHTML=DIFFS.map((d,i)=>{
+ $("diffseg").innerHTML=endl?'<div class="difffix">모두 같은 난이도<small>시간이 갈수록 몬스터가 강해져요</small></div>':DIFFS.map((d,i)=>{
    const locked=d.id==="veryhard"&&vhLocked;
    return '<button data-diff="'+i+'" '+(locked?"disabled":"")+' class="'+(sel.diff===i?"sel":"")+'">'
      +d.name+"<small>"+(locked?"🔒 최종장 클리어 후":(d.id==="normal"?"기본":"골드 "+d.gold+"배"))+"</small></button>";}).join("");
@@ -3649,10 +3704,9 @@ function renderMenu(){
    sel.diff=+el.dataset.diff;AudioSys.play("click");renderMenu();});
  // selected-stage summary next to the start button
  const sst=STAGES[sel.stage],sch=CHARS[sel.char];
- $("startinfo").innerHTML='<h3>'+(sel.mode==="endless"?"무한 모드 · "+sst.short:sst.name)
-   +' <small>'+sch.name+" · "+DIFFS[sel.diff].name+(sel.mode==="story"?" · 보스 "+esc(sst.bossName):"")+"</small></h3>"
-   +"<p>"+(sel.mode==="endless"?"끝없이 몰려오는 몬스터 속에서 몇 분까지 버틸 수 있을까요?":sst.desc)
-   +' <span class="sci">🔬 '+sst.sci+"</span></p>"
+ $("startinfo").innerHTML='<h3>'+(endl?"무한 모드":sst.name)
+   +' <small>'+sch.name+(endl?" · 최고 "+(meta.records.endlessBest?fmtTime(meta.records.endlessBest):"기록 없음"):" · "+DIFFS[sel.diff].name+" · 보스 "+esc(sst.bossName))+"</small></h3>"
+   +"<p>"+(endl?"모두 같은 코스예요. 5분마다 나오는 보스를 잡으면 다음 무대로 넘어가요. 몇 분까지 버틸 수 있을까요?":sst.desc+' <span class="sci">🔬 '+sst.sci+"</span>")+"</p>"
    +(sel.mode==="story"?'<div class="clearreward">클리어 보상: '+rubyIcon()+"루비 1~5"
      +Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===sel.stage).map(k=>" · 🔓 "+iconImg(k)+WEAPONS[k].name+" 해금"+(meta.cleared[sel.stage]?" (완료)":"")).join("")+"</div>":"");
  if(quizSel)$("startinfo").innerHTML="<h3>과학 퀴즈 던전 <small>"+sch.name+" · 오늘 남은 입장 "+(isMaster()?"무제한":qLeft+"번")+"</small></h3><p>"
@@ -4318,7 +4372,7 @@ function renderSettings(){
 function updateMuteBtn(){$("mutebtn").classList.toggle("muted",!(settings.music||settings.sfx)); scheduleSave();}
 function openPause(){
  if(screen!=="playing")return; screen="paused";
- $("pausesub").textContent=(G.mode==="endless"?"무한 모드 · ":"")+G.st.name+" · "+fmtTime(G.time)+" 생존 중 · Lv."+G.level;
+ $("pausesub").textContent=(G.mode==="endless"?"무한 모드 "+(G.depth+1)+"번째 무대 · "+G.st.short:G.st.name)+" · "+fmtTime(G.time)+" 생존 중 · Lv."+G.level;
  let html="<b>무기</b><br>";
  for(const id in G.weapons){const w=G.weapons[id];
    html+=iconImg(w.evo?id+"_evo":id)+(w.evo?WEAPONS[id].evoName+" ★":WEAPONS[id].name+" Lv."+w.lv)
@@ -4370,11 +4424,11 @@ function showResult(cleared){
  clearToasts(true);
  screen="result"; bankGold(); finishRecords(cleared);
  $("lowhp").style.opacity=0;
- const last=G.stage===11, endless=G.mode==="endless";
+ const endless=G.mode==="endless", last=G.stage===11&&!endless;
  $("resulttitle").textContent=endless?fmtTime(G.time)+" 생존!"
    :cleared?(last?"SD 서바이버 챔피언!":"스테이지 클리어!"):"쓰러졌어요…";
  $("resultsub").textContent=endless
-   ?("무한 모드 최고 기록은 "+fmtTime(meta.records.endlessBest)+"예요. 장비와 강화로 더 오래 버텨 보세요!")
+   ?((G.depth+1)+"번째 무대 「"+G.st.short+"」까지 갔어요. 무한 모드 최고 기록은 "+fmtTime(meta.records.endlessBest)+"예요. 장비와 강화로 더 오래 버텨 보세요!")
    :cleared?(last?"모든 스테이지를 정복했어요! 무한 모드와 어려움 난이도에도 도전해 보세요."
      :"다음 스테이지가 열렸어요. 상점과 장비로 강해져서 계속 도전하세요!")
    :"괜찮아요, 모은 골드와 장비는 그대로예요. 강해져서 다시 도전하세요!";
@@ -4442,24 +4496,21 @@ function updateDying(dt){
    t:0,ttl:1.2,color:"rgba(255,255,255,.8)",size:rand(2,4),grav:0});
  if(d.t>=DEATH_LEN){ screen="result-wait"; showResult(false); }
 }
+let deathFrame=null;
 function drawDeathOverlay(ctx,VW,VH){
  const d=G.dying,t=d.t;
  const red=Math.min(.78,t*.55), dark=clamp((t-1.5)/1.2,0,1)*.62;
- const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.18,VW/2,VH/2,Math.max(VW,VH)*.75);
- g.addColorStop(0,"rgba(120,0,20,0)"); g.addColorStop(1,"rgba(150,0,25,"+red+")");
- ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+ const fw=VW>>2,fh=VH>>2; if(!deathFrame||deathFrame.width!==fw||deathFrame.height!==fh){ deathFrame=document.createElement("canvas"); deathFrame.width=fw; deathFrame.height=fh; deathFrame._smooth=true; const q=deathFrame.getContext("2d"),g=q.createRadialGradient(fw/2,fh/2,Math.min(fw,fh)*.18,fw/2,fh/2,Math.max(fw,fh)*.75);
+   g.addColorStop(0,"rgba(120,0,20,0)"); g.addColorStop(1,"rgb(150,0,25)"); q.fillStyle=g; q.fillRect(0,0,fw,fh); }
+ ctx.save(); ctx.imageSmoothingEnabled=true; ctx.globalAlpha=red; ctx.drawImage(deathFrame,0,0,VW,VH); ctx.restore();
  if(dark>0){ ctx.fillStyle="rgba(8,0,6,"+dark+")"; ctx.fillRect(0,0,VW,VH); }
  const k=clamp((t-1.05)/.45,0,1);
  if(k>0){ const sc=1.5-.5*(1-Math.pow(1-k,3)), jit=(1-k)*6;
    ctx.save(); ctx.globalAlpha=k; ctx.translate(VW/2+rand(-jit,jit),VH*.42+rand(-jit,jit)); ctx.scale(sc,sc);
-   ctx.textAlign="center"; ctx.textBaseline="middle";
-   const fs=Math.round(Math.min(VW*.11,92));
-   ctx.font="700 "+fs+"px Galmuri11,'Black Han Sans',sans-serif";
-   ctx.lineWidth=fs*.16; ctx.strokeStyle="rgba(20,0,4,.9)"; ctx.strokeText("쓰러졌다…",0,0);
-   const tg=ctx.createLinearGradient(0,-fs/2,0,fs/2); tg.addColorStop(0,"#ffd0d6"); tg.addColorStop(.5,"#ff4d6a"); tg.addColorStop(1,"#8a0f24");
-   ctx.fillStyle=tg; ctx.fillText("쓰러졌다…",0,0);
-   ctx.font="800 "+Math.round(fs*.24)+"px 'Pretendard Variable',sans-serif"; ctx.fillStyle="rgba(255,220,226,.9)";
-   ctx.lineWidth=5; ctx.strokeStyle="rgba(20,0,4,.85)"; ctx.strokeText(d.stats,0,fs*.82); ctx.fillText(d.stats,0,fs*.82);
+   const fs=Math.round(Math.min(VW*.11,92)),fs2=Math.round(fs*.24); ctx.imageSmoothingEnabled=true;
+   const put=(s,y)=>ctx.drawImage(s,-s._w/2,y-s._h/2,s._w,s._h);
+   put(PX.textSprite("쓰러졌다…","700 $px Galmuri11,'Black Han Sans',sans-serif",fs,["#ffd0d6","#ff4d6a","#8a0f24"],"rgba(20,0,4,.9)",fs*.16,DPR),0);
+   put(PX.textSprite(d.stats,"800 $px 'Pretendard Variable',sans-serif",fs2,"rgba(255,220,226,.9)","rgba(20,0,4,.85)",5,DPR),fs*.82);
    ctx.restore(); }
 }
 function startRun(stageIdx,mode,tut){
@@ -4473,7 +4524,7 @@ function startRun(stageIdx,mode,tut){
  $("bosswrap").style.display="none"; $("weaponbar")._html="";
  screen="playing"; updateHud();
  if(tut)return;
- if(G.mode==="endless")banner("무한 모드",G.st.short+"에서 몇 분까지 버틸 수 있을까?");
+ if(G.mode==="endless"){ banner("무한 모드","1번째 무대 · "+G.st.short+" — 보스를 잡으면 다음 무대로!"); PX.floorSoon(COURSE[1]); }
  else banner(G.st.name,G.st.story);
  for(let i=0;i<12;i++){const pos=spawnPos(400,540);spawnEnemy("slime",pos.x,pos.y);}
 }
@@ -5470,9 +5521,11 @@ function loop(now){
  let dt=Math.min(.05,frameMs/1000); lastT=now;
  if(screen==="playing"&&G&&G.time>4&&frameMs<250){
    quality.ema=quality.ema*.95+frameMs*.05; quality.cool-=frameMs;
-   if(quality.ema>22&&quality.level<2&&quality.cool<=0){
-     quality.level++;quality.cool=4000;quality.ema=16;resize();
-     toast("부드러운 플레이를 위해 화질을 자동으로 조정했어요"); }
+   if(quality.was&&quality.cool<=0){ // did the lower resolution help? if not (battery saver holds 30 fps, say), give it back
+     if(quality.ema>quality.was*.9){ quality.level--; quality.keep=true; resize(); } quality.was=0; }
+   if(quality.ema>22&&quality.cool<=0&&!quality.keep){
+     if(!quality.lite){ quality.lite=true; quality.cool=3000; } // first only fewer sparks
+     else if(quality.level<2){ quality.was=quality.ema; quality.level++; quality.cool=4000; resize(); } }
  }
  if(G&&G.hitstop>0){ G.hitstop-=dt; dt*=.12; }
  if(screen==="playing"&&G)update(dt);

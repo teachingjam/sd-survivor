@@ -346,6 +346,12 @@ function buildFloor(i){
    if(d>ART_R-3||((x+y)&1))fb.blend(x,y,"#000000",.3); }
  return {canvas:fb.canvas(),size:SIZE,artR:ART_R,pad:PAD,void:T.void[0]};
 }
+PX.buildFloor=buildFloor;
+/* ask for a floor ahead of time; without a worker (opened as a file) it is simply built when it is first drawn */
+let maker=null; const asked={};
+PX.floorSoon=i=>{ if(asked[i]||!/^http/.test(location.protocol)||typeof Worker==="undefined")return; asked[i]=1;
+ try{ if(!maker){ maker=new Worker("px/floor-worker.js"); maker.onerror=()=>{ maker=null; }; maker.onmessage=e=>{ const d=e.data; PX.cache("floor:"+d.i,()=>{ const c=document.createElement("canvas"); c.width=c.height=d.size; c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(d.buf),d.size,d.size),0,0); return {canvas:c,size:d.size,artR:d.artR,pad:d.pad,void:d.void}; }); }; }
+  maker.postMessage(i); }catch(e){} };
 PX.floor=i=>PX.cache("floor:"+(((i|0)%12+12)%12),()=>buildFloor(((i|0)%12+12)%12));
 PX.stageProps=i=>PX.cache("props:"+(((i|0)%12+12)%12),()=>THEMES[((i|0)%12+12)%12].props.map(p=>({id:p.id,frames:p.fr,block:!!p.block,r:p.r,n:p.n})));
 PX.floorPreview=i=>{ const f=PX.floor(i), c=document.createElement("canvas"); c.width=200; c.height=140;

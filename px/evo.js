@@ -106,7 +106,7 @@ const clear=(x,y,r)=>{ const p=G.player, d=Math.hypot(x-p.x,y-(p.y-6)); return d
 const Evo=window.Evo={
  spr, METEOR, reveal:null,
  /* few details when the device is struggling or the screen is already full */
- get lite(){ return quality.level>0||(G&&G.efx&&G.efx.length>48); },
+ get lite(){ return quality.lite||(G&&G.efx&&G.efx.length>48); },
  add(k,x,y,r,ttl,o){ const L=G.efx||(G.efx=[]); if(L.length>130)return; L.push(Object.assign({k,x,y,r,ttl,t:-((o&&o.delay)||0),s:Math.random()*1e5|0},o)); },
  update(dt){ const L=G.efx; if(L&&L.length){ for(const e of L)e.t+=dt; G.efx=L.filter(e=>e.t<e.ttl); }
    for(const z of G.zones)if(z.evo&&z.gravity&&!z.boomed&&z.ttl-z.t<.07){ z.boomed=true; this.add("collapse",z.x,z.y,z.r,.5); shake(5); // the hole folds into a point and bursts
@@ -147,7 +147,7 @@ const Evo=window.Evo={
    L.push({y:e.y,fx:()=>{
      if(e.k==="flame"){ const size=k<.18||k>.82?0:k<.32||k>.64?1:2, fr=spr("flame")[size][Math.floor(e.t*18+e.s)%4]; blitPx(ctx,fr,e.x,e.y+6,false,k>.8?.75:1,e.big?2:1); }
      else { const fr=spr("spike")[Math.min(e.size,k<.07?0:2)][e.lean], rise=k<.1?.45:k>.82?.6:1; // pushes out of the floor, then crumbles
-       const h=Math.max(3,Math.round(fr.height*rise)), x=snap(e.x-fr.width*PXS/2), y=snap(e.y)-h*PXS, en=atl(fr); const g=ctx.globalAlpha; ctx.globalAlpha=k>.75?(1-k)*4:1; ctx.drawImage(en.cv,en.x,en.y,fr.width,h,x,y,fr.width*PXS,h*PXS); ctx.globalAlpha=g; } }}); } },
+       const h=Math.max(3,Math.round(fr.height*rise)), x=snap(e.x-fr.width*PXS/2), y=snap(e.y)-h*PXS, g=ctx.globalAlpha; ctx.globalAlpha=k>.75?(1-k)*4:1; if(ctx.isGL)ctx.drawImage(fr,0,0,fr.width,h,x,y,fr.width*PXS,h*PXS); else { const en=atl(fr); ctx.drawImage(en.cv,en.x,en.y,fr.width,h,x,y,fr.width*PXS,h*PXS); } ctx.globalAlpha=g; } }}); } },
  /* ---- over the monsters, on the pixel layer ---- */
  over(c,top){ for(const e of G.efx||[]){ if(e.t<0)continue; const k=e.t/e.ttl, a=1-k;
    if(e.k==="sun"){ drawGlow(c,"#ffd88a",e.x,e.y,e.r*.75*(1-k*.4),a*a*.9); }
@@ -240,8 +240,7 @@ const Evo=window.Evo={
    c.globalAlpha=q; drawHero(c,G.ch,p.x,p.y,1.06,p.face,false,false,p);
    const after=t>=.7, ic=PX.icon(after?id+"_evo":id), s=after?(t<.8?5:4):3, sz=ic.width*PXS*s/2, jx=after?0:Math.sin(t*60)*3*t; let im=ic; if(!after&&t>.48)im=PX.tint(ic,"#ffffff");
    dImg(c,im,snap(ix+jx-sz/2),snap(iy-sz/2),sz,sz);
-   if(after){ const k=ease((t-.7)/.25), low=VH<480, y=p.y+(low?62:74); c.textAlign="center"; c.textBaseline="middle"; c.lineJoin="round"; c.globalAlpha=q*k;
-     const txt=(str,yy,px,col)=>{ c.font="700 "+px+"px Galmuri11, sans-serif"; c.lineWidth=px*.26; c.strokeStyle="#140e1e"; c.strokeText(str,p.x,yy); c.fillStyle=col; c.fillText(str,p.x,yy); };
+   if(after){ const k=ease((t-.7)/.25), low=VH<480, y=p.y+(low?62:74); c.globalAlpha=q*k; c.imageSmoothingEnabled=true; const txt=(str,yy,px,col)=>{ const s=PX.textSprite(str,"700 $px Galmuri11, sans-serif",px,col,"#140e1e",px*.26,VW/vw*DPR); c.drawImage(s,p.x-s._w/2,yy-s._h/2,s._w,s._h); };
      txt("무기 진화!",y,24,"#ffffff"); txt(w.evoName,y+46+(1-k)*16,48,"#ffd34d"); if(!low)txt(w.name+" → 전설 무기",y+88,20,"#c8d7fa"); }
    c.restore(); },
 };

@@ -117,12 +117,16 @@ PX.puddle=function(kind,rArt,f){
 
 /* ---------- boiling acid: a thin see-through film, a broken rim and bubbles, so the ground stays visible ----------
    8 frames; every bubble swells, pops and leaves a little ring of drops. */
+/* a square picture painted pixel by pixel in memory (a 2D canvas is far too slow for that) */
+function penOf(n){ const cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), im=g.createImageData(n,n), D=im.data;
+ return {px(x,y,col){ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=n||y>=n)return; const c=PX.rgba(col), i=(y*n+x)*4, a=c[3]/255, b=D[i+3]/255, o=a+b*(1-a); if(!o)return;
+   for(let k=0;k<3;k++)D[i+k]=(c[k]*a+D[i+k]*b*(1-a))/o; D[i+3]=o*255; }, done(){ g.putImageData(im,0,0); return cv; }}; }
 const boilCache={}, EVO_BOIL={"rgba(147,224,90,.62)":"rgba(208,124,240,.7)","rgba(88,200,72,.30)":"rgba(150,70,210,.32)","rgba(88,200,72,.17)":"rgba(150,70,210,.2)","rgba(190,245,140,.9)":"rgba(245,214,90,.95)",
  "rgba(147,224,90,.9)":"rgba(245,214,90,.9)","rgba(147,224,90,.92)":"rgba(224,160,255,.92)","rgba(210,255,160,.85)":"rgba(255,242,168,.9)"};
 PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
  rArt=Math.max(8,Math.round(rArt/4)*4); f&=7; const key=rArt+"/"+f+(evo?"e":""); if(boilCache[key])return boilCache[key];
- const n=rArt*2+5, c=(n-1)/2, cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), rnd=PX.rng(rArt*13+5);
- const px=(x,y,col)=>{ g.fillStyle=evo?EVO_BOIL[col]||col:col; g.fillRect(Math.round(x),Math.round(y),1,1); };
+ const n=rArt*2+5, c=(n-1)/2, pen=penOf(n), rnd=PX.rng(rArt*13+5);
+ const px=(x,y,col)=>pen.px(x,y,evo?EVO_BOIL[col]||col:col);
  const l0=rnd()*6.28, l1=rnd()*6.28, edge=a=>rArt*(.92+.04*Math.sin(a*3+l0)+.03*Math.sin(a*7+l1));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx), t=d/edge(a); if(t>1)continue;
    if(d>edge(a)-1.2){ if(Math.sin(a*9+l1+f*.785)>-.35)px(x,y,"rgba(147,224,90,.62)"); }
@@ -133,8 +137,36 @@ PX.boil=function(rArt,f,evo){ // evo: violet film with golden bubbles
    else if(ph<4||(ph<6&&!big)){ for(const [ox,oy] of [[0,-1],[-1,0],[1,0],[0,1]])px(bx+ox,by+oy,"rgba(147,224,90,.9)"); px(bx,by-1,"#f2ffe0"); }
    else if(ph<6){ for(const [ox,oy] of [[-1,-2],[0,-2],[1,-2],[-2,-1],[-2,0],[-2,1],[2,-1],[2,0],[2,1],[-1,2],[0,2],[1,2]])px(bx+ox,by+oy,"rgba(147,224,90,.92)"); px(bx-1,by-1,"#f2ffe0"); px(bx,by-1,"rgba(242,255,224,.7)"); }
    else if(ph===6){ for(const [ox,oy] of [[-2,-3],[2,-3],[-3,0],[3,0],[0,-4]])px(bx+ox,by+oy,"rgba(210,255,160,.85)"); } }
- return boilCache[key]=cv;
+ return boilCache[key]=pen.done();
 };
+
+/* ---------- where a weapon hurts: the same thin film as the acid pool, in each weapon's own colours ----------
+   No outline: the rim crumbles into loose pixels. One still picture per size; the moving specks are drawn in the game. */
+const FILM={ // [body, body 2, rim, light specks]
+ star:["205,120,235","120,100,235","255,170,230",["#ffffff","#ffd0e4","#fff2a8"]],
+ star0:["255,120,190","190,110,235","255,180,225",["#ffffff","#ffd0e4","#fff2a8"]],
+ star1:["110,170,255","130,120,240","170,215,255",["#ffffff","#cfe6ff","#fff2a8"]],
+ star2:["240,190,80","220,140,70","255,226,140",["#ffffff","#fff2a8","#ffd34d"]],
+ star3:["90,210,180","90,160,230","170,245,220",["#ffffff","#d0fff6","#fff2a8"]],
+ star4:["170,120,255","120,90,230","215,190,255",["#ffffff","#e6d0ff","#fff2a8"]],
+ fire:["240,150,50","150,90,50","255,200,100",["#fff2a8","#ffd34d","#ffb03a"]],
+ rocket:["190,170,140","110,100,110","255,205,120",["#fff2a8","#ffd34d","#d6dee9"]],
+ plasma:["90,180,245","60,120,210","175,230,255",["#ffffff","#9fe8ff","#7cd4ff"]],
+ ice:["150,215,245","110,170,225","225,248,255",["#ffffff","#d8f4ff","#9fd8f4"]],
+ sound:["70,210,200","60,150,190","170,250,240",["#d0fff6","#7ee8e0","#f5d65a"]],
+ void:["110,60,190","60,30,120","190,150,255",["#e6d0ff","#c08cff","#ffffff"]]};
+const filmCache={};
+PX.filmSpecks=k=>FILM[k][3];
+PX.film=function(kind,rArt){
+ rArt=Math.max(8,Math.round(rArt/4)*4); const key=kind+rArt; if(filmCache[key])return filmCache[key];
+ const K=FILM[kind], n=rArt*2+5, c=(n-1)/2, cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d"), im=g.createImageData(n,n), D=im.data, B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ const [A,A2,E]=K.slice(0,3).map(s=>s.split(",").map(Number)), l=PX.rng(rArt*7+kind.length*31)()*6.28, ice=kind==="ice", snd=kind==="sound", vd=kind==="void";
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ const dx=x-c, dy=y-c, d=Math.hypot(dx,dy); if(d>rArt*1.02)continue; const a=Math.atan2(dy,dx), t=d/(rArt*(.95+.035*Math.sin(a*3+l)+.025*Math.sin(a*7-l))); if(t>1)continue;
+  const b=(B[(y&3)*4+(x&3)]+.5)/16; if(t>.84&&1-b<(t-.84)/.16)continue; // the rim falls apart into pixels
+  const cloud=Math.sin(x*.21+Math.sin(y*.17+l)*1.7)+Math.sin(y*.23+Math.sin(x*.13-l)*1.9), sw=vd?Math.sin(a*3+d*.16):snd?Math.sin(d*.42+Math.sin(a*5)*.8):ice?Math.sin(a*6+l)*1.2:0, v=cloud*.5+sw;
+  let C=A, o=.31; if(v>.75&&b>.35){ C=E; o=.42; } else if(v<-.45){ C=A2; o=.36; } if(b<(t-.45)*.62){ C=E; o=.44; } // lighter towards the rim, pixel by pixel: no ring
+  const i=(y*n+x)*4; D[i]=C[0]; D[i+1]=C[1]; D[i+2]=C[2]; D[i+3]=o*255; }
+ g.putImageData(im,0,0); return filmCache[key]=cv; };
 
 /* ---------- 3x5 pixel digits ---------- */
 const FONT={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001",
