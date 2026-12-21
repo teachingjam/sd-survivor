@@ -196,7 +196,8 @@ function hashCode_(code) {
   var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'sd-survivor-coupon:' + code, Utilities.Charset.UTF_8);
   return raw.map(function (b) { var v = (b + 256) % 256; return (v < 16 ? '0' : '') + v.toString(16); }).join('');
 }
-function num_(v, max) { return Math.max(0, Math.min(max, Math.floor(Number(v) || 0))); }
+/* 쿠폰·메시지용 0~max 정수. (예전에 이름이 num_ 이라 기록용 num_(v, lo, hi)를 덮어써서 처치·골드가 0으로 저장되던 문제가 있었어요) */
+function cap_(v, max) { return Math.max(0, Math.min(max, Math.floor(Number(v) || 0))); }
 function who_(d) { var w = d.who || {}; return { cls: str_(w.cls), name: str_(w.name) }; }
 function rows_(name, head) {
   var sh = sheet_(SpreadsheetApp.getActiveSpreadsheet(), name, head);
@@ -209,7 +210,7 @@ function time_(v) { var t = v instanceof Date ? v.getTime() : new Date(v).getTim
 function nextId_(values) { var m = 0; for (var i = 1; i < values.length; i++) m = Math.max(m, Number(values[i][0]) || 0); return m + 1; }
 function msgOf_(r, k) {
   return { id: Number(r[0]) || k, at: iso_(r[1]), title: String(r[2]), body: String(r[3]),
-    ruby: num_(r[4], MAX_RUBY), gold: num_(r[5], MAX_GOLD), start: time_(r[6]), end: time_(r[7]), on: on_(r[8]) };
+    ruby: cap_(r[4], MAX_RUBY), gold: cap_(r[5], MAX_GOLD), start: time_(r[6]), end: time_(r[7]), on: on_(r[8]) };
 }
 function live_(m, now) { return m.on && m.start <= now && now < m.end; }
 
@@ -251,7 +252,7 @@ function redeem_(d) {
       if (r[4] instanceof Date && new Date() > endOfDay_(r[4])) return { ok: false, error: 'expired' };
       var max = Number(r[2]) || 0, used = Number(r[3]) || 0;
       if (max > 0 && used >= max) return { ok: false, error: 'soldout' };
-      ruby = num_(r[1], MAX_RUBY); gold = num_(r[8], MAX_GOLD);
+      ruby = cap_(r[1], MAX_RUBY); gold = cap_(r[8], MAX_GOLD);
     } else {
       ruby = BUILTIN_COUPONS[hashCode_(code)] || 0;
     }
@@ -294,7 +295,7 @@ function admin_(d) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (op === 'addCoupon') {
-      var code = normCode_(d.code), ruby = num_(d.ruby, MAX_RUBY), gold = num_(d.gold, MAX_GOLD);
+      var code = normCode_(d.code), ruby = cap_(d.ruby, MAX_RUBY), gold = cap_(d.gold, MAX_GOLD);
       if (code.length < 2) return { ok: false, error: '쿠폰 코드는 영문·숫자·한글 2글자 이상이어야 해요.' };
       if (!ruby && !gold) return { ok: false, error: '루비나 골드 중 하나는 1 이상이어야 해요.' };
       if (BUILTIN_COUPONS[hashCode_(code)]) return { ok: false, error: '기본 쿠폰과 같은 코드예요. 다른 코드를 쓰세요.' };
@@ -318,7 +319,7 @@ function admin_(d) {
       if (isNaN(end) || end <= now) return { ok: false, error: '보이는 시간이 이미 지났어요. 다시 골라 주세요.' };
       if (end - now > 7 * 24 * 3600 * 1000) return { ok: false, error: '메시지는 최대 7일까지 보이게 할 수 있어요.' };
       var ms = rows_(MSG_SHEET, MSG_HEAD);
-      ms.sh.appendRow([nextId_(ms.v), now, mt, mb, num_(d.ruby, MAX_RUBY) || '', num_(d.gold, MAX_GOLD) || '', now, end, 'O']);
+      ms.sh.appendRow([nextId_(ms.v), now, mt, mb, cap_(d.ruby, MAX_RUBY) || '', cap_(d.gold, MAX_GOLD) || '', now, end, 'O']);
     } else if (op === 'endMessage') {
       var es = rows_(MSG_SHEET, MSG_HEAD), want2 = String(Math.floor(Number(d.id) || 0)), stop = new Date();
       for (var e = 1; e < es.v.length; e++) if (String(Number(es.v[e][0]) || e) === want2 && time_(es.v[e][7]) > stop.getTime()) es.sh.getRange(e + 1, 8).setValue(stop);
@@ -337,11 +338,11 @@ function hide_(name, head, id, col) {
 function adminList_() {
   var cs = rows_(COUPON_SHEET, COUPON_HEAD).v, coupons = [];
   for (var i = cs.length - 1; i >= 1; i--) if (String(cs[i][0]).trim())
-    coupons.push({ code: String(cs[i][0]), ruby: num_(cs[i][1], MAX_RUBY), gold: num_(cs[i][8], MAX_GOLD), max: Number(cs[i][2]) || 0, used: Number(cs[i][3]) || 0,
+    coupons.push({ code: String(cs[i][0]), ruby: cap_(cs[i][1], MAX_RUBY), gold: cap_(cs[i][8], MAX_GOLD), max: Number(cs[i][2]) || 0, used: Number(cs[i][3]) || 0,
       expires: iso_(cs[i][4]), memo: String(cs[i][5]), active: on_(cs[i][7]) });
   var rd = rows_(REDEEM_SHEET, REDEEM_HEAD).v, recent = [];
   for (var r = rd.length - 1; r >= 1 && recent.length < 30; r--)
-    recent.push({ at: iso_(rd[r][0]), code: String(rd[r][1]), cls: String(rd[r][2]), name: String(rd[r][3]), ruby: num_(rd[r][4], MAX_RUBY), gold: num_(rd[r][5], MAX_GOLD) });
+    recent.push({ at: iso_(rd[r][0]), code: String(rd[r][1]), cls: String(rd[r][2]), name: String(rd[r][3]), ruby: cap_(rd[r][4], MAX_RUBY), gold: cap_(rd[r][5], MAX_GOLD) });
   var ns = rows_(NOTICE_SHEET, NOTICE_HEAD).v, notices = [];
   for (var n = ns.length - 1; n >= 1; n--) if (on_(ns[n][4]) && String(ns[n][2]).trim())
     notices.push({ id: Number(ns[n][0]) || n, at: iso_(ns[n][1]), title: String(ns[n][2]), body: String(ns[n][3]) });
@@ -354,4 +355,29 @@ function adminList_() {
       ends: new Date(x.end).toISOString(), claims: claims[String(x.id)] || 0 });
   }
   return { ok: true, admin: true, now: new Date().toISOString(), coupons: coupons, recent: recent, notices: notices, messages: messages };
+}
+
+/**
+ * 한 번만 실행하는 복구 함수 (2026-12-19 ~ 12-21 사이 잘못 저장된 기록 정리)
+ * Apps Script 편집기 위쪽에서 함수 목록을 fixBrokenRecords 로 고르고 ▶ 실행을 누르세요.
+ *  1) '순위' 탭의 학생 줄을 지워요. 학생이 다음에 게임을 켜면 기기에 남아 있는 진짜 최고 기록으로 다시 채워져요.
+ *  2) '기록' 탭에서 2026-12-19 이후 처치 0 · 생존 0:00 · 레벨 1 로 잘못 남은 줄을 지워요.
+ */
+function fixBrokenRecords() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var board = ss.getSheetByName(BOARD_SHEET);
+  var cleared = 0, removed = 0;
+  if (board && board.getLastRow() > 1) { cleared = board.getLastRow() - 1; board.deleteRows(2, cleared); }
+  var runs = ss.getSheetByName(RUN_SHEET);
+  if (runs && runs.getLastRow() > 1) {
+    var v = runs.getDataRange().getValues(), since = new Date(2026, 11, 19).getTime();
+    for (var i = v.length - 1; i >= 1; i--) {
+      var t = v[i][0] instanceof Date ? v[i][0].getTime() : 0;
+      if (t >= since && Number(v[i][8]) === 0 && Number(v[i][9]) === 0 && String(v[i][10]).replace(/^0/, '') === '0:00' && Number(v[i][11]) <= 1) {
+        runs.deleteRow(i + 1); removed++;
+      }
+    }
+  }
+  CacheService.getScriptCache().remove(CACHE_KEY);
+  Logger.log('순위 줄 ' + cleared + '개 비움, 잘못된 기록 줄 ' + removed + '개 삭제');
 }
