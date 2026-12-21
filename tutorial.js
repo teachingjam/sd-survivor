@@ -76,7 +76,7 @@ function startTour(){
  if(!p.paid){ p.paid=1; T.paid=true; meta.gold+=PRACTICE.gold; meta.ruby+=PRACTICE.ruby;
    if(!meta.equipped.weapon){ p.wid=meta.nextItemId++; meta.inventory.push({id:p.wid,slot:"weapon",rarity:0,plus:0,name:"훈련용 나무 지팡이",stats:{dmg:4},power:10}); } }
  saveStore(); renderMenu(); T.steps=tour(); T.i=-1; next(); }
-const tab=(n,t)=>({at:'#tabs [data-tab="'+n+'"]',tap:1,t});
+const tab=(n,t)=>({at:'[data-tab="'+n+'"]',tap:1,t});
 function tour(){
  const p=P(), spd=META.find(m=>m.id==="spd"), canBuy=()=>!p.shop&&(meta.up.spd||0)===0&&meta.gold>=spd.cost[0], w=()=>trainer(),
    canEquip=()=>!!w()&&meta.equipped.weapon!==w().id, canForge=()=>!p.forge&&!!w()&&!(w().plus>0)&&meta.gold>=enhanceCost(w()), canPull=()=>!p.gacha&&meta.ruby>=2&&meta.inventory.length<INV_MAX;
@@ -86,7 +86,7 @@ function tour(){
  {if:canBuy,at:'[data-buy="spd"]',tap:1,t:"골드로 능력을 <b>영구히</b> 키우는 곳이야. <b>빠른 발</b>을 하나 사 볼까?",done(){ p.shop=T.shop=1; }},
  {at:"#tab-shop",t:()=>T.shop?"샀다! 이제 <b>모든 판에서</b> 더 빨리 달릴 수 있어. 게임에서 골드를 모을 때마다 여기에 들러 봐.":"여기서 골드로 능력을 <b>영구히</b> 키울 수 있어. 산 능력은 모든 판에서 계속 쓰여."},
  tab("equip","다음은 <b>장비</b>! 눌러 봐."),
- {if:canEquip,at:()=>'[data-equip="'+p.wid+'"]',tap:1,in(){ equipFilter="all"; renderEquip(); },t:"가방에 훈련용 지팡이가 있어. <b>장착</b>을 눌러 봐!"},
+ {if:canEquip,at:()=>'[data-equip="'+p.wid+'"]',tap:1,in(){ equipFilter="all"; equipSel=p.wid; renderEquip(); },t:"가방에 훈련용 지팡이가 있어. <b>장착</b>을 눌러 봐!"},
  {at:".equipwrap",t:"장비는 <b>무기 장식, 갑옷, 신발, 목걸이, 반지</b> 다섯 부위야. 등급은 일반 → 희귀 → 영웅 → 전설 → <b>고대</b> 순으로 강해!"},
  tab("forge","장비를 더 강하게 만드는 <b>장비 강화</b>를 눌러 봐!"),
  {if:canForge,at:"#forgebtn",tap:1,in(){ forgeFilter="all"; forgeSel=p.wid; forgeArm=false; renderForge(); },t:"골드를 내고 망치로 쾅쾅! <b>강화하기</b>를 눌러 봐.",wait:()=>!forgeBusy,done(){ p.forge=T.forge=1; }},
