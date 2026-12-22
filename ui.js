@@ -10,7 +10,7 @@ const TAB_RENDER={play:()=>renderLobby(),shop:()=>renderShop(),equip:()=>renderE
  leaderboard:()=>renderLeaderboard(),news:()=>renderNews(),info:()=>renderInfo(),admin:()=>renderAdmin()};
 const click=()=>{ AudioSys.init(); AudioSys.play("click"); };
 function goTab(name){ if(!$("tab-"+name)||(name==="admin"&&!isMaster()))return;
- curTab=name; $("menu").dataset.page=name; $("pagename").textContent=TAB_TITLE[name]; $("stagepop").classList.remove("open");
+ curTab=name; $("menu").dataset.page=name; $("pagename").textContent=TAB_TITLE[name]; $("stagepop").classList.remove("open"); $("heropop").classList.remove("open");
  document.querySelectorAll("button[data-tab]").forEach(b=>b.classList.toggle("sel",b.dataset.tab===name));
  document.querySelectorAll(".tabpage").forEach(p=>p.classList.toggle("on",p.id==="tab-"+name));
  if(name==="leaderboard")fetchLeaderboard(false); if(name==="news")fetchNews(false);
@@ -33,7 +33,7 @@ let labKey="";
 function buildLobby(){
  for(const side of ["l","r"])$("objs-"+side).innerHTML=LAB_OBJ.filter(o=>o[0]===side).map(o=>'<button class="obj" data-tab="'+o[2]+'"'+(o[2]==="admin"?' id="admintab" hidden':"")+' style="--w:'+PX.labObj(o[1]).width+'"><img src="'+PX.labUrl(o[1])+'" alt=""><span class="pxf">'+o[3]+"</span>"+(o[2]==="news"?'<b class="navbadge" data-newsbadge hidden></b>':"")+"</button>").join("");
  $("quick").innerHTML=[["codex","xp"],["leaderboard","podium"],["mission","evo"],["news","mail"],["info","luck"]].map(q=>'<button class="pxf" data-tab="'+q[0]+'" aria-label="'+TAB_TITLE[q[0]]+'" title="'+TAB_TITLE[q[0]]+'"><img src="'+iconPath(q[1])+'" alt=""><span>'+TAB_TITLE[q[0]]+"</span>"+(q[0]==="news"?'<b class="navbadge" data-newsbadge hidden></b>':"")+"</button>").join("");
- $("menu").style.setProperty("--desk","url("+PX.url("desk",PX.desk(),1)+")");
+ ["menu","quiz"].forEach(id=>$(id).style.setProperty("--desk","url("+PX.url("desk",PX.desk(),1)+")"));
  document.querySelectorAll("button[data-tab]").forEach(b=>b.onclick=()=>{ AudioSys.init(); AudioSys.play("tab"); goTab(b.dataset.tab); });
  $("startbtn").onclick=startSelected; $("stagepopx").onclick=()=>{ click(); $("stagepop").classList.remove("open"); };
  addEventListener("resize",()=>{ if(screen==="menu"&&curTab==="play")layoutLab(); }); }
@@ -60,18 +60,19 @@ function renderLobby(){
    +'<img class="boss" src="'+pxImg.boss(s)+'" alt="'+esc(st.bossName)+'">'
    +(endl?"":'<button class="arr l" data-ss="-1" aria-label="이전 스테이지"'+(s>0?"":" disabled")+'>◀</button><button class="arr r" data-ss="1" aria-label="다음 스테이지"'+(s<Math.min(11,meta.unlocked)?"":" disabled")+">▶</button>")
    +'<div class="foot">'+(endl?"5분마다 보스, 잡으면 다음 무대로":'<span class="pips">'+STAGES.map((_,i)=>'<i class="'+(meta.cleared[i]?"done ":"")+(i===s?"on":"")+'"></i>').join("")+"</span>")+'<button id="sslist">'+(endl?"코스 보기":"스테이지 목록")+"</button></div>";
- $("chargrid").innerHTML=CHARS.map((c,i)=>'<button class="hero'+(sel.char===i?" sel":"")+'" data-char="'+i+'" aria-pressed="'+(sel.char===i)+'">'+pxHeroHtml(c.id,"",c.name)+'<div class="tag pxf"><b>'+c.name+"</b><span>"+iconImg(c.weapon)+c.role+"</span></div></button>").join("");
+ $("chargrid").innerHTML=CHARS.map((c,i)=>'<button class="hero'+(sel.char===i?" sel":"")+'" data-char="'+i+'" aria-pressed="'+(sel.char===i)+'">'+pxHeroHtml(c.id,"",c.name)+'<div class="tag pxf"><b>'+c.name+" <small>Lv."+heroLv(c.id).l+"</small></b><span>"+iconImg(c.weapon)+(sel.char===i?"성장 보기 ▶":c.role)+"</span></div></button>").join("");
  const inf=Stage.INFO[st.id]||{}, wu=mode==="story"?Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===s):[];
  $("startinfo").innerHTML=quiz?"<h3>퀴즈를 풀고 골드와 루비를 모아요</h3><p>"+(left>0?"많이 맞힐수록 한 문제의 골드가 커져요. 탈락해도 모은 보상은 가져가요.":"오늘은 "+QUIZ.perDay+"번 모두 도전했어요. 내일 다시 만나요!")+"</p>"
    :endl?"<h3>몇 분까지 버틸 수 있을까요?</h3><p>모두 같은 코스와 난이도예요. 오래 버틸수록 몬스터가 강해지고, 기록은 순위에 올라가요.</p>"
    :"<h3>보스 "+esc(st.bossName)+"</h3><p>"+inf.pat+(inf.sig?" · 새 몬스터 "+MON_INFO[inf.sig][0]:"")+"</p>"
      +'<p class="rw">'+rubyIcon()+"1~5 "+iconImg("goldpouch")+DIFFS[sel.diff].gold+"배"+(meta.cleared[s]?"":wu.map(k=>" "+iconImg(k)+"새 무기!").join(""))+(vh&&s>=11?" · 깨면 매우 어려움이 열려요":"")+"</p>";
  $("diffseg").innerHTML=endl||quiz?"":DIFFS.map((d,i)=>{ const lock=i===3&&vh; return '<button class="pxf'+(sel.diff===i?" sel":"")+'" data-diff="'+i+'"'+(lock?' disabled title="최종장을 깨면 열려요"':"")+">"+d.name+"</button>"; }).join("");
- $("diffseg").hidden=endl||quiz;
+ $("diffseg").hidden=endl; const note=quiz?wrongNote().length:0; if(quiz){ $("diffseg").innerHTML='<button class="pxf fix" id="reviewbtn"'+(note?"":" disabled")+">"+(note?"오답 노트 · "+note+"문제 다시 풀기":"오답 노트가 비어 있어요")+"</button>"; $("reviewbtn").onclick=()=>startQuiz("review"); }
+ renderDailyBar();
  $("startbtn").textContent=quiz?"퀴즈 던전 입장":endl?"무한 모드 시작":"게임 시작"; $("startbtn").disabled=quiz&&left<1;
  const re=()=>{ click(); renderMenu(); };
  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ sel.mode=b.dataset.mode; re(); });
- document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>{ sel.char=+b.dataset.char; re(); });
+ document.querySelectorAll("[data-char]").forEach(b=>b.onclick=()=>{ const same=sel.char===+b.dataset.char; sel.char=+b.dataset.char; re(); if(same&&!(window.Tut&&Tut.active()))openHero(); });
  document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{ sel.diff=+b.dataset.diff; re(); });
  scr.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{ sel.stage=clamp(sel.stage+ +b.dataset.ss,0,Math.min(11,meta.unlocked)); re(); });
  if($("sslist"))$("sslist").onclick=()=>{ click(); renderStageList(); $("stagepop").classList.add("open"); };
@@ -297,16 +298,17 @@ function renderRecords(){ const r=meta.records;
 /* ================= PAUSE: what you own and what it does ================= */
 let pauseTab="wpn";
 function openPause(){ if(screen!=="playing")return; screen="paused"; pauseTab="wpn";
- $("pausesub").textContent=(G.mode==="endless"?"무한 모드 "+(G.depth+1)+"번째 무대":G.st.name)+" · "+fmtTime(G.time)+" 생존 · Lv."+G.level; renderPauseList(); renderSettings(); $("pause").classList.add("on"); }
+ $("pausesub").textContent=(G.mode==="endless"?"무한 모드 "+(G.depth+1)+"번째 무대":G.st.name)+" · "+fmtTime(G.time)+" 생존 · Lv."+G.level+(G.tut||Daily.today().quiz?"":" · 오늘의 임무 "+Daily.left()); renderPauseList(); renderSettings(); $("pause").classList.add("on"); }
 function renderPauseList(){
  const wids=Object.keys(G.weapons), pids=Object.keys(G.passives), eq=Object.keys(SLOTS).map(eqItem).filter(Boolean);
- $("pausetabs").innerHTML=[["wpn","무기",wids.length],["psv","능력",pids.length],["eq","장비",eq.length]].map(t=>'<button class="pxf'+(pauseTab===t[0]?" sel":"")+'" data-pz="'+t[0]+'">'+t[1]+" <small>"+t[2]+"개</small></button>").join("");
+ $("pausetabs").innerHTML=[["wpn","무기",wids.length],["psv","능력",pids.length],["eq","장비",eq.length],["hero","영웅",0]].map(t=>'<button class="pxf'+(pauseTab===t[0]?" sel":"")+'" data-pz="'+t[0]+'">'+t[1]+(t[0]==="hero"?" <small>Lv."+G.hero.lv+"</small>":" <small>"+t[2]+"개</small>")+"</button>").join("");
  const card=(cls,img,name,tag,body)=>'<div class="pz'+cls+'"><div class="icell">'+img+"</div><div><h4>"+name+(tag?"<em>"+tag+"</em>":"")+"</h4>"+body+"</div></div>"; let html="";
  if(pauseTab==="wpn")html=wids.map(id=>{ const w=G.weapons[id], W=WEAPONS[id], p=W.pair, pl=G.passives[p]||0;
    return card(w.evo?" evo":"",iconImg(w.evo?id+"_evo":id,""),w.evo?W.evoName:W.name,w.evo?"진화":"Lv."+w.lv+(w.lv>=WMAX?" 최대":""),"<p>"+(w.evo?(W.evoDesc||W.desc(wPow(WMAX))+" <b>진화해서 훨씬 강해졌어요.</b>"):W.desc(wPow(w.lv)))+"</p>"
     +(w.evo?"":'<p class="sub2">진화: <span class="'+(w.lv>=WMAX?"ok":"")+'">이 무기 Lv.'+WMAX+'</span> + <span class="'+(pl>=2?"ok":"")+'">'+iconImg(p)+PASSIVES[p].name+" Lv.2"+(pl?" (지금 Lv."+pl+")":"")+"</span>"+(evolutionReady(id)?' <b class="ok">준비 완료!</b>':"")+"</p>")); }).join("");
  else if(pauseTab==="psv")html=pids.map(id=>{ const lv=G.passives[id], ps=PASSIVES[id], wid=Object.keys(WEAPONS).find(k=>WEAPONS[k].pair===id);
    return card("",iconImg(id,""),ps.name,"Lv."+lv+(lv>=(ps.max||5)?" 최대":""),"<p>레벨마다 "+ps.desc+"</p>"+(wid?'<p class="sub2">진화 짝꿍: '+iconImg(wid)+WEAPONS[wid].name+(G.weapons[wid]?' <span class="ok">가지고 있어요</span>':"")+"</p>":"")); }).join("");
+ else if(pauseTab==="hero"){ const S=HERO_SKILL[G.hero.id]; html=card(" evo",iconImg(S.icon,""),S.name,"고유 기술","<p>"+S.desc+"</p>")+S.t.map((t,i)=>G.hero.lv>=HERO_STEP[i]?card("",iconImg(S.icon,""),t[0],"Lv."+HERO_STEP[i],"<p>"+t[1]+"</p>"):"").join("")+(G.hero.lv<4?'<div class="empty-note">Lv.4가 되면 첫 특성이 열려요.</div>':""); }
  else html=eq.map(it=>card(" r-"+RARITIES[it.rarity].id,ItemArt.img(it,""),esc(it.name)+(it.plus?" +"+it.plus:""),RARITIES[it.rarity].name,"<ul>"+itemStatRows(it).map(r=>"<li>"+r.name+" <b>"+fmtStat(r.val,r.k)+"</b></li>").join("")+"</ul>"+(it.sp&&Gear.SP[it.sp]?'<div class="spline">'+Gear.line(it)+"</div>":""))).join("");
  $("pauseweapons").innerHTML=html||'<div class="empty-note">'+(pauseTab==="psv"?"아직 얻은 능력이 없어요. 레벨업에서 고를 수 있어요.":"착용한 장비가 없어요. 메뉴의 장비에서 입을 수 있어요.")+"</div>"; $("pauseweapons").scrollTop=0;
  document.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>{ pauseTab=b.dataset.pz; AudioSys.play("click"); renderPauseList(); }); }

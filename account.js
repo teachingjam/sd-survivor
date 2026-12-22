@@ -9,7 +9,7 @@ const ID_RE=/^[a-z0-9가-힣_]{2,16}$/;
 /* teacher test account (id 마스터): everything unlocked, stays on this device, kept off the leaderboard */
 const MASTER={id:"마스터",cls:"선생님",name:"마스터",hash:"1ed2o8x"};
 function isMaster(){ return !!(currentProfile&&currentProfile.master); }
-function grantMaster(m){ m.cleared=Array.from({length:12},()=>true); m.unlocked=11; m.gold=Math.max(m.gold||0,999999); m.ruby=Math.max(m.ruby||0,9999); }
+function grantMaster(m){ m.cleared=Array.from({length:12},()=>true); m.unlocked=11; m.heroXp={hangyeol:99999,bolt:99999,lumi:99999}; m.gold=Math.max(m.gold||0,999999); m.ruby=Math.max(m.ruby||0,9999); }
 
 /* ================= DEVICE STORAGE ================= */
 const STORE_KEY="sd-survivor:v1", CLOUD_FIELDS=["id","token","rev","sig","pend"];
@@ -50,7 +50,7 @@ function logout(){ saveStore(); cloudSave(true); currentProfile=null; saveStore(
    otherwise the student picks which progress to keep. */
 const cloud={state:"idle",at:0,busy:false,asked:false}; // idle | ok | busy | error | auth | old
 const strHash=s=>{ let h=5381; for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0; return (h>>>0).toString(36); };
-const sigOf=m=>strHash(JSON.stringify([m.gold,m.ruby,m.up,m.unlocked,m.cleared,m.clears,m.missionsDone,m.inventory,m.equipped,m.coupons,m.msgClaimed,m.tutGift,m.tut,m.endingSeen,m.quizDay,m.records]));
+const sigOf=m=>strHash(JSON.stringify([m.gold,m.ruby,m.up,m.unlocked,m.cleared,m.clears,m.missionsDone,m.inventory,m.equipped,m.coupons,m.msgClaimed,m.tutGift,m.tut,m.endingSeen,m.quizDay,m.records,m.heroXp,m.quizWrong,m.stamps,m.classWk&&m.classWk.p,m.classClaim,m.daily&&(m.daily.p||m.daily.done)?m.daily:0]));
 const newNonce=()=>"n"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const sumOf=m=>({n:(m.cleared||[]).filter(Boolean).length,gold:m.gold||0,ruby:m.ruby||0,items:(m.inventory||[]).length,runs:(m.records||{}).runs||0});
 const sumText=s=>s?"스토리 "+(s.n||0)+" / 12 · "+(s.runs||0)+"판<br>골드 "+(s.gold||0).toLocaleString()+" · 루비 "+(s.ruby||0).toLocaleString()+"<br>장비 "+(s.items||0)+"개":"";
@@ -126,8 +126,8 @@ async function doRegister(id,pass){ const old=linkKey&&profiles[linkKey];
  if(old){ if(hashPass(pass)!==old.passHash)return "쓰던 비밀번호가 맞지 않아요. 전에 쓰던 비밀번호를 넣어 주세요."; let np=pass;
    if(pass.length<4){ np=$("in-newpass").value; if($("newpassfield").hidden||np.length<4){ $("newpassfield").hidden=false; $("in-newpass").focus(); return "쓰던 비밀번호가 짧아서 새 비밀번호가 필요해요. 4글자 이상으로 정해 주세요."; } }
    const rec=Object.assign({},old), e=await signup(id,np,rec); if(e)return e; profiles[linkKey]=rec; linkKey=null; activateProfile(rec); AudioSys.play("levelup"); return null; }
- const cls=$("in-class").value.trim(), name=$("in-name").value.trim(); if(!cls)return "반을 입력해 주세요. 예: 5학년 2반"; if(!name)return "이름을 입력해 주세요.";
- const key=profileKey(cls,name); if(profiles[key])return profiles[key].id?LOGIN_ERR.nametaken:"이 기기에 이 이름의 기록이 있어요. 아래 '전에 하던 기록 이어서 하기'에서 골라 주세요.";
+ const cls=clsName($("in-class").value.trim()), name=$("in-name").value.trim(); if(!cls)return "반을 입력해 주세요. 예: 5학년 2반"; if(!name)return "이름을 입력해 주세요.";
+ const key=profileKey(cls,name), same=Object.keys(profiles).find(k=>k===key||(profiles[k].name===name&&clsKey(cls)&&clsKey(profiles[k].cls)===clsKey(cls))); if(same)return profiles[same].id?LOGIN_ERR.nametaken:"이 기기에 이 이름의 기록이 있어요. 아래 '전에 하던 기록 이어서 하기'에서 골라 주세요.";
  const rec=newRec(cls,name,""), e=await signup(id,pass,rec); if(e)return e; profiles[key]=rec; activateProfile(rec); AudioSys.play("levelup"); return null; }
 async function doLogin(id,pass){ const local=Object.values(profiles).find(p=>p.id===id), offline=async msg=>{ if(!local)return msg; if(local.passHash!==hashPass(pass))return LOGIN_ERR.badpass; activateProfile(local); AudioSys.play("click"); return null; };
  if(!LB_URL)return offline(LOGIN_ERR.noid); let d;

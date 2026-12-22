@@ -165,6 +165,8 @@ const FILM={ // [body, body 2, rim, light specks]
  fire:["240,150,50","150,90,50","255,200,100",["#fff2a8","#ffd34d","#ffb03a"]],
  rocket:["190,170,140","110,100,110","255,205,120",["#fff2a8","#ffd34d","#d6dee9"]],
  plasma:["90,180,245","60,120,210","175,230,255",["#ffffff","#9fe8ff","#7cd4ff"]],
+ heat:["255,150,50","255,110,50","255,225,130",["#ffffff","#fff2a8","#ffd34d"]], // hero skills: brighter than the weapon films, they last under a second
+ light:["190,240,255","170,190,255","255,252,215",["#ffffff","#fff2a8","#d8f4ff"]],
  ice:["150,215,245","110,170,225","225,248,255",["#ffffff","#d8f4ff","#9fd8f4"]],
  sound:["70,210,200","60,150,190","170,250,240",["#d0fff6","#7ee8e0","#f5d65a"]],
  void:["110,60,190","60,30,120","190,150,255",["#e6d0ff","#c08cff","#ffffff"]]};
@@ -178,7 +180,7 @@ PX.film=function(kind,rArt){
   const b=(B[(y&3)*4+(x&3)]+.5)/16; if(t>.84&&1-b<(t-.84)/.16)continue; // the rim falls apart into pixels
   const cloud=Math.sin(x*.21+Math.sin(y*.17+l)*1.7)+Math.sin(y*.23+Math.sin(x*.13-l)*1.9), sw=vd?Math.sin(a*3+d*.16):snd?Math.sin(d*.42+Math.sin(a*5)*.8):ice?Math.sin(a*6+l)*1.2:0, v=cloud*.5+sw;
   let C=A, o=.31; if(v>.75&&b>.35){ C=E; o=.42; } else if(v<-.45){ C=A2; o=.36; } if(b<(t-.45)*.62){ C=E; o=.44; } // lighter towards the rim, pixel by pixel: no ring
-  const i=(y*n+x)*4; D[i]=C[0]; D[i+1]=C[1]; D[i+2]=C[2]; D[i+3]=o*255; }
+  const i=(y*n+x)*4; D[i]=C[0]; D[i+1]=C[1]; D[i+2]=C[2]; D[i+3]=o*(kind==="heat"||kind==="light"?1.6:1)*255; }
  g.putImageData(im,0,0); return filmCache[key]=cv; };
 
 /* ---------- 3x5 pixel digits ---------- */

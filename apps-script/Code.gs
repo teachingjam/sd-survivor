@@ -5,6 +5,8 @@
  *   - 기록 : 학생이 한 판을 끝낼 때마다 한 줄씩 쌓이는 전체 기록 (선생님 확인용)
  *   - 순위 : 학생 한 명당 한 줄, 최고 기록만 남겨 두는 표 (게임 리더보드가 읽는 곳)
  *   - 돌파 : 학생이 어떤 장을 어떤 난이도로 처음 깬 순간 (누가 먼저 깼는지 순위에 쓰여요)
+ *   - 반 점수 : 반 대항전 점수. 학생 한 명당 한 주에 한 줄 (월요일에 새로 시작해요)
+ *   - 퀴즈 통계 : 문제마다 반별로 몇 번 풀고 몇 번 틀렸는지 (게임의 운영 탭에서 문제 이름과 함께 볼 수 있어요)
  *   - 계정 / 저장 : 아이디 로그인과 게임 진행 기록 (비밀번호 원문은 저장하지 않아요. 두 탭은 손으로 고치지 마세요)
  *   - 쿠폰 / 쿠폰 사용 : 운영 탭에서 만든 쿠폰과, 누가 언제 썼는지
  *   - 공지 / 수업 메시지 / 수업 메시지 보상 : 운영 탭에서 쓴 공지, 수업 시간에만 보이는 메시지, 선물 수령 기록
@@ -13,6 +15,8 @@
  *   Apps Script 편집기 → 왼쪽 톱니바퀴(프로젝트 설정) → 맨 아래 "스크립트 속성"
  *   → 속성 추가: 이름 ADMIN_PASSWORD, 값 = 운영자 비밀번호 → 저장.
  *   (비밀번호는 이 코드에 적지 않아요. 깃허브에 코드가 공개돼도 안전해요.)
+ *
+ * 기록은 로그인한 학생 것만 받아요. 반과 이름도 보낸 글자가 아니라 '계정' 탭에 있는 것을 써서, 다른 친구 이름으로 기록을 올릴 수 없어요.
  *
  * 설정 방법은 README의 "온라인 리더보드" 부분을 보세요.
  * 기록을 지우고 싶으면 시트에서 해당 줄을 지우면 돼요. (순위 탭 줄을 지우면 리더보드에서 빠져요)
@@ -38,7 +42,7 @@ function doGet(e) {
   var hit = cache.get(CACHE_KEY);
   if (hit) return json_(hit);
   var c = readClears_();
-  var out = JSON.stringify({ ok: true, updated: new Date().toISOString(), rows: readBoard_(), people: c.people, t0: c.t0, clears: c.clears });
+  var out = JSON.stringify({ ok: true, updated: new Date().toISOString(), rows: readBoard_(), people: c.people, t0: c.t0, clears: c.clears, week: readWeeks_() });
   try { cache.put(CACHE_KEY, out, 20); } catch (err) { /* too big for cache: skip */ }
   return json_(out);
 }
@@ -47,14 +51,24 @@ function doPost(e) {
   var data;
   try { data = JSON.parse(e.postData.contents); } catch (err) { return json_(JSON.stringify({ ok: false, error: 'bad json' })); }
   if (data.action) return json_(JSON.stringify(action_(data)));
-  var cls = str_(data.cls), name = str_(data.name);
+  // 로그인 표가 맞아야만 기록을 받아요 (needid = 아직 아이디가 없는 학생, auth = 다시 로그인해야 함)
+  var who = authed_(data);
+  if (!who) return json_(JSON.stringify({ ok: false, error: data.token ? 'auth' : 'needid' }));
+  var cls = str_(who.cls), name = str_(who.name);
   if (!cls || !name) return json_(JSON.stringify({ ok: false, error: 'missing name' }));
+  if (data.run) data.run = fair_(data.run);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (data.run) { appendRun_(ss, cls, name, data); addClear_(cls, name, data); }
+    // 인터넷이 불안하면 같은 판이 두 번 올 수 있어요. 번호가 같으면 한 번만 세요
+    var seen = CacheService.getScriptCache(), rid = str_(data.rid), again = rid && seen.get('rid:' + rid);
+    if (data.run && !again) {
+      appendRun_(ss, cls, name, data); addClear_(cls, name, data); addPoints_(cls, name, data);
+      if (data.run.mode === 'quiz') addQuiz_(cls, data.run.ans);
+    }
     upsertBoard_(ss, cls, name, data);
+    if (rid) seen.put('rid:' + rid, '1', 21600);
     CacheService.getScriptCache().remove(CACHE_KEY);
   } finally {
     lock.releaseLock();
@@ -76,7 +90,7 @@ function sheet_(ss, name, head) {
   if (!sh) {
     sh = ss.insertSheet(name);
     // 반·이름 칸은 글자로 고정 ("5-1" 같은 반 이름이 날짜로 바뀌지 않게)
-    var textCols = { '기록': 'B:C', '순위': 'A:B', '쿠폰': 'A:A', '쿠폰 사용': 'B:D', '공지': 'C:D', '수업 메시지': 'C:D', '수업 메시지 보상': 'C:D', '돌파': 'B:C', '계정': 'A:G', '저장': 'A:Z' };
+    var textCols = { '기록': 'B:C', '순위': 'A:B', '쿠폰': 'A:A', '쿠폰 사용': 'B:D', '공지': 'C:D', '수업 메시지': 'C:D', '수업 메시지 보상': 'C:D', '돌파': 'B:C', '계정': 'A:G', '저장': 'A:Z', '반 점수': 'B:C', '퀴즈 통계': 'A:B' };
     sh.getRange(textCols[name] || 'A:B').setNumberFormat('@');
     sh.appendRow(head);
     sh.setFrozenRows(1);
@@ -87,7 +101,7 @@ function sheet_(ss, name, head) {
 
 function appendRun_(ss, cls, name, data) {
   var r = data.run;
-  if (r.mode === 'quiz') return; // 퀴즈는 순위 탭에만 남겨요
+  if (r.mode !== 'story' && r.mode !== 'endless') return; // 퀴즈와 오늘의 임무는 다른 탭에 남겨요
   var mode = r.mode === 'endless' ? '무한' : '스토리';
   var stage = r.mode === 'endless' ? '-' : (num_(r.stage, 0, 11) + 1) + '장';
   var result = r.mode === 'endless' ? fmtTime_(num_(r.time, 0, 36000)) + ' 생존' : (r.cleared ? '클리어' : '실패');
@@ -157,6 +171,91 @@ function rowToObj_(v) {
 
 /* 인터넷이 끊겨 늦게 올라온 기록은 실제로 깬 시각으로 (최대 7일 전까지) */
 function ago_(data) { return data.run ? num_(data.run.ago, 0, 7 * 24 * 3600) * 1000 : 0; }
+
+/* 게임에서 나올 수 없는 기록은 걸러요: 보스는 5분에 나오니까 그보다 빨리 깰 수 없어요 */
+function fair_(r) {
+  if (r.cleared && !(num_(r.time, 0, 36000) >= 290)) r.cleared = false;
+  return r;
+}
+
+/* ---------- 반 대항전: 학생 × 주마다 한 줄 ---------- */
+var POINT_SHEET = '반 점수';
+var POINT_HEAD = ['주 시작(월요일)', '반', '이름', '점수', '퀴즈 정답', '처치', '스테이지 돌파', '오늘의 임무', '마지막 임무 날'];
+var WEEK_CAP = 300; // 한 학생이 한 주에 반에 보탤 수 있는 점수 (여럿이 함께해야 이겨요)
+var DAY = 86400000, KST = 9 * 3600000;
+function dayNo_(ms) { return Math.floor((ms + KST) / DAY); }               // 한국 시각으로 며칠째인지
+function weekNo_(ms) { var d = dayNo_(ms); return d - (d + 3) % 7; }         // 그 주 월요일의 날 번호
+function dayDate_(n) { return Utilities.formatDate(new Date(n * DAY - KST + DAY / 2), 'Asia/Seoul', 'yyyy-MM-dd'); }
+/* "6학년 1반", "6학년1반", "6-1" 을 모두 "6-1"로 */
+function clsKey_(c) { var m = /^\D*([1-6])\D+(\d{1,2})/.exec(String(c || '')); return m && Number(m[2]) > 0 ? m[1] + '-' + Number(m[2]) : ''; }
+/* 점수 규칙은 게임의 board.js(classPoints)와 같아야 해요 */
+function points_(r) {
+  if (r.mode === 'quiz') return num_(r.right, 0, 20);
+  if (r.mode === 'daily') return 15;
+  var k = Math.min(20, Math.floor(num_(r.kills, 0, 1e6) / 50));
+  if (r.mode === 'endless') return k + Math.min(30, Math.floor(num_(r.time, 0, 36000) / 60));
+  return k + (r.cleared ? 10 + 5 * num_(r.diff, 0, 3) : 0);
+}
+function weekOf_(v) { return v instanceof Date ? dayNo_(v.getTime()) : dayNo_(Date.parse(String(v) + 'T00:00:00+09:00')); }
+function addPoints_(cls, name, data) {
+  var r = data.run, at = Date.now() - ago_(data), week = weekNo_(at), today = dayDate_(dayNo_(at)), p = points_(r);
+  if (!clsKey_(cls) || !p) return;
+  var t = rows_(POINT_SHEET, POINT_HEAD), row = 0, cur = [dayDate_(week), cls, name, 0, 0, 0, 0, 0, ''];
+  for (var i = t.v.length - 1; i >= 1; i--)
+    if (String(t.v[i][2]).trim() === name && String(t.v[i][1]).trim() === cls && weekOf_(t.v[i][0]) === week) { row = i + 1; cur = t.v[i].slice(0, POINT_HEAD.length); break; }
+  if (r.mode === 'daily') {
+    var last = cur[8] instanceof Date ? dayDate_(dayNo_(cur[8].getTime())) : String(cur[8]);
+    if (last === today) return; // 하루에 한 번
+    cur[7] = (Number(cur[7]) || 0) + 1; cur[8] = today;
+  } else if (r.mode === 'quiz') cur[4] = (Number(cur[4]) || 0) + num_(r.right, 0, 20);
+  else { cur[5] = (Number(cur[5]) || 0) + num_(r.kills, 0, 1e6); if (r.cleared && r.mode === 'story') cur[6] = (Number(cur[6]) || 0) + 1; }
+  cur[3] = (Number(cur[3]) || 0) + p;
+  if (row) t.sh.getRange(row, 1, 1, cur.length).setValues([cur]); else t.sh.appendRow(cur);
+}
+/* 이번 주와 지난주: [반, 점수, 참여한 학생 수, 퀴즈 정답, 처치, 돌파, 임무, [[이름, 점수] 3명]] */
+function readWeeks_() {
+  var now = weekNo_(Date.now()), sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(POINT_SHEET), v = sh ? sh.getDataRange().getValues() : [], W = {};
+  W[now] = {}; W[now - 7] = {};
+  for (var i = 1; i < v.length; i++) {
+    var w = weekOf_(v[i][0]), k = clsKey_(v[i][1]);
+    if (!W[w] || !k) continue;
+    var c = W[w][k] || (W[w][k] = [k, 0, 0, 0, 0, 0, 0, []]), p = Math.min(WEEK_CAP, Number(v[i][3]) || 0);
+    c[1] += p; c[2]++;
+    for (var j = 0; j < 4; j++) c[3 + j] += Number(v[i][4 + j]) || 0;
+    c[7].push([String(v[i][2]).trim(), p]);
+  }
+  var list = function (o) {
+    return Object.keys(o).map(function (k) { o[k][7] = o[k][7].sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3); return o[k]; }).sort(function (a, b) { return b[1] - a[1]; });
+  };
+  return { now: now, cap: WEEK_CAP, rows: list(W[now]), last: list(W[now - 7]) };
+}
+
+/* ---------- 퀴즈 통계: 문제 × 반마다 한 줄 ---------- */
+var QUIZ_SHEET = '퀴즈 통계', QUIZ_HEAD = ['문제 번호', '반', '푼 횟수', '틀린 횟수', '마지막으로 푼 때'];
+function addQuiz_(cls, ans) {
+  cls = clsKey_(cls) || '기타';
+  if (!Array.isArray(ans) || !ans.length) return;
+  var t = rows_(QUIZ_SHEET, QUIZ_HEAD), at = {}, fresh = [], now = new Date(), touched = false;
+  for (var i = 1; i < t.v.length; i++) at[String(t.v[i][0]) + '|' + String(t.v[i][1])] = t.v[i];
+  ans.slice(0, 20).forEach(function (a) {
+    var id = String((a && a[0]) || ''), wrong = a && a[1] ? 0 : 1, k = id + '|' + cls;
+    if (!/^[a-z0-9]{3,8}$/.test(id)) return;
+    var r = at[k];
+    if (!r) { r = at[k] = [id, cls, 0, 0, now]; fresh.push(r); } else if (fresh.indexOf(r) < 0) touched = true;
+    r[2] = (Number(r[2]) || 0) + 1; r[3] = (Number(r[3]) || 0) + wrong; r[4] = now;
+  });
+  if (touched) t.sh.getRange(2, 3, t.v.length - 1, 3).setValues(t.v.slice(1).map(function (r) { return [r[2], r[3], r[4]]; }));
+  if (fresh.length) {
+    var need = t.v.length + fresh.length;
+    if (t.sh.getMaxRows() < need) t.sh.insertRowsAfter(t.sh.getMaxRows(), need - t.sh.getMaxRows());
+    t.sh.getRange(t.v.length + 1, 1, fresh.length, QUIZ_HEAD.length).setValues(fresh);
+  }
+}
+function quizStats_() {
+  var v = rows_(QUIZ_SHEET, QUIZ_HEAD).v, out = [];
+  for (var i = 1; i < v.length; i++) if (Number(v[i][2]) > 0) out.push([String(v[i][0]), String(v[i][1]), Number(v[i][2]), Number(v[i][3]) || 0]);
+  return { ok: true, admin: true, quiz: out };
+}
 
 /* ---------- 돌파: 학생 × 장 × 난이도마다 처음 깬 순간 한 줄 ---------- */
 function clears_() {
@@ -510,6 +609,7 @@ function admin_(d) {
   if (!want) return { ok: false, error: 'nopass' };
   if (String(d.pass || '') !== want) { Utilities.sleep(800); return { ok: false, error: 'badpass' }; }
   var op = String(d.op || 'list');
+  if (op === 'quizStats') return quizStats_();
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (op === 'addCoupon') {
