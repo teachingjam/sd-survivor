@@ -94,7 +94,9 @@ const LOGIN_ERR={badpass:"비밀번호가 맞지 않아요. 다시 확인해 주
  nametaken:"이 반과 이름으로 만든 아이디가 이미 있어요. 그 아이디로 로그인하거나 선생님께 물어보세요.",locked:"비밀번호를 여러 번 틀렸어요. 5분 뒤에 다시 해 주세요.",badid:"아이디는 한글·영어·숫자 2~16글자로 정해 주세요.",shortpass:"비밀번호는 4글자 이상으로 정해 주세요.",
  auth:"다시 로그인해 주세요.",server:"서버가 잠깐 바빠요. 조금 뒤에 다시 해 주세요."};
 const legacyProfiles=()=>Object.keys(profiles).filter(k=>!profiles[k].id&&!profiles[k].master);
-function setLoginMode(m){ loginMode=m; const reg=m==="register", old=linkKey&&profiles[linkKey];
+/* the box keeps the height of the longer form, so switching tabs does not move it */
+function setLoginMode(m){ const box=document.querySelector(".loginpanel"); if(box&&box.offsetHeight){ box.style.minHeight=""; fillLogin("register"); const h=box.offsetHeight; box.style.minHeight=h+"px"; } fillLogin(m); }
+function fillLogin(m){ loginMode=m; const reg=m==="register", old=linkKey&&profiles[linkKey];
  $("tab-login").classList.toggle("sel",!reg); $("tab-register").classList.toggle("sel",reg); $("regfields").hidden=!reg||!!old; $("newpassfield").hidden=true;
  $("passlabel").textContent=old?"쓰던 비밀번호":"비밀번호"; $("loginbtn").textContent=reg?(old?"아이디 만들고 이어서 하기":"회원가입하고 시작"):"로그인"; $("loginerr").classList.remove("on");
  $("loginhint").innerHTML=old?"<b>"+esc(old.cls+" "+old.name)+"</b>의 기록을 그대로 가져가요. 새로 쓸 아이디를 정해 주세요.":reg?"아이디와 비밀번호는 꼭 기억해 두세요. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.":"아이디와 비밀번호만 있으면 학교, 집 어디서든 이어서 할 수 있어요.";

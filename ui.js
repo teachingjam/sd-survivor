@@ -62,8 +62,8 @@ function renderLobby(){
    +'<div class="foot">'+(endl?"5분마다 보스, 잡으면 다음 무대로":'<span class="pips">'+STAGES.map((_,i)=>'<i class="'+(meta.cleared[i]?"done ":"")+(i===s?"on":"")+'"></i>').join("")+"</span>")+'<button id="sslist">'+(endl?"코스 보기":"스테이지 목록")+"</button></div>";
  $("chargrid").innerHTML=CHARS.map((c,i)=>'<button class="hero'+(sel.char===i?" sel":"")+'" data-char="'+i+'" aria-pressed="'+(sel.char===i)+'">'+pxHeroHtml(c.id,"",c.name)+'<div class="tag pxf"><b>'+c.name+" <small>Lv."+heroLv(c.id).l+"</small></b><span>"+iconImg(c.weapon)+(sel.char===i?"성장 보기 ▶":c.role)+"</span></div></button>").join("");
  const inf=Stage.INFO[st.id]||{}, wu=mode==="story"?Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===s):[];
- $("startinfo").innerHTML=quiz?"<h3>퀴즈를 풀고 골드와 루비를 모아요</h3><p>"+(left>0?"많이 맞힐수록 한 문제의 골드가 커져요. 탈락해도 모은 보상은 가져가요.":"오늘은 "+QUIZ.perDay+"번 모두 도전했어요. 내일 다시 만나요!")+"</p>"
-   :endl?"<h3>몇 분까지 버틸 수 있을까요?</h3><p>모두 같은 코스와 난이도예요. 오래 버틸수록 몬스터가 강해지고, 기록은 순위에 올라가요.</p>"
+ $("startinfo").innerHTML=quiz?"<h3>퀴즈로 보상을 모아요</h3><p>"+(left>0?"많이 맞힐수록 한 문제의 골드가 커져요. 탈락해도 모은 보상은 가져가요.":"오늘은 "+QUIZ.perDay+"번 모두 도전했어요. 내일 다시 만나요!")+"</p>"
+   :endl?"<h3>얼마나 오래 버틸까요?</h3><p>모두 같은 코스와 난이도예요. 오래 버틸수록 몬스터가 강해지고, 기록은 순위에 올라가요.</p>"
    :"<h3>보스 "+esc(st.bossName)+"</h3><p>"+inf.pat+(inf.sig?" · 새 몬스터 "+MON_INFO[inf.sig][0]:"")+"</p>"
      +'<p class="rw">'+rubyIcon()+"1~5 "+iconImg("goldpouch")+DIFFS[sel.diff].gold+"배"+(meta.cleared[s]?"":wu.map(k=>" "+iconImg(k)+"새 무기!").join(""))+(vh&&s>=11?" · 깨면 매우 어려움이 열려요":"")+"</p>";
  $("diffseg").innerHTML=endl||quiz?"":DIFFS.map((d,i)=>{ const lock=i===3&&vh; return '<button class="pxf'+(sel.diff===i?" sel":"")+'" data-diff="'+i+'"'+(lock?' disabled title="최종장을 깨면 열려요"':"")+">"+d.name+"</button>"; }).join("");
@@ -117,7 +117,7 @@ function statRows(it){ return itemStatRows(it).map(r=>'<div class="srow r-'+RARI
 function itemHead(it){ const rar=RARITIES[it.rarity];
  return '<div class="top"><div class="tile r-'+rar.id+'">'+ItemArt.img(it,"")+(it.plus?'<span class="plusbadge">+'+it.plus+"</span>":"")+"</div><div><h3>"+esc(it.name)+'</h3><div class="meta"><b class="rarity-'+rar.id+'">'+rar.name+"</b> · "+SLOTS[it.slot].name+"<br>전투력 "+itemPower(it)+" · 품질 "+itemQuality(it)+"%</div></div></div>"; }
 function itemDetail(it){ const eq=isEq(it), cur=eqItem(it.slot), d=cur?itemPower(it)-itemPower(cur):0;
- const cmp=eq?"":!cur?'<span class="cmp up">비어 있는 부위예요!</span>':d>0?'<span class="cmp up">▲ 착용 중인 장비보다 전투력 +'+d+"</span>":d<0?'<span class="cmp down">▼ 착용 중인 장비보다 전투력 '+d+"</span>":"";
+ const cmp=eq?'<span class="cmp">지금 착용하고 있어요</span>':!cur?'<span class="cmp up">비어 있는 부위예요!</span>':d>0?'<span class="cmp up">▲ 착용 중인 장비보다 전투력 +'+d+"</span>":d<0?'<span class="cmp down">▼ 착용 중인 장비보다 전투력 '+d+"</span>":'<span class="cmp">착용 중인 장비와 전투력이 같아요</span>';
  return itemHead(it)+cmp+statRows(it)+'<div class="acts">'+(eq?'<button class="btn sub" data-unequip="'+it.slot+'">벗기</button>':'<button class="btn" data-equip="'+it.id+'">장착</button>')
   +'<button class="btn sub" data-goforge="'+it.id+'">'+((it.plus||0)>=9?"+9 완성":"강화")+'</button><button class="btn sub" data-sell="'+it.id+'"'+(eq||it.locked?" disabled":"")+">판매 "+iconImg("goldpouch")+sellPrice(it)+'</button><button class="btn sub" data-lock="'+it.id+'">'+(it.locked?"잠금 풀기":"잠그기")+"</button></div>"
   +'<p class="mini-note" style="margin-top:8px">막대는 '+RARITIES[it.rarity].name+" 등급에서 나올 수 있는 범위예요. 오른쪽에 가까울수록 좋은 장비예요.</p>"; }

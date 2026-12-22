@@ -35,7 +35,7 @@ canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;backgrou
 .tt-top{display:flex;align-items:center;gap:10px;font-size:14px;color:#176b5f}
 .tt-top b{font-size:15px}
 .tt-skip{margin-left:auto;min-height:30px;padding:3px 10px;background:none;border:2px solid #8fa5b4;color:#46567a;font:700 12px Galmuri11,sans-serif;pointer-events:auto}
-.tt-box p{margin:6px 0 0;font-size:18px;line-height:1.55;word-break:keep-all}
+.tt-box p{margin:6px 0 0;font-size:18px;line-height:1.55;min-height:3.1em;word-break:keep-all}
 .tt-box p b{color:#b3261e}
 .tt-box p img,.tt-sum img{width:20px;height:20px;vertical-align:-4px;margin-right:2px}
 .tt-bar{height:12px;margin-top:8px;background:#2c2348;border:2px solid #1c1626}
@@ -61,11 +61,11 @@ kbd{background:#0b1533;border:1.5px solid var(--line);border-bottom-width:3px;bo
 #hud.on{display:block}
 #xpwrap{position:absolute;top:0;left:0;right:0;height:12px;background:rgba(5,10,28,.75);border-bottom:2px solid rgba(46,230,214,.35)}
 #xpfill{height:100%;width:0%;background:linear-gradient(90deg,#1fbfae,var(--cyan),#a5fff4);box-shadow:0 0 14px rgba(46,230,214,.8);transition:width .18s}
-#lvbadge{position:absolute;top:20px;left:14px;background:rgba(10,18,44,.85);border:2px solid var(--cyan);color:#fff;font-family:Galmuri11,"Jua",sans-serif;font-size:17px;padding:5px 14px;border-radius:4px;font-weight:700}
+#lvbadge{position:absolute;top:20px;left:14px;background:rgba(10,18,44,.85);border:2px solid var(--cyan);color:#fff;font-family:Galmuri11,"Jua",sans-serif;font-size:17px;padding:5px 0;border-radius:4px;font-weight:700;box-sizing:border-box;width:88px;text-align:center}
 #timer{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-family:Galmuri11,"Jua",sans-serif;font-size:clamp(26px,4.5vw,38px);color:#fff;text-shadow:0 3px 0 rgba(6,16,44,.9),0 6px 18px rgba(0,0,0,.6);text-align:center;line-height:1;font-weight:700}
 #timer small{display:block;font-size:13px;color:var(--cyan);margin-top:3px;letter-spacing:.06em}
 #hudright{position:absolute;top:20px;right:14px;display:flex;gap:8px;align-items:center;pointer-events:auto}
-.hudpill{background:rgba(10,18,44,.85);border:2px solid var(--line);border-radius:4px;padding:7px 13px;font-family:Galmuri11,"Jua",sans-serif;font-size:16px;color:#fff;display:flex;gap:7px;align-items:center;font-weight:700}
+.hudpill{background:rgba(10,18,44,.85);border:2px solid var(--line);border-radius:4px;padding:7px 13px;font-family:Galmuri11,"Jua",sans-serif;font-size:16px;color:#fff;display:flex;gap:7px;align-items:center;font-weight:700;box-sizing:border-box;width:120px;white-space:nowrap}
 .iconbtn{background:rgba(10,18,44,.85);border:2px solid var(--line);border-radius:4px;width:44px;height:44px;color:#fff;font-size:19px;display:grid;place-items:center}
 #hpwrap{position:absolute;left:14px;bottom:calc(16px + var(--bottom));width:min(300px,44vw)}
 #hptext{font-family:Galmuri11,"Jua",sans-serif;font-size:16px;color:#fff;text-shadow:0 2px 6px #000;margin-bottom:4px;font-weight:700}
@@ -128,7 +128,7 @@ body.touch #hpwrap{bottom:calc(16px + var(--bottom));left:50%;transform:translat
 @media (max-width:760px){
 #weaponbar{top:142px}
 #timer{top:72px;font-size:31px}
-.hudpill{padding:6px 9px;font-size:14px}
+.hudpill{padding:6px 9px;font-size:14px;width:106px}
 #banner{padding:0 14px}
 .wslot{width:38px;height:38px;font-size:18px}
 }
@@ -245,6 +245,7 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 </style>
 <link rel="preload" as="image" href="assets/px/title.webp">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="battle.css">
 </head>
 <body>
 <div id="boot" role="status"><b><i>SD</i> 서바이버</b><div class="bt-bar"><i></i></div><span>실험실 문을 여는 중…</span></div>
@@ -359,12 +360,11 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 <!-- LEVEL UP -->
 <div class="overlay" id="levelup">
   <div class="panel">
-    <h2>레벨 업!</h2>
-    <p class="sub" id="levelupsub">하나를 골라 강해지세요</p>
-    <div class="choices" id="choices"></div>
-    <div class="rowbtns">
-      <button class="btn sub" id="rerollbtn">새로고침</button>
-      <button class="btn sub" id="skipbtn">건너뛰기 (체력 +30)</button>
+    <div class="bw-h"><h2>레벨 업!</h2><p class="sub" id="levelupsub"></p><div class="keyhint"><kbd>←</kbd><kbd>→</kbd> 고르기 <kbd>Space</kbd> 확인</div></div>
+    <div class="bw-b"><div class="choices" id="choices"></div></div>
+    <div class="bw-f">
+      <button class="btn sub" id="rerollbtn"></button>
+      <button class="btn sub" id="skipbtn"></button>
     </div>
   </div>
 </div>
@@ -372,40 +372,37 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 <!-- CHEST -->
 <div class="overlay" id="chest">
   <div class="panel">
-    <div id="chestbox"><img id="chestimg" data-pxicon="chest" alt="보물상자"></div>
-    <h2 id="chesttitle">보물상자!</h2>
-    <p class="sub" id="chestreward"></p>
-    <div class="rowbtns"><button class="btn" id="chestbtn">받기</button></div>
-    <div class="keyhint"><kbd>Space</kbd> 또는 <kbd>Enter</kbd> 키로도 받을 수 있어요</div>
+    <div class="bw-h"><h2 id="chesttitle">보물상자!</h2><p class="sub">가진 무기와 능력이 강해져요</p><div class="keyhint"><kbd>Space</kbd> 받기</div></div>
+    <div class="bw-b">
+      <div class="chestleft"><div id="chestbox"><img id="chestimg" data-pxicon="chest" alt="보물상자"></div><div id="chestcount" class="chestcount"></div></div>
+      <div id="chestlist" class="chestlist"></div>
+    </div>
+    <div class="bw-f"><button class="btn" id="chestbtn">받기</button></div>
   </div>
 </div>
 
 <!-- PAUSE -->
 <div class="overlay" id="pause">
   <div class="panel">
-    <h2>일시정지</h2>
-    <p class="sub" id="pausesub"></p>
-    <div class="chips pz-tabs" id="pausetabs"></div>
-    <div class="pz-list" id="pauseweapons"></div>
-    <div class="setrow" id="settings"></div>
-    <div class="rowbtns">
-      <button class="btn" id="resumebtn">계속하기</button>
-      <button class="btn sub" id="restartbtn">처음부터 다시</button>
-      <button class="btn sub" id="quitbtn">메뉴로</button>
+    <div class="bw-h"><h2>일시정지</h2><p class="sub" id="pausesub"></p><div class="keyhint"><kbd>Space</kbd> 계속하기</div></div>
+    <div class="bw-b"><div class="pz-tabs" id="pausetabs"></div><div class="pz-list" id="pauseweapons"></div></div>
+    <div class="bw-f">
+      <div class="setrow" id="settings"></div>
+      <div class="pz-go">
+        <button class="btn sub" id="quitbtn">메뉴로</button>
+        <button class="btn sub" id="restartbtn">처음부터 다시</button>
+        <button class="btn" id="resumebtn">계속하기</button>
+      </div>
     </div>
-    <div class="keyhint"><kbd>Space</kbd> 또는 <kbd>Esc</kbd> 키로 계속하기</div>
   </div>
 </div>
 
 <!-- RESULT -->
 <div class="overlay" id="result">
   <div class="panel">
-    <h2 id="resulttitle"></h2>
-    <p class="sub" id="resultsub"></p>
-    <div class="statgrid" id="resultstats"></div>
-    <div id="resultmissions"></div>
-    <div class="rowbtns" id="resultbtns"></div>
-    <div class="keyhint"><kbd>Space</kbd> 다음으로 · <kbd>Esc</kbd> 메뉴로</div>
+    <div class="bw-h"><h2 id="resulttitle"></h2><p class="sub" id="resultsub"></p></div>
+    <div class="bw-b"><div class="statgrid" id="resultstats"></div><div id="resultmissions"></div></div>
+    <div class="bw-f" id="resultbtns"></div>
   </div>
 </div>
 
@@ -437,11 +434,11 @@ body.evolving #toast,body.evolving #banner{visibility:hidden}
 "use strict";
 /* ================= DATA ================= */
 const CHARS=[
- {id:"hangyeol",img:"assets/hero-hangyeol.webp",name:"한결",role:"열의 과학자",coat:"#e8492f",coat2:"#a82c18",hair:"#27356e",skin:"#ffd9b3",goggle:"#ffb03a",hp:115,speed:206,dmg:1.12,crit:.05,magnet:95,weapon:"heat",
+ {id:"hangyeol",img:"assets/hero-hangyeol.webp",name:"현수",role:"열의 과학자",coat:"#e8492f",coat2:"#a82c18",hair:"#27356e",skin:"#ffd9b3",goggle:"#ffb03a",hp:115,speed:206,dmg:1.12,crit:.05,magnet:95,weapon:"heat",
   desc:"뜨거운 열 파동으로 몬스터를 녹여요. 체력과 공격력이 높아 처음 하는 친구에게 추천!",stat:"체력 115 · 공격력 +12%<br>시작 무기: 열 파동"},
- {id:"bolt",img:"assets/hero-bolt.webp",name:"볼트",role:"전기·자기의 과학자",coat:"#0e7fa8",coat2:"#0a5a78",hair:"#0fb5a8",skin:"#ffe3c2",goggle:"#2ee6d6",hp:100,speed:212,dmg:1.0,crit:.05,magnet:150,weapon:"arc",
+ {id:"bolt",img:"assets/hero-bolt.webp",name:"춘식",role:"전기·자기의 과학자",coat:"#0e7fa8",coat2:"#0a5a78",hair:"#0fb5a8",skin:"#ffe3c2",goggle:"#2ee6d6",hp:100,speed:212,dmg:1.0,crit:.05,magnet:150,weapon:"arc",
   desc:"번개가 적 사이를 튀어 다녀요. 보석을 멀리서 끌어당겨 레벨업이 빨라요.",stat:"체력 100 · 자석 범위 큼<br>시작 무기: 전기 아크"},
- {id:"lumi",img:"assets/hero-lumi.webp",name:"루미",role:"빛의 과학자",coat:"#8b46c7",coat2:"#5f2b8f",hair:"#ff8fc7",skin:"#ffe9d6",goggle:"#ff5fa2",hp:95,speed:226,dmg:1.0,crit:.16,magnet:95,weapon:"prism",
+ {id:"lumi",img:"assets/hero-lumi.webp",name:"승영",role:"빛의 과학자",coat:"#8b46c7",coat2:"#5f2b8f",hair:"#ff8fc7",skin:"#ffe9d6",goggle:"#ff5fa2",hp:95,speed:226,dmg:1.0,crit:.16,magnet:95,weapon:"prism",
   desc:"프리즘 빛이 꺾이며 여러 적을 꿰뚫어요. 빠르고 치명타가 자주 터져요.",stat:"체력 95 · 속도 빠름 · 치명타 16%<br>시작 무기: 빛 프리즘"},
 ];
 const STAGES=[
@@ -553,7 +550,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="2.2.1";
+const APP_VERSION="2.3";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -2688,12 +2685,13 @@ function renderFrame(){
    A newer toast pushes the oldest out; repeats of the same text just refresh. Run toasts are cleared when the run ends. */
 const TOAST_MAX=3,TOAST_MS=2400;
 function toast(msg){ const box=$("toast"); if(!box)return; msg=String(msg);
- for(const el of box.children)if(el._msg===msg&&!el.classList.contains("out")){ clearTimeout(el._t); el._t=setTimeout(()=>dropToast(el),TOAST_MS); return; }
+ for(const el of box.children)if(el._msg===msg&&!el.classList.contains("out")){ el._left=TOAST_MS; return; }
  const el=document.createElement("div"); el.className="tst"; el.textContent=msg; el._msg=msg; el._run=!!(G&&!G.over&&screen!=="menu");
- box.prepend(el); el._t=setTimeout(()=>dropToast(el),TOAST_MS);
+ box.prepend(el); el._left=TOAST_MS;
+ el._t=setInterval(()=>{ if(!document.querySelector(".overlay.on")&&(el._left-=200)<=0)dropToast(el); },200); // a window is open: the message waits (hidden) until it closes
  const live=[...box.children].filter(x=>!x.classList.contains("out"));
  for(const old of live.slice(TOAST_MAX))dropToast(old); }
-function dropToast(el){ if(!el||el.classList.contains("out"))return; clearTimeout(el._t); el.classList.add("out"); setTimeout(()=>el.remove(),320); }
+function dropToast(el){ if(!el||el.classList.contains("out"))return; clearInterval(el._t); el.classList.add("out"); setTimeout(()=>el.remove(),320); }
 function clearToasts(runOnly){ const box=$("toast"); if(!box)return; for(const el of [...box.children])if(!runOnly||el._run)dropToast(el); }
 function banner(title,sub){ $("bannertitle").textContent=title;$("bannersub").textContent=sub||"";
   const el=$("banner");el.classList.remove("show");void el.offsetWidth;el.classList.add("show"); }
@@ -2756,51 +2754,44 @@ function rerollCost(){ return G.freeReroll>0?0:20+G.rerollsUsed*20; }
 function skipCost(){ return G.freeSkip>0?0:40+G.skipsUsed*30; }
 function renderLevelUpBtns(){
  const rc=rerollCost(),sc=skipCost();
- $("rerollbtn").innerHTML="새로고침 "+(rc?iconImg("goldpouch")+rc:"무료 ("+G.freeReroll+"회)")+" <kbd>R</kbd>";
+ $("rerollbtn").innerHTML='<span>새로고침</span><span class="cost">'+(rc?iconImg("goldpouch")+rc:"무료 "+G.freeReroll+"회")+"</span><kbd>R</kbd>";
  $("rerollbtn").disabled=G.gold<rc;
- $("skipbtn").innerHTML="건너뛰기 (체력 +30) "+(sc?iconImg("goldpouch")+sc:"무료 ("+G.freeSkip+"회)")+" <kbd>F</kbd>";
+ $("skipbtn").innerHTML='<span><i>건너뛰고 </i>체력 +30</span><span class="cost">'+(sc?iconImg("goldpouch")+sc:"무료 "+G.freeSkip+"회")+"</span><kbd>F</kbd>"; $("skipbtn").setAttribute("aria-label","고르지 않고 체력 30 회복");
  $("skipbtn").disabled=G.gold<sc;
 }
 function openLevelUp(){
  screen="levelup"; AudioSys.play("levelup"); G.keys={}; if(document.activeElement)document.activeElement.blur();
  burst(G.player.x,G.player.y,42,"#2ee6d6",360,5); G.flash=Math.max(G.flash,.35);
- $("levelupsub").textContent="Lv."+G.level+" 달성! 하나를 골라 강해지세요 (←→ 선택 · Space 확인)";
+ $("levelupsub").textContent="Lv."+G.level+" 달성! 하나를 골라 강해지세요";
  currentChoices=rollChoices(); choiceSel=0; renderChoices(); renderLevelUpBtns();
  $("levelup").classList.add("on"); updateHud();
 }
+/* every card has the same slots in the same places (battle.css); a slot with nothing to say stays empty */
 function renderChoices(){
  $("choices").innerHTML=currentChoices.map((ch,i)=>{
-   let icon,name,tag,desc,sci="",cls="",pair="";
-   if(ch.kind==="evo"){const w=WEAPONS[ch.id];icon=ch.id+"_evo";name=w.evoName;tag="무기 진화!";
-     desc=josa(w.name,"이가")+" 전설 무기로 진화해요. 피해·범위·속도가 크게 올라요!";sci=w.sci;cls=" evo";}
-   else if(ch.kind==="weapon"){const w=WEAPONS[ch.id],cur=G.weapons[ch.id];
-     icon=ch.id;name=w.name;tag=cur?("Lv."+cur.lv+" → Lv."+(cur.lv+1)):"새 무기!";
-     desc=w.desc(wPow(cur?cur.lv+1:1));
-     sci=w.sci;
-     const pl=G.passives[w.pair]||0;
-     pair='<div class="pairline'+(pl>=2?" ok":"")+'">'+iconImg(w.pair)+"진화 짝꿍: <b>"+PASSIVES[w.pair].name+"</b> Lv.2 + 이 무기 Lv."+WMAX
-       +" <span>("+(pl>=2?"짝꿍 준비 완료 ✓":pl?"짝꿍 Lv."+pl:"짝꿍 없음")+")</span></div>";}
-   else if(ch.kind==="passive"){const ps=PASSIVES[ch.id],cur=G.passives[ch.id]||0;
-     icon=ch.id;name=ps.name;tag=cur?("Lv."+cur+" → Lv."+(cur+1)):"새 능력!";
-     desc=ps.desc;sci=ps.sci;
-     const wid=Object.keys(WEAPONS).find(k=>WEAPONS[k].pair===ch.id);
-     if(wid){ const ow=G.weapons[wid];
-       pair='<div class="pairline'+(ow?" ok":"")+'">'+iconImg(wid)+"진화 짝꿍 무기: <b>"+WEAPONS[wid].name+"</b>"
-         +" <span>("+(ow?(ow.evo?"진화 완료 ★":"보유 중 Lv."+ow.lv):"아직 없음")+")</span></div>"; } }
-   else if(ch.kind==="heal"){icon="medkit";name="응급 치료";tag="회복";desc="체력을 45 회복해요.";}
-   else{icon="goldpouch";name="골드 주머니";tag="보너스";desc="골드 35를 얻어요.";}
-   return '<button class="choice'+cls+(i===choiceSel?' kbd-sel':'')+'" data-choice="'+i+'"><span class="key">'+(i+1)+'</span>'
-     +'<div class="ic">'+iconImg(icon,"")+"</div><h3>"+name+'</h3><span class="tag">'+tag+"</span><p>"+desc+"</p>"
-     +pair
-     +(sci?'<div class="sci">'+sci+"</div>":"")+"</button>";
+   let icon,name,tag,desc,sci="",kind="",lv=0,max=0,pair=null; // pair: [icon, label, name, status, ready]
+   if(ch.kind==="evo"){const w=WEAPONS[ch.id];icon=ch.id+"_evo";name=w.evoName;kind="진화";tag="무기 진화!";
+     desc=josa(w.name,"이가")+" 전설 무기로 진화해요. 피해·범위·속도가 크게 올라요!";sci=w.sci;pair=[w.pair,"함께한 짝꿍",PASSIVES[w.pair].name,"진화 준비 끝",1];}
+   else if(ch.kind==="weapon"){const w=WEAPONS[ch.id],cur=G.weapons[ch.id],pl=G.passives[w.pair]||0;
+     icon=ch.id;name=w.name;kind="무기";lv=cur?cur.lv:0;max=WMAX;tag=cur?"Lv."+lv+" → Lv."+(lv+1):"새 무기!";
+     desc=w.desc(wPow(lv+1));sci=w.sci;pair=[w.pair,"진화 짝꿍",PASSIVES[w.pair].name,pl>=2?"준비 완료":pl?"Lv."+pl+" / 2":"아직 없음",pl>=2];}
+   else if(ch.kind==="passive"){const ps=PASSIVES[ch.id],wid=Object.keys(WEAPONS).find(k=>WEAPONS[k].pair===ch.id),ow=wid&&G.weapons[wid];
+     icon=ch.id;name=ps.name;kind="능력";lv=G.passives[ch.id]||0;max=ps.max||5;tag=lv?"Lv."+lv+" → Lv."+(lv+1):"새 능력!";
+     desc=ps.desc;sci=ps.sci;if(wid)pair=[wid,"진화 짝꿍 무기",WEAPONS[wid].name,ow?(ow.evo?"진화 완료":"보유 Lv."+ow.lv):"아직 없음",!!ow];}
+   else if(ch.kind==="heal"){icon="medkit";name="응급 치료";kind="회복";tag="바로 사용";desc="체력을 45 회복해요.";}
+   else{icon="goldpouch";name="골드 주머니";kind="보너스";tag="바로 받기";desc="골드 35를 얻어요.";}
+   return '<button class="choice k-'+ch.kind+(i===choiceSel?" kbd-sel":"")+'" data-choice="'+i+'"><span class="key">'+(i+1)+'</span><span class="kind">'+kind+"</span>"
+     +'<div class="ic">'+iconImg(icon,"")+'</div><div class="hd"><h3>'+name+'</h3><div class="pips">'+Array.from({length:max},(_,k)=>'<i class="'+(k<lv?"on":k===lv?"nx":"")+'"></i>').join("")+'</div><span class="tag">'+tag+"</span></div><p>"+desc+"</p>"
+     +(pair?'<div class="pairline'+(pair[4]?" ok":"")+'">'+iconImg(pair[0],"")+"<div><small>"+pair[1]+"</small><b>"+pair[2]+"</b></div><em>"+pair[3]+"</em></div>":'<div class="pairline none">'+(ch.kind==="passive"?"진화 짝꿍 없음":"")+"</div>")
+     +'<div class="sci">'+sci+"</div></button>";
  }).join("");
  document.querySelectorAll("[data-choice]").forEach(el=>{
    el.onclick=()=>applyChoice(+el.dataset.choice);
-   el.onmouseenter=()=>{ if(choiceSel!==+el.dataset.choice){choiceSel=+el.dataset.choice;renderChoices();} }; });
+   el.onmouseenter=()=>markChoice(+el.dataset.choice); });
 }
+function markChoice(i){ choiceSel=i; document.querySelectorAll("[data-choice]").forEach(el=>el.classList.toggle("kbd-sel",+el.dataset.choice===i)); }
 function moveChoice(d){ if(!currentChoices.length)return;
- choiceSel=(choiceSel+d+currentChoices.length)%currentChoices.length;
- renderChoices(); AudioSys.play("click"); }
+ markChoice((choiceSel+d+currentChoices.length)%currentChoices.length); AudioSys.play("click"); }
 function applyChoice(i){
  if(screen!=="levelup")return;
  const ch=currentChoices[i]; if(!ch)return;
@@ -2858,27 +2849,27 @@ function rollChestUpgrades(){
  return out;
 }
 function chestLine(u){
- if(u.kind==="evo")return iconImg(u.id+"_evo")+"<b style='color:var(--gold)'>"+WEAPONS[u.id].name+" → "+WEAPONS[u.id].evoName+" 진화!</b>";
- if(u.kind==="weapon")return iconImg(u.id)+WEAPONS[u.id].name+" <b>Lv."+u.to+"</b>";
- if(u.kind==="passive")return iconImg(u.id)+PASSIVES[u.id].name+" <b>Lv."+u.to+"</b>";
- return iconImg("goldpouch")+"골드 <b>+"+u.val+"</b>";
+ if(u.kind==="evo")return iconImg(u.id+"_evo","")+"<span>"+WEAPONS[u.id].evoName+"</span><b>진화!</b>";
+ if(u.kind==="weapon")return iconImg(u.id,"")+"<span>"+WEAPONS[u.id].name+"</span><b>Lv."+u.to+"</b>";
+ if(u.kind==="passive")return iconImg(u.id,"")+"<span>"+PASSIVES[u.id].name+"</span><b>Lv."+u.to+"</b>";
+ return iconImg("goldpouch","")+"<span>골드</span><b>+"+u.val+"</b>";
 }
 /* chest opening: a roulette picks how many (×1/×3/×5), then each upgrade slot spins and lands */
 let chestTimers=[];
 function chestLater(ms,fn){ chestTimers.push(setTimeout(()=>{ if(screen==="chest")fn(); },ms)); }
 function chestSpinPool(){
  const pool=[];
- for(const id in G.weapons)pool.push(iconImg(id)+WEAPONS[id].name);
- for(const id in G.passives)pool.push(iconImg(id)+PASSIVES[id].name);
- return pool.length?pool:[iconImg("goldpouch")+"골드"];
+ for(const id in G.weapons)pool.push(iconImg(id,"")+"<span>"+WEAPONS[id].name+"</span>");
+ for(const id in G.passives)pool.push(iconImg(id,"")+"<span>"+PASSIVES[id].name+"</span>");
+ return pool.length?pool:[iconImg("goldpouch","")+"<span>골드</span>"];
 }
 function chestFinish(){
  chestTimers.forEach(clearTimeout); chestTimers=[];
  if(!chestReward)return;
  const ups=chestReward.list,n=ups.length;
  document.querySelectorAll("#chestcount span").forEach(el=>{el.classList.remove("lit");el.classList.toggle("won",+el.dataset.n===n);});
- $("chestlist").innerHTML=ups.map(u=>'<div class="land">'+chestLine(u)+"</div>").join("");
- $("chestlist").classList.toggle("jackpot",n===5); $("chestlist").classList.toggle("many",n>3);
+ $("chestlist").innerHTML=Array.from({length:5},(_,k)=>ups[k]?'<div class="land'+(ups[k].kind==="evo"?" evo":"")+'">'+chestLine(ups[k])+"</div>":'<div class="sk"></div>').join("");
+ $("chestlist").classList.toggle("jackpot",n===5);
  $("chesttitle").textContent=n===5?"대박! 업그레이드 ×5":n===3?"좋아요! 업그레이드 ×3":"업그레이드 ×1";
  $("chestbox").classList.remove("rolling");
  if(ups.some(u=>u.kind==="evo"))$("chestimg").src=iconPath("evo");
@@ -2891,9 +2882,8 @@ function openChest(){
  const ups=rollChestUpgrades(),n=ups.length; chestReward={kind:"upgrades",list:ups,ready:false};
  $("chestimg").src=iconPath("chest"); $("chestbox").classList.add("rolling");
  $("chesttitle").textContent="보물상자 여는 중…";
- $("chestreward").innerHTML='<div id="chestcount" class="chestcount">'
-   +[1,3,5].map(k=>'<span data-n="'+k+'">×'+k+"</span>").join("")+"</div>"
-   +'<div id="chestlist" class="chestlist'+(n>3?" many":"")+'"></div>';
+ $("chestcount").innerHTML=[1,3,5].map(k=>'<span data-n="'+k+'">×'+k+"</span>").join("");
+ $("chestlist").className="chestlist"; $("chestlist").innerHTML='<div class="sk"></div>'.repeat(5); // the sockets are there from the start
  const btn=$("chestbtn"); btn.disabled=false; btn.textContent="건너뛰기";
  $("chest").classList.add("on");
  // 1) count roulette: light runs ×1→×3→×5, slowing down, stops on the result
@@ -2907,11 +2897,10 @@ function openChest(){
  // 2) each slot spins through your weapons/abilities, then lands on its real upgrade
  const pool=chestSpinPool(); t+=380;
  ups.forEach((u,k)=>{ const start=t+k*420;
-   chestLater(start,()=>{ const row=document.createElement("div"); row.className="spin"; row.id="chestrow"+k;
-     row.innerHTML=pick(pool); $("chestlist").appendChild(row); });
+   chestLater(start,()=>{ const row=$("chestlist").children[k]; if(!row)return; row.className="spin"; row.id="chestrow"+k; row.innerHTML=pick(pool); });
    for(let f=1;f<=8;f++)chestLater(start+f*55,()=>{ const row=$("chestrow"+k); if(row)row.innerHTML=pick(pool); });
    chestLater(start+520,()=>{ const row=$("chestrow"+k); if(!row)return;
-     row.className="land"; row.innerHTML=chestLine(u); AudioSys.play(u.kind==="evo"?"evolve":"rare"); }); });
+     row.className="land"+(u.kind==="evo"?" evo":""); row.innerHTML=chestLine(u); AudioSys.play(u.kind==="evo"?"evolve":"rare"); }); });
  chestLater(t+(n-1)*420+600,chestFinish);
 }
 function claimChest(){
@@ -2975,7 +2964,7 @@ function checkMissions(){
 /* ---- pause / result / flow ---- */
 function renderSettings(){
  const defs=[["music","음악"],["sfx","효과음"],["shake","화면 흔들림"],["numbers","피해 숫자"]];
- $("settings").innerHTML=defs.map(d=>'<button data-set="'+d[0]+'" class="'+(settings[d[0]]?"on":"")+'">'+d[1]+" "+(settings[d[0]]?"켬":"끔")+"</button>").join("");
+ $("settings").innerHTML=defs.map(d=>'<button data-set="'+d[0]+'" class="'+(settings[d[0]]?"on":"")+'">'+d[1]+"<br>"+(settings[d[0]]?"켬":"끔")+"</button>").join("");
  document.querySelectorAll("[data-set]").forEach(el=>el.onclick=()=>{
    settings[el.dataset.set]=!settings[el.dataset.set];
    if(el.dataset.set==="music"&&settings.music)AudioSys.startMusic();
@@ -3027,17 +3016,17 @@ function showResult(cleared){
  $("resulttitle").textContent=endless?fmtTime(G.time)+" 생존!"
    :cleared?(last?"SD 서바이버 챔피언!":"스테이지 클리어!"):"쓰러졌어요…";
  $("resultsub").textContent=endless
-   ?((G.depth+1)+"번째 무대 「"+G.st.short+"」까지 갔어요. 무한 모드 최고 기록은 "+fmtTime(meta.records.endlessBest)+"예요. 장비와 강화로 더 오래 버텨 보세요!")
+   ?((G.depth+1)+"번째 무대 「"+G.st.short+"」까지 갔어요. 내 최고 기록 "+fmtTime(meta.records.endlessBest)+".")
    :cleared?(last?"모든 스테이지를 정복했어요! 무한 모드와 어려움 난이도에도 도전해 보세요."
      :"다음 스테이지가 열렸어요. 상점과 장비로 강해져서 계속 도전하세요!")
    :"괜찮아요, 모은 골드와 장비는 그대로예요. 강해져서 다시 도전하세요!";
  if(!isMaster()&&(endless||cleared)){ const di=Math.max(0,DIFFS.indexOf(G.diff)), rk=endless?boardRows("endless"):boardRows("story",di,G.stage), at=rk.findIndex(r=>r.me)+1;
-   if(at>0&&rk.length>1)$("resultsub").textContent+=endless?" 무한 모드 순위 "+at+"위예요!":G.firstClear?" "+DIFFS[di].name+" 난이도 "+stageLabel(G.stage)+"을 "+at+"번째로 돌파했어요!":""; }
+   if(at>0&&rk.length>1){ const el=$("resultsub"); if(endless)el.textContent+=" 무한 모드 순위 "+at+"위예요!"; else if(G.firstClear)el.textContent=DIFFS[di].name+" 난이도 "+stageLabel(G.stage)+"을 "+at+"번째로 돌파했어요!"+(last?"":" 다음 스테이지가 열렸어요."); } }
  $("resultstats").innerHTML=
-   [["생존 시간",fmtTime(G.time)],["레벨","Lv."+G.level],["처치",G.kills.toLocaleString()],
+   Array.from({length:8},(_,i)=>i).map(i=>[["생존 시간",fmtTime(G.time)],["레벨","Lv."+G.level],["처치",G.kills.toLocaleString()],
     ["최대 연속 처치",G.maxCombo],["획득 골드",iconImg("goldpouch")+G.gold.toLocaleString()],
-    ["준 피해",Math.round(G.damageDealt).toLocaleString()]].concat(G.rubyGain?[["루비",rubyIcon()+"+"+G.rubyGain]]:[]).concat(G.classGain?[["우리 반 점수","+"+G.classGain]]:[])
-   .map(x=>'<div class="rec"><b>'+x[1]+"</b><span>"+x[0]+"</span></div>").join("");
+    ["준 피해",Math.round(G.damageDealt).toLocaleString()]].concat(G.rubyGain?[["루비",rubyIcon()+"+"+G.rubyGain]]:[]).concat(G.classGain?[["우리 반 점수","+"+G.classGain]]:[])[i])
+   .map(x=>x?'<div class="rec"><b>'+x[1]+"</b><span>"+x[0]+"</span></div>":'<div class="rec no"></div>').join("");
  const newW=unlockedWeaponIds().filter(id=>!(G.unlockSnap||[]).includes(id));
  $("resultmissions").innerHTML=heroGainHtml()+(newW.length?'<div class="savebox unlockbox"><h3>새 무기 해금!</h3><div class="unlocklist">'
      +newW.map(id=>'<div>'+iconImg(id,"")+"<b>"+WEAPONS[id].name+"</b><small>"+WEAPONS[id].desc(1)+"</small></div>").join("")
@@ -3047,7 +3036,7 @@ function showResult(cleared){
      +'도전 과제 보상</h3><div class="mlist">'
      +G.newMissions.map(m=>"<div><b>"+m.name+"</b> · 골드 +"+m.gold
        +(m.item?' · <span class="rarity-'+RARITIES[m.rarity].id+'">'+esc(m.item)+"</span>":"")+"</div>").join("")
-     +"</div></div>":"");
+     +"</div></div>":"")||'<div class="empty-note">이번 판에서 새로 얻은 것이 없어요.</div>'; $("resultmissions").scrollTop=0;
  let btns="";
  if(cleared&&!endless&&!last)btns+='<button class="btn" id="nextbtn">다음 스테이지 ▶</button>';
  if(cleared&&last)btns+='<button class="btn" id="nextbtn">무한 모드 도전</button>';

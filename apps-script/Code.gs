@@ -31,7 +31,9 @@ var BOARD_HEAD = ['반', '이름', '영웅', '최고 스테이지(장)', '최고
   '퀴즈 최고 연속 정답', '퀴즈 누적 정답', '퀴즈 한 판 최고', '무한 최고 세운 시각', '무한 도달 무대'];
 var CLEAR_SHEET = '돌파';
 var CLEAR_HEAD = ['처음 돌파한 시각', '반', '이름', '영웅', '스테이지(장)', '난이도', '걸린 시간(초)', '레벨'];
-var HEROES = ['한결', '볼트', '루미'];
+var HEROES = ['현수', '춘식', '승영'];
+var HEROES_OLD = ['한결', '볼트', '루미']; // 예전 이름으로 적힌 줄도 그대로 읽어요
+function heroNo_(s) { s = String(s); return Math.max(0, HEROES.indexOf(s), HEROES_OLD.indexOf(s)); }
 var DIFFS = ['쉬움', '보통', '어려움', '매우 어려움'];
 var CACHE_KEY = 'board-v2';
 
@@ -158,7 +160,7 @@ function upsertBoard_(ss, cls, name, data) {
 function rowToObj_(v) {
   return {
     cls: String(v[0]).trim(), name: String(v[1]).trim(),
-    char: Math.max(0, HEROES.indexOf(String(v[2]))),
+    char: heroNo_(v[2]),
     stage: Number(v[3]) || 0, clear: String(v[4]).trim() !== '', diff: Math.max(0, DIFFS.indexOf(String(v[5]))),
     kills: Number(v[6]) || 0, killsStage: Number(v[7]) || 0,
     gold: Number(v[8]) || 0, goldStage: Number(v[9]) || 0,
@@ -298,7 +300,7 @@ function readClears_() {
     if (!cls || !name || d < 0 || !(s >= 1 && s <= 12) || !(v[i][0] instanceof Date)) continue;
     var k = cls + '|' + name;
     if (idx[k] == null) { idx[k] = people.length; people.push([cls, name, 0]); }
-    people[idx[k]][2] = Math.max(0, HEROES.indexOf(String(v[i][3])));
+    people[idx[k]][2] = heroNo_(v[i][3]);
     clears.push([idx[k], s - 1, d, Math.floor(v[i][0].getTime() / 1000) - t0, Number(v[i][6]) || 0]);
   }
   return { t0: t0, people: people, clears: clears };
