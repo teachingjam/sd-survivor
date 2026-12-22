@@ -67,7 +67,8 @@ function classBoard(){ const W=lbOnline.week, key=currentProfile&&!isMaster()?cl
 
 /* everyone's records in one shape; my own (newest) values win over the sheet */
 function lbPeople(){ const by=new Map(), key=(c,n)=>profileKey(c,n), mine=currentProfile&&!isMaster()?key(currentProfile.cls,currentProfile.name):null;
- const add=(cls,name,char,o)=>{ const k=key(cls,name), cur=by.get(k); if(!cur)by.set(k,Object.assign({key:k,cls,name,char:CHARS[char]?char:0,me:k===mine},o)); else for(const f in o)if(typeof o[f]==="number"&&o[f]>(cur[f]||0))cur[f]=o[f]; };
+ const add=(cls,name,char,o)=>{ const k=key(cls,name), cur=by.get(k); if(!cur)by.set(k,Object.assign({key:k,cls,name,char:CHARS[char]?char:0,me:k===mine},o)); else { const rank=x=>(x.stage||0)*100+(x.clear?10:0)+(x.diff||0), top=rank(o)>rank(cur)?o:cur, {stage,clear,diff}=top; // these three describe one run, so they move together
+   for(const f in o)if(typeof o[f]==="number"&&o[f]>(cur[f]||0))cur[f]=o[f]; Object.assign(cur,{stage,clear,diff}); } };
  for(const o of lbOnline.rows)add(o.cls,o.name,o.char,{stage:o.stage||0,clear:o.clear?1:0,diff:o.diff||0,kills:o.kills||0,killsStage:o.killsStage||0,gold:o.gold||0,goldStage:o.goldStage||0,endless:o.endless||0,endlessAt:o.endlessAt||0,depth:o.endlessDepth||0,streak:o.quizStreak||0,quiz:o.quizCorrect||0,quizBest:o.quizBest||0});
  const rec=(r)=>({stage:(r.bestStage==null?-1:r.bestStage)+1,clear:r.bestStageClear?1:0,diff:r.bestStageDiff||0,kills:r.bestRunKills||0,killsStage:(r.bestRunKillsStage||0)+1,gold:r.bestRunGold||0,goldStage:(r.bestRunGoldStage||0)+1,endless:r.endlessBest||0,depth:r.endlessDepth||0,streak:r.quizStreakBest||0,quiz:r.quizCorrect||0,quizBest:r.quizBest||0});
  if(mine)add(currentProfile.cls,currentProfile.name,sel.char,rec(meta.records));
@@ -84,10 +85,10 @@ const tOf=c=>c.t||Infinity;
 /* ranked rows of a board: {key, cls, name, char, me, v, sub, tag} */
 function boardRows(cat,diff,stage,scope){
  const me=currentProfile&&!isMaster()?profileKey(currentProfile.cls,currentProfile.name):null, inScope=x=>!scope||scope==="all"||clsName(x.cls)===scope, when=c=>c.t?fmtDate(c.t):"날짜 기록 전";
- if(cat==="story"){ const all=lbClears().filter(c=>c.diff===diff&&inScope(c)); let rows;
+ if(cat==="story"){ const every=lbClears(), dated=new Set(every.map(c=>c.key+"|"+c.stage)), all=every.filter(c=>c.diff===diff&&inScope(c)); let rows;
    if(stage>=0){ rows=all.filter(c=>c.stage===stage).sort((a,b)=>tOf(a)-tOf(b)||a.sec-b.sec).map((c,i)=>Object.assign({},c,{v:when(c),sub:c.sec?"걸린 시간 "+fmtTime(c.sec):"",tag:i===0&&c.t?"최초 돌파":""})); }
    else{ const best=new Map(); for(const c of all){ const o=best.get(c.key); if(!o||c.stage>o.stage)best.set(c.key,c); }
-     for(const p of lbPeople())if(p.diff===diff&&p.stage>0&&p.clear&&inScope(p)&&!(best.has(p.key)&&best.get(p.key).stage>=p.stage-1))best.set(p.key,{key:p.key,cls:p.cls,name:p.name,char:p.char,stage:p.stage-1,t:0,sec:0}); // records from before clear dates were kept
+     for(const p of lbPeople())if(p.diff===diff&&p.stage>0&&p.clear&&inScope(p)&&!dated.has(p.key+"|"+(p.stage-1))&&!(best.has(p.key)&&best.get(p.key).stage>=p.stage-1))best.set(p.key,{key:p.key,cls:p.cls,name:p.name,char:p.char,stage:p.stage-1,t:0,sec:0}); // records from before clear dates were kept. A dated clear of that stage says the real difficulty: the summary row may only name one that was tried
      rows=[...best.values()].sort((a,b)=>b.stage-a.stage||tOf(a)-tOf(b)).map(c=>Object.assign({},c,{v:stageLabel(c.stage)+" 돌파",sub:when(c)})); }
    return rows.map(r=>Object.assign(r,{me:r.key===me})); }
  const P=lbPeople().filter(inScope), S={

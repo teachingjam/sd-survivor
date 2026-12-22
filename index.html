@@ -553,7 +553,7 @@ const META=[
  {id:"skip",name:"건너뛰기권",icon:"skip",desc:"판마다 레벨업 건너뛰기 1회 무료 (체력 +30)",cost:[500,1400,3200],grp:2},
 ];
 const META_GROUPS=["기본 강화","특별 능력 · 단계는 적지만 아주 강해요","레벨업 이용권"];
-const APP_VERSION="2.2";
+const APP_VERSION="2.2.1";
 /* check(r): r is the current run, so those are only looked at during/after a run.
    check() without an argument only reads the account and can be met anywhere (shop, quiz, gacha...).
    prog() -> [now, goal] draws a progress bar. reward = gold. */
@@ -3003,8 +3003,9 @@ function finishRecords(cleared){
  if(G.mode==="story"){
    const di=Math.max(0,DIFFS.indexOf(G.diff));
    if(G.stage>r.bestStage){ r.bestStage=G.stage;r.bestStageDiff=di;r.bestStageClear=!!cleared; }
-   else if(G.stage===r.bestStage){ r.bestStageDiff=Math.max(r.bestStageDiff||0,di);
-     if(cleared)r.bestStageClear=true; } }
+   else if(G.stage===r.bestStage){ // the difficulty belongs to the clear: only trying a harder one must not raise it
+     if(cleared&&!r.bestStageClear){ r.bestStageClear=true; r.bestStageDiff=di; }
+     else if(!!cleared===!!r.bestStageClear)r.bestStageDiff=Math.max(r.bestStageDiff||0,di); } }
  if(G.kills>r.bestRunKills){ r.bestRunKills=G.kills;
    r.bestRunKillsStage=G.mode==="story"?G.stage:-1; }
  if(G.gold>r.bestRunGold){ r.bestRunGold=G.gold;
