@@ -162,11 +162,11 @@ function tick(dt){ const g=G.gear; if(!g)return; const p=G.player;
      G.novas.push({x:p.x,y:p.y,r:20,maxR:170,dmg:0,freeze:0,id:Math.random(),hit:new Set(),visualOnly:true,ally:true,color:"#9fe3ff"}); AudioSys.play("frost"); } }
  G.gWasDash=p.dashT>0;
  if(g.angel&&G.gAngel<=0&&p.hp>0&&p.hp<p.maxhp*.3){ G.gAngel=60; p.iframe=Math.max(p.iframe,3); p.hp=Math.min(p.maxhp,p.hp+p.maxhp*g.angel);
-   burst(p.x,p.y,40,"#fff2a8",360,5); toast("천사의 목걸이! 3초 동안 무적이에요"); AudioSys.play("levelup"); } }
+   burst(p.x,p.y,40,"#fff2a8",360,5); AudioSys.play("levelup"); } }
 /* damage the hero is about to take, after the shield */
 function hurt(dmg){ if(G.gShield>0){ const a=Math.min(G.gShield,dmg); G.gShield-=a; dmg-=a; burst(G.player.x,G.player.y-10,6,"#9fe3ff",200,3); } return dmg; }
 function iframeMul(){ return 1+(has("ghost")||0); }
-function revive(){ if(!G.gPhoenix)return false; G.gPhoenix--; const p=G.player; G.revives++; revivePlayer(); p.hp=Math.round(p.maxhp*Math.min(1,G.gear.phoenix||.5)); toast("불사조의 힘! 다시 일어났어요"); updateHud(); return true; }
+function revive(){ if(!G.gPhoenix)return false; G.gPhoenix--; const p=G.player; G.revives++; revivePlayer(); p.hp=Math.round(p.maxhp*Math.min(1,G.gear.phoenix||.5)); updateHud(); return true; }
 function critMul(){ return 2+(has("sun")||0); }
 function hit(e,opts){ const g=G.gear; if(!g||opts.proc)return;
  if(g.judge&&!e.boss&&!e.ring&&e.hp>0&&e.hp<e.maxhp*g.judge){ e.hp=0; burst(e.x,e.y,8,"#ffe08a",200,4); }

@@ -22,7 +22,7 @@ const Hero=(()=>{
   else { if(has(4))o.speed*=1.02; if(has(16))o.dashCdMax*=.92; if(h.glow>0)o.crit+=.05; }
   return o; }
  const critMul=()=>G.hero&&G.hero.id==="lumi"&&has(12)?1.08:1;
- function used(){ const h=G.hero, S=HERO_SKILL[h.id]; h.n++; if(G.tut)return; const t=meta.skillHint||(meta.skillHint={}); if(!t[h.id]){ t[h.id]=1; toast("고유 기술 「"+S.name+"」이 터졌어요!"); } }
+ function used(){ const h=G.hero, S=HERO_SKILL[h.id]; h.n++; if(G.tut)return; }
  function area(x,y,r,dmg,o){ const h=G.hero; h.busy=true; for(const e of G.enemies.slice()){ if(e.dead||e.fade)continue; const dx=e.x-x,dy=e.y-y; if(dx*dx+dy*dy<(r+e.r)*(r+e.r))damageEnemy(e,dmg,Object.assign({ang:Math.atan2(dy,dx),proc:true,noCrit:true},o)); } h.busy=false; }
  function heat(k){ const p=G.player, r=150*pStat().area, d=(16+2.6*G.level)*k; mark("heat",p.x,p.y,r,.7,true); burst(p.x,p.y,26,"#ffb03a",380,5); burst(p.x,p.y,10,"#fff2a8",260,4); AudioSys.play("explode"); shake(4);
   area(p.x,p.y,r,d,{kb:240,color:"#ffb03a",burn:has(16)?2+G.level*.15:0}); }

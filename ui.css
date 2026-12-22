@@ -475,3 +475,34 @@ body:has(#hud:not(.on)) #toast{top:58px;bottom:auto}body:has(.overlay.on) #toast
  .lb-panel{height:var(--lbh)}.scr h3{left:52px;top:5px;font-size:18px}.scr .stamp{right:52px;top:6px;min-width:76px;padding:4px 5px}.scr .foot{left:52px;right:52px;bottom:4px;font-size:0}.scr .foot .pips{display:none}.scr .foot button{min-height:26px;padding:3px 8px}.scr:has(.owl) h3{left:12px}.scr:has(.owl) .stamp{right:8px}.scr .boss{bottom:4%}.diffs{gap:7px}.diffs button{font-size:12px}}
 @media (max-width:480px){.qz-top{gap:4px}.qz-lives{padding:4px}.qz-lives img{width:15px;height:15px}.qz-gain{min-width:112px;padding:4px 2px;font-size:11px}#qzquit{width:66px;padding:4px 2px}.qz-q{padding:6px 10px}.qz-q b{font-size:16px;line-height:1.3}.qz-opt{font-size:13px;line-height:1.2}}
 @media (max-width:760px) and (max-height:720px) and (max-aspect-ratio:1/1){:root{--lbh:176px}.lobby{grid-template-rows:148px auto minmax(0,1fr) auto}.startinfo p{-webkit-line-clamp:1}.diffs button{min-height:36px;padding:3px}#startbtn{font-size:18px;padding:7px}}
+/* the pouch on the gacha page: what the light means */
+.machine:has(.gpouch){place-items:center;align-content:center;gap:6px;background:#1b1838;background-image:repeating-linear-gradient(90deg,#211d45 0 24px,#1b1838 24px 48px)}
+.gpouch{position:relative;width:min(228px,80%);aspect-ratio:78/74;margin-bottom:8px}
+.machine .gpouch img{position:absolute;inset:0;width:100%;height:100%;max-width:none;image-rendering:pixelated}
+.gpouch .gl{position:absolute;left:14%;right:14%;top:-22%;height:62%;background:#ffd23a;opacity:.5;clip-path:polygon(0 0,100% 0,66% 100%,34% 100%);animation:gpl 3.2s steps(1) infinite}
+@keyframes gpl{0%{background:#ffd23a}50%{background:#ff3b2f}}
+@media (prefers-reduced-motion:reduce){.gpouch .gl{animation:none}}
+@media (max-width:660px),(max-height:440px){.machine .gpouch,.gpouch{width:104px;margin:22px 0 4px}.machine:has(.gpouch){padding:8px;min-height:0;gap:2px}}
+/* picking a hero: a spotlight, a marker and "선택됨" on the chosen one, a real button on the others */
+.hero{cursor:pointer}
+.hero .tag em{display:block;margin:6px -4px 0;font:700 15px/28px var(--fh);font-style:normal;color:#0d1730;background:#fff;border-bottom:4px solid #9fb4d6}
+.hero:not(.sel):hover .tag em,.hero:not(.sel):focus-visible .tag em{background:#ffe28a;border-color:#d8a83a}.hero:not(.sel):active .tag em{transform:translateY(2px);border-bottom-width:2px;margin-bottom:2px}
+.hero.sel .tag em{color:#fff;background:#1f8a5b;border-color:#125c3b}
+.hero.sel::before{content:"";position:absolute;z-index:0;left:50%;bottom:104px;width:190px;height:calc(100% - 96px);transform:translateX(-50%);background:linear-gradient(0deg,rgba(255,220,100,.62),rgba(255,220,100,.12));clip-path:polygon(34% 0,66% 0,100% 100%,0 100%);pointer-events:none}
+.hero.sel::after{content:"";position:absolute;z-index:2;left:50%;top:-22px;width:34px;height:22px;margin-left:-17px;background:#ffd23a;clip-path:polygon(0 0,100% 0,100% 36%,82% 36%,82% 58%,65% 58%,65% 80%,58% 80%,58% 100%,42% 100%,42% 80%,35% 80%,35% 58%,18% 58%,18% 36%,0 36%);animation:heromark .8s steps(3) infinite alternate;pointer-events:none}
+@keyframes heromark{to{transform:translateY(8px)}}
+.hero>*{position:relative;z-index:1}
+.hero .grow{position:absolute;z-index:3;right:0;top:34%;font:700 12px/26px var(--fh);font-style:normal;color:#ffe28a;background:#0d1730;padding:0 8px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.hero.sel::after{animation:none}}
+/* the LED board at the very top (ticker.js) */
+#ticker{position:fixed;z-index:48;left:0;right:0;top:0;height:34px;overflow:hidden;pointer-events:none;visibility:hidden;transform:translateY(-100%);transition:transform .25s steps(5),visibility 0s .25s;background:radial-gradient(circle,#3a0f12 1px,transparent 1.4px) 0 0/4px 4px,#14060a;border-bottom:3px solid #ee4a2c;box-shadow:0 3px 0 #0b1024}
+#ticker.go{visibility:visible;transform:none;transition:transform .25s steps(5)}
+#ticker p{position:absolute;left:0;top:0;margin:0;white-space:nowrap;font:400 17px/34px Galmuri11,sans-serif;color:#ffc27a}
+#ticker p b{color:#fff0a0}
+#ticker.go p{animation:tickmid 9.5s linear both}#ticker.go.long p{animation-name:ticklong}
+@keyframes tickmid{0%{transform:translateX(100vw)}20%,80%{transform:translateX(calc(50vw - 50%))}100%{transform:translateX(-100%)}}
+@keyframes ticklong{0%{transform:translateX(100vw)}18%{transform:translateX(12px)}30%{transform:translateX(12px)}75%{transform:translateX(calc(100vw - 100% - 12px))}86%{transform:translateX(calc(100vw - 100% - 12px))}100%{transform:translateX(-100%)}}
+body.ticking #hud{top:34px}
+@media (max-height:460px),(max-width:660px){#ticker{height:28px}#ticker p{font-size:14px;line-height:28px}body.ticking #hud{top:28px}}
+@media (max-width:760px),(max-height:460px){.hero:not(.sel) .pxstage{--s:var(--hs)}.hero.sel::before{width:104px;bottom:70px;height:calc(100% - 66px)}.hero.sel::after{top:-16px;width:26px;height:17px;margin-left:-13px}.hero .tag em{margin-top:3px;font-size:14px;line-height:24px}.hero .grow{top:auto;bottom:calc(100% - 26px);right:-4px;font-size:11px;line-height:20px;padding:0 5px}}
+@media (max-width:460px){.hudpill{width:84px;padding:6px 6px;gap:4px}#lvbadge{width:68px;font-size:15px}#hudright{gap:5px;right:8px}#lvbadge{left:8px}}

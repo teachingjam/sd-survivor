@@ -60,7 +60,7 @@ function renderLobby(){
    +'<img class="boss" src="'+pxImg.boss(s)+'" alt="'+esc(st.bossName)+'">'
    +(endl?"":'<button class="arr l" data-ss="-1" aria-label="이전 스테이지"'+(s>0?"":" disabled")+'>◀</button><button class="arr r" data-ss="1" aria-label="다음 스테이지"'+(s<Math.min(11,meta.unlocked)?"":" disabled")+">▶</button>")
    +'<div class="foot">'+(endl?"5분마다 보스, 잡으면 다음 무대로":'<span class="pips">'+STAGES.map((_,i)=>'<i class="'+(meta.cleared[i]?"done ":"")+(i===s?"on":"")+'"></i>').join("")+"</span>")+'<button id="sslist">'+(endl?"코스 보기":"스테이지 목록")+"</button></div>";
- $("chargrid").innerHTML=CHARS.map((c,i)=>'<button class="hero'+(sel.char===i?" sel":"")+'" data-char="'+i+'" aria-pressed="'+(sel.char===i)+'">'+pxHeroHtml(c.id,"",c.name)+'<div class="tag pxf"><b>'+c.name+" <small>Lv."+heroLv(c.id).l+"</small></b><span>"+iconImg(c.weapon)+(sel.char===i?"성장 보기 ▶":c.role)+"</span></div></button>").join("");
+ $("chargrid").innerHTML=CHARS.map((c,i)=>'<button class="hero'+(sel.char===i?" sel":"")+'" data-char="'+i+'" aria-pressed="'+(sel.char===i)+'">'+pxHeroHtml(c.id,"",c.name)+'<div class="tag pxf"><b>'+c.name+" <small>Lv."+heroLv(c.id).l+"</small></b><span>"+iconImg(c.weapon)+c.role+'</span><em>'+(sel.char===i?"✔ 선택됨":"선택하기")+"</em></div>"+(sel.char===i?'<i class="grow">성장 보기 ▶</i>':"")+"</button>").join("");
  const inf=Stage.INFO[st.id]||{}, wu=mode==="story"?Object.keys(WEAPON_UNLOCK).filter(k=>WEAPON_UNLOCK[k].stage===s):[];
  $("startinfo").innerHTML=quiz?"<h3>퀴즈로 보상을 모아요</h3><p>"+(left>0?"많이 맞힐수록 한 문제의 골드가 커져요. 탈락해도 모은 보상은 가져가요.":"오늘은 "+QUIZ.perDay+"번 모두 도전했어요. 내일 다시 만나요!")+"</p>"
    :endl?"<h3>얼마나 오래 버틸까요?</h3><p>모두 같은 코스와 난이도예요. 오래 버틸수록 몬스터가 강해지고, 기록은 순위에 올라가요.</p>"
@@ -242,7 +242,7 @@ let gachaSlot="any",gachaState=null;
 function rubyIcon(){ return '<img class="rubyicon" src="'+iconPath("gem")+'" alt="">'; }
 function renderGacha(){
  const slots=[["any","모든 부위","chest"]].concat(Object.keys(SLOTS).map(s=>[s,SLOTS[s].name,SLOTS[s].icon])), full=meta.inventory.length>=INV_MAX;
- $("tab-gacha").innerHTML='<div class="machine pxf"><img src="'+PX.labUrl("capsule")+'" alt="캡슐 뽑기 기계"></div><div class="gside"><h2>어느 부위를 뽑을까요?</h2><div class="gacha-slots">'
+ $("tab-gacha").innerHTML='<div class="machine pxf"><div class="gpouch"><i class="gl"></i><img src="'+pouchUrl(3)+'" alt="보물 주머니"></div></div><div class="gside"><h2>어느 부위를 뽑을까요?</h2><div class="gacha-slots">'
   +slots.map(s=>'<button data-gslot="'+s[0]+'" class="pxf'+(gachaSlot===s[0]?" sel":"")+'">'+iconImg(s[2],"")+s[1]+"</button>").join("")+"</div>"
   +'<div><h2>나올 확률</h2><div class="odds pxf">'+RARITIES.map((r,i)=>'<i class="r-'+r.id+'" style="flex:'+GACHA_RATES[i]+'"></i>').join("")+'</div><div class="oddtxt">'+RARITIES.map((r,i)=>'<span class="rarity-'+r.id+'">'+r.name+" "+GACHA_RATES[i]+"%</span>").join("")+"</div></div>"
   +"<p>루비는 스테이지 클리어, 퀴즈 던전, 도전 과제에서 받아요. 가방 "+meta.inventory.length+" / "+INV_MAX+(full?" <b class='cmp down'>가득 찼어요!</b>":"")+"</p>"
@@ -256,7 +256,7 @@ function codexEntries(cat){ const c=meta.codex;
  if(cat==="mon")return Object.keys(ETYPES).map(t=>{ const info=MON_INFO[t], kills=c.mon[t]||0, seen=kills>0||c.monSeen[t];
    return {key:t,img:()=>pxImg.mon(t),name:info[0],found:!!seen,body:"<p>"+(seen?info[1]+(MON_HINT[t]?"<br><b>공략</b> "+MON_HINT[t]:""):"아직 만나지 못했어요. 스테이지를 진행하면 만날 수 있어요.")+"</p>",sci:seen?info[2]:"",stat:seen?"처치 "+kills.toLocaleString()+"마리":""}; });
  if(cat==="boss")return STAGES.map((st,i)=>{ const seen=!!c.bossSeen[i], kills=c.boss[i]||0;
-   return {key:"b"+i,img:()=>pxImg.boss(i),name:st.bossName,found:seen,body:seen?"<p>"+st.name+"의 보스예요. "+st.story+"</p><p class='cdx-pats'>"+st.pats.map(p=>"<span>"+(PAT_NAMES[p]||p)+"</span>").join("")+"</p>":"<p>"+st.name+"에서 5분을 버티면 만날 수 있어요.</p>",
+   return {key:"b"+i,img:()=>pxImg.boss(i),name:st.bossName,found:seen,body:seen?"<p>"+st.name+"의 보스예요. "+st.story+"</p><p class='cdx-pats'>"+BossFight.names(i).map(n=>"<span>"+n+"</span>").join("")+"</p>":"<p>"+st.name+"에서 5분을 버티면 만날 수 있어요.</p>",
     sci:seen?st.sci:"",stat:seen?(kills?"처치 "+kills+"번":"아직 쓰러뜨리지 못했어요"):""}; });
  if(cat==="wpn")return Object.keys(WEAPONS).map(id=>{ const w=WEAPONS[id], used=!!c.wpn[id], evo=!!c.evo[id], open=weaponUnlocked(id);
    return {key:id,img:()=>iconPath(evo?id+"_evo":id),name:w.name,found:used,half:open&&!used,evo,body:open?"<p>"+w.desc(1)+"</p><p><b>진화</b> "+(evo?w.evoName:"???")+"<br>"+iconImg(w.pair)+PASSIVES[w.pair].name+" Lv.2 + 이 무기 Lv."+WMAX+"</p>"+(used?"":"<p>열렸어요! 레벨업에서 골라 써 보세요.</p>"):"<p><b>여는 방법</b><br>"+unlockText(id)+"</p>",

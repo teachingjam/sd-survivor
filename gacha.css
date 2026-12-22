@@ -1,0 +1,52 @@
+/* SD 서바이버 · 뽑기 연출 화면 (gacha.js). 카드·글자 칸의 크기는 화면 크기로만 정해져요 */
+#gachaov{z-index:45;display:none;padding:0;overflow:hidden;background:#0a0f26;--gw:132px;--gh:184px;--ga:14px;--gi:64px;--gf:15px;-webkit-user-select:none;user-select:none}
+#gachaov.on{display:block}
+.gx-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.gx-stage{position:absolute;inset:0;display:grid;grid-template-rows:auto 72px;align-content:center;justify-items:center;gap:8px;padding:8px}
+#gachaov.shake .gx-stage,#gachaov.shake .gx-cv{animation:gxshake .36s steps(6)}
+@keyframes gxshake{15%{transform:translate(-8px,5px)}35%{transform:translate(9px,-6px)}55%{transform:translate(-6px,-4px)}75%{transform:translate(5px,4px)}}
+.gx-flash{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:5}.gx-flash.go{animation:gxflash .55s steps(7)}
+@keyframes gxflash{0%{opacity:.6}100%{opacity:0}}
+@keyframes gxpop{0%{transform:scale(1.6)}}
+.gx-cards{display:grid;grid-template-columns:repeat(6,var(--gw));grid-auto-rows:var(--gh);gap:var(--ga);justify-content:center}
+.gx-cards.single{--gw:230px;--gh:320px;--gi:128px;--gf:20px;grid-template-columns:var(--gw)}
+.gx-card{position:relative;box-sizing:border-box;width:var(--gw);height:var(--gh);padding:0;border:0;background:none;opacity:0;perspective:900px;cursor:pointer;font-family:Galmuri11,sans-serif;color:#fff}
+.gx-card.fly{animation:gxfly .5s cubic-bezier(.2,.8,.3,1.1) both}
+@keyframes gxfly{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.12) rotate(var(--fr))}15%{opacity:1}55%{transform:translate(calc(var(--fx)*.35),calc(var(--fy)*.35 - 70px)) scale(.8) rotate(calc(var(--fr)*.5))}100%{opacity:1;transform:none}}
+.gx-in,.gx-back,.gx-front{position:absolute;inset:0;display:block}
+.gx-in{transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,.7,.3,1.2)}
+.gx-card.open .gx-in{transform:rotateY(180deg)}
+.gx-back,.gx-front{background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gx-front{transform:rotateY(180deg);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:53% 14% 13% 1fr 12%;justify-items:center;align-items:center;padding:4% 6% 6%;box-sizing:border-box;text-align:center}
+.gx-ic{display:grid;place-items:center;width:100%;height:100%}.gx-ic img{width:var(--gi);height:var(--gi);object-fit:contain;image-rendering:pixelated}
+.gx-stars{font-size:var(--gf);line-height:1;color:#ffd34d;letter-spacing:1px;text-shadow:0 2px 0 #0b1024}
+.gx-rar{font-size:calc(var(--gf) + 1px);line-height:1;color:var(--lc);text-shadow:0 2px 0 #0b1024}
+.gx-name{font-weight:700;font-size:max(11px,calc(var(--gf) - 2px));line-height:1.2;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gx-sub{font-size:max(11px,calc(var(--gf) - 4px));line-height:1;color:#c9d6f2;white-space:nowrap}
+.gx-bonus{position:absolute;top:5%;left:5%;z-index:1;font:700 12px/20px Galmuri11,sans-serif;background:#e8407a;color:#fff;padding:0 7px}
+/* light behind a card */
+.gx-card::before{content:"";position:absolute;inset:-9px;opacity:0;background:var(--lc);clip-path:polygon(9px 0,calc(100% - 9px) 0,calc(100% - 9px) 9px,100% 9px,100% calc(100% - 9px),calc(100% - 9px) calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,9px calc(100% - 9px),0 calc(100% - 9px),0 9px,9px 9px)}
+.gx-card.pickable.h2::before{opacity:.35}.gx-card.pickable.h3::before,.gx-card.pickable.h4::before,.gx-card.open.r3::before,.gx-card.open.r4::before{opacity:1;animation:gxlight .5s steps(2) infinite}.gx-card.open.r2::before{opacity:.6}
+@keyframes gxlight{50%{opacity:.45}}
+.gx-card.pickable .gx-in{animation:gxbob 1.4s steps(4) infinite;animation-delay:calc(var(--bd,0)*1s)}
+@keyframes gxbob{50%{transform:translateY(-6px)}}
+.gx-card.charge .gx-in{animation:gxcharge .12s steps(2) infinite}
+@keyframes gxcharge{0%{transform:translate(-3px,1px) rotate(-2deg)}50%{transform:translate(3px,-2px) rotate(2deg)}}
+.gx-card.crack::before{opacity:1!important;animation:gxlight .1s steps(2) infinite}
+.gx-card:focus-visible{outline:4px solid #2ee6d6;outline-offset:6px}
+.gx-foot{display:flex;gap:14px;align-items:center;justify-content:center;width:min(720px,96vw);height:72px}
+.gx-foot .btn{width:220px;height:56px;margin:0;font-size:19px}.gx-foot .btn.sub{width:150px}
+.gx-left{min-width:84px;text-align:left;font:700 17px Galmuri11,sans-serif;color:#fff;text-shadow:0 2px 0 #0b1024}
+/* a legendary or ancient one takes the whole screen for a moment */
+.gx-cut{position:absolute;inset:0;z-index:7;display:grid;align-items:center;background:rgba(6,6,20,.72);--c1:#7a5214;--c2:#e0a62a;--c3:#fff0a0}.gx-cut.c4{--c1:#6d1015;--c2:#ee4a2c;--c3:#ffc27a}
+.gx-band{height:min(280px,52vh);display:flex;align-items:center;justify-content:center;gap:clamp(18px,5vw,64px);border:solid var(--c2);border-width:8px 0;box-shadow:0 -6px 0 #0b1024,0 6px 0 #0b1024;background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 60px,transparent 60px 150px,rgba(255,255,255,.05) 150px 170px,transparent 170px 260px) 0 0/260px 100%,var(--c1);animation:gxband .22s steps(4),gxlines .35s linear infinite}
+@keyframes gxband{0%{transform:scaleY(0)}}@keyframes gxlines{to{background-position:-260px 0,0 0}}
+.gx-band img{width:min(208px,38vh,32vw);height:min(208px,38vh,32vw);object-fit:contain;image-rendering:pixelated;animation:gxitem .4s steps(5)}
+@keyframes gxitem{0%{transform:translateX(-60vw)}80%{transform:translateX(12px)}}
+.gx-band div{font-family:Galmuri11,sans-serif;color:#fff;text-shadow:0 5px 0 #0b1024}.gx-band small,.gx-band b,.gx-band span{display:block;white-space:nowrap}
+.gx-band small{font-size:clamp(18px,3vw,28px);color:#ffd34d}.gx-band b{font-size:clamp(24px,5.6vw,60px);line-height:1.15;color:var(--c3)}.gx-band span{font-size:clamp(18px,3vw,30px)}
+@media (max-width:920px),(max-height:640px){#gachaov{--gw:116px;--gh:162px;--ga:10px;--gi:56px;--gf:14px}.gx-stage{grid-template-rows:auto 60px;gap:6px}.gx-foot{height:60px}.gx-cards.single{--gw:172px;--gh:239px;--gi:96px;--gf:17px}.gx-foot .btn{height:48px}}
+@media (max-width:760px){#gachaov{--gw:104px;--gh:145px}}
+@media (max-height:440px){#gachaov{--gw:88px;--gh:122px;--ga:8px;--gi:40px;--gf:12px}.gx-stage{grid-template-rows:auto 48px;gap:4px;padding:4px}.gx-foot{height:48px}.gx-foot .btn{height:42px;font-size:16px}.gx-cards.single{--gw:158px;--gh:220px}}
+@media (max-width:660px){#gachaov{--gw:calc((100vw - 48px)/4);--gh:calc((100vw - 48px)/4*1.42);--ga:8px;--gi:40px;--gf:12px}.gx-cards{grid-template-columns:repeat(4,var(--gw))}.gx-foot{gap:8px}.gx-foot .btn{width:160px;font-size:16px}.gx-foot .btn.sub{width:90px}.gx-left{min-width:58px}.gx-cards:not(.single) .gx-sub{display:none}.gx-cards:not(.single) .gx-front{grid-template-rows:52% 15% 15% 1fr}.gx-cards.single{--gw:200px;--gh:278px}}
+@media (prefers-reduced-motion:reduce){#gachaov.shake .gx-stage,#gachaov.shake .gx-cv,.gx-band,.gx-card.pickable .gx-in{animation:none}}

@@ -347,6 +347,8 @@ function action_(d) {
   var a = String(d.action);
   try {
     if (a === 'feed') { var w = who_(d); return feed_(w.cls, w.name); }
+    if (a === 'ticker') return ticker_();
+    if (a === 'cheer') return cheer_(d);
     if (a === 'redeem') return redeem_(d);
     if (a === 'claim') return claim_(d);
     if (a === 'signup') return signup_(d);
@@ -554,6 +556,29 @@ function feed_(cls, name) {
       ends: new Date(msg.end).toISOString(), claimed: !!claimed[String(msg.id)] });
   }
   return { ok: true, feed: true, now: new Date(now).toISOString(), notices: notices, messages: messages };
+}
+
+/* 전광판: 누가 뽑기로 고대 장비를 얻었는지 접속한 모두에게 잠깐 보여 줘요. 시트에는 적지 않고 10분 뒤 사라져요 */
+var CHEER_KEY = 'cheers';
+function cheers_(now) {
+  var l; try { l = JSON.parse(CacheService.getScriptCache().get(CHEER_KEY) || '[]'); } catch (e) { l = []; }
+  return l.filter(function (x) { return now - x.t < 600000; });
+}
+function ticker_() { var now = Date.now(); return { ok: true, ticker: true, now: new Date(now).toISOString(), list: cheers_(now) }; }
+function cheer_(d) {
+  var a = authed_(d);
+  if (!a) return { ok: false, error: d.token ? 'auth' : 'needid' };
+  var cache = CacheService.getScriptCache(), mine = 'cheer:' + a.id, n = Number(cache.get(mine)) || 0;
+  if (n >= 6) return { ok: true, quiet: true }; // 한 학생이 한 시간에 6번까지만 (장난 막기)
+  var item = String(d.item || ''), k = String(d.k || '');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var now = Date.now(), l = cheers_(now);
+    l.push({ t: now, c: str_(a.cls), n: str_(a.name), i: /^[a-zA-Z]{2,14}$/.test(item) ? item : '', k: /^[a-z0-9]{4,12}$/.test(k) ? k : String(now) });
+    cache.put(CHEER_KEY, JSON.stringify(l.slice(-12)), 600);
+    cache.put(mine, String(n + 1), 3600);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
 }
 
 /* 쿠폰 사용: 계정(반+이름)마다 같은 쿠폰은 한 번만 */
