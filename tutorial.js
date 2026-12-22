@@ -12,14 +12,13 @@ const P=()=>meta.tutP||(meta.tutP={});
 const trainer=()=>meta.inventory.find(i=>i.id===P().wid);
 
 /* ---------- starter gift ---------- */
-const STARTER=[["weapon","새싹 박사의 지팡이",{dmg:7,crit:5}],["armor","새싹 박사의 실험복",{hp:24,armor:2}],["boots","새싹 박사의 운동화",{speed:5,cd:5}],
- ["amulet","새싹 박사의 목걸이",{magnet:17,xp:10}],["ring","새싹 박사의 반지",{area:8,luck:10}]];
+const STARTER=[["weapon","새싹 박사의 지팡이",{dmg:7,crit:2.7}],["armor","새싹 박사의 실험복",{hp:20,armor:1.2}],["boots","새싹 박사의 운동화",{speed:3,cd:2.4}],
+ ["amulet","새싹 박사의 목걸이",{magnet:12,xp:5}],["ring","새싹 박사의 반지",{area:4,luck:5}]];
 const GIFT={plus:5,ruby:100,gold:1000};
 function giveStarter(){
  if(meta.tutGift)return false; meta.tutGift=1;
  for(const [slot,name,stats] of STARTER){
-   let pw=0; for(const k in stats)pw+=stats[k]/ITEM_STATS[k].base;
-   const it={id:meta.nextItemId++,slot,rarity:1,plus:GIFT.plus,name,stats:Object.assign({},stats),power:Math.round(pw*10)};
+   const it={id:meta.nextItemId++,slot,rarity:1,plus:GIFT.plus,name,stats:Object.assign({},stats),v:3}; it.power=basePower(it);
    meta.inventory.push(it);
    const cur=meta.inventory.find(x=>x.id===meta.equipped[slot]);
    if(!cur||itemPower(cur)<itemPower(it))meta.equipped[slot]=it.id; }
@@ -74,7 +73,7 @@ const PRACTICE={gold:150,ruby:2};
 function startTour(){
  T.phase="menu"; G=null; toMenu(); if(meta.tut!=="done")meta.tut="tour"; const p=P(); T.paid=false;
  if(!p.paid){ p.paid=1; T.paid=true; meta.gold+=PRACTICE.gold; meta.ruby+=PRACTICE.ruby;
-   if(!meta.equipped.weapon){ p.wid=meta.nextItemId++; meta.inventory.push({id:p.wid,slot:"weapon",rarity:0,plus:0,name:"훈련용 나무 지팡이",stats:{dmg:4},power:10}); } }
+   if(!meta.equipped.weapon){ p.wid=meta.nextItemId++; meta.inventory.push({id:p.wid,slot:"weapon",rarity:0,plus:0,name:"훈련용 나무 지팡이",stats:{dmg:4},power:10,v:3}); } }
  saveStore(); renderMenu(); T.steps=tour(); T.i=-1; next(); }
 const tab=(n,t)=>({at:'[data-tab="'+n+'"]',tap:1,t});
 function tour(){
@@ -88,18 +87,18 @@ function tour(){
  tab("equip","다음은 <b>장비</b>! 눌러 봐."),
  {if:canEquip,at:()=>'[data-equip="'+p.wid+'"]',tap:1,in(){ equipFilter="all"; equipSel=p.wid; renderEquip(); },t:"가방에 훈련용 지팡이가 있어. <b>장착</b>을 눌러 봐!"},
  {at:".equipwrap",t:"장비는 <b>무기 장식, 갑옷, 신발, 목걸이, 반지</b> 다섯 부위야. 등급은 일반 → 희귀 → 영웅 → 전설 → <b>고대</b> 순으로 강해!"},
- tab("forge","장비를 더 강하게 만드는 <b>장비 강화</b>를 눌러 봐!"),
- {if:canForge,at:"#forgebtn",tap:1,in(){ forgeFilter="all"; forgeSel=p.wid; forgeArm=false; renderForge(); },t:"골드를 내고 망치로 쾅쾅! <b>강화하기</b>를 눌러 봐.",wait:()=>!forgeBusy,done(){ p.forge=T.forge=1; }},
- {at:"#tab-forge",t:()=>(T.forge?"강화 성공! ":"")+"최대 <b>+9</b>까지 올릴 수 있어. 하지만 <b>+6부터는</b> 실패하면 장비가 깨질 수 있으니 조심해!"},
+ tab("forge","장비를 더 강하게 만드는 <b>강화</b>를 눌러 봐!"),
+ {if:canForge,at:"#forgebtn",tap:1,in(){ forgeMode="up"; forgeFilter="all"; forgeSel=p.wid; forgeArm=false; renderForge(); },t:"골드를 내고 망치로 쾅쾅! <b>+1 강화</b>를 눌러 봐.",wait:()=>!forgeBusy,done(){ p.forge=T.forge=1; }},
+ {at:"#tab-forge",t:()=>(T.forge?"강화 성공! ":"")+"최대 <b>+9</b>까지 올릴 수 있어. 하지만 <b>+6부터는</b> 실패하면 장비가 깨질 수 있어. 같은 등급 <b>+5 장비 두 개</b>는 <b>합성</b>해서 윗등급을 노려 봐!"},
  tab("gacha","두근두근! <b>뽑기</b>를 눌러 봐."),
- {if:canPull,at:"#gacha1",tap:1,in(){ gachaSlot="any"; renderGacha(); },t:"루비 2개로 장비를 하나 뽑을 수 있어. <b>1회 뽑기</b>를 눌러 봐!",wait:()=>screen!=="gacha",done(){ p.gacha=1; }},
+ {if:canPull,at:"#gacha1",tap:1,in(){ gachaSlot="any"; renderGacha(); },t:"루비 2개로 장비를 하나 뽑을 수 있어. <b>1번 뽑기</b>를 눌러 봐!",wait:()=>screen!=="gacha",done(){ p.gacha=1; }},
  {at:"#tab-gacha",t:"<b>루비</b>는 스테이지를 클리어하거나 퀴즈 던전, 도전 과제에서 받아. 10번 한꺼번에 뽑으면 <b>1개를 더</b> 줘!"},
  tab("codex","이번에는 <b>도감</b>이야."),
  {at:"#tab-codex",t:"만난 몬스터와 써 본 무기가 여기에 기록돼. <b>과학 지식</b>도 함께 볼 수 있으니 모두 채워 봐!"},
  tab("mission","<b>도전 과제</b>를 눌러 봐!"),
  {at:"#tab-mission",t:"목표를 달성하면 골드, 루비, 장비를 <b>자동으로</b> 받아. 어떤 과제가 있는지 자주 확인해 봐."},
- tab("leaderboard","친구들의 기록이 궁금하지? <b>리더보드</b>!"),
- {at:"#tab-leaderboard",t:"최고 스테이지, 처치 수, 생존 시간으로 친구들과 <b>순위</b>를 겨뤄. 기록은 한 판이 끝날 때마다 올라가."},
+ tab("leaderboard","친구들의 기록이 궁금하지? <b>순위</b>!"),
+ {at:"#tab-leaderboard",t:"스토리는 난이도마다 <b>먼저 돌파한 순서</b>, 무한 모드는 <b>오래 버틴 시간</b>, 퀴즈는 <b>연속 정답</b>으로 겨뤄. 최초 돌파에 도전해 봐!"},
  tab("news","이제 <b>소식</b>을 눌러 봐."),
  {at:"#tab-news",t:"선생님의 <b>공지와 선물</b>, 받은 보상이 여기에 모여. <b>쿠폰 코드</b>도 여기서 입력해!"},
  tab("info","마지막 메뉴, <b>내 정보</b>!"),
